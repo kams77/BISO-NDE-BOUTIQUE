@@ -1,0 +1,9 @@
+# Fichiers créés par l'installation : à ne jamais publier
+config.php
+install.lock
+*.db
+*.db-wal
+*.db-shm
+# Fichier intermédiaire des sources
+sources/index.html
+.DS_Store

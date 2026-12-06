@@ -1,0 +1,60 @@
+# Temporaire : rend les pages principales en HTML pour vérifier la mise en page (supprimé après contrôle).
+name: Apercu pages
+
+on:
+  push:
+    branches: [django]
+    paths: ['.github/workflows/apercu.yml', 'bnb/templates/**', 'bnb/static/**', 'bnb/views/**']
+
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py migrate --noinput -v0 && python manage.py bnb_demo -v0 > /dev/null
+      - name: Rendre les pages
+        run: |
+          cat > /tmp/snap.py <<'EOF'
+          import os, re, sys, django
+          sys.path.insert(0, os.getcwd())
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bnb_site.settings')
+          django.setup()
+          from django.test import Client
+          from bnb.models import User, Agent, Order, Variant
+          from bnb.utils import login_key
+          out = '/tmp/snap'; os.makedirs(out, exist_ok=True)
+          def save(c, url, name, data=None):
+              r = c.post(url, data, follow=True) if data is not None else c.get(url, follow=True)
+              html = r.content.decode('utf-8', 'replace')
+              html = html.replace('"/static/', '"static/').replace("'/static/", "'static/")
+              open(f'{out}/{name}.html', 'w').write(html)
+              print(r.status_code, url, '→', name, len(html))
+          c = Client()
+          for u, n in [('/', 'm_home'), ('/articles/', 'm_cat'), ('/articles/?seg=quinc', 'm_cat_hw'), ('/a/p01/', 'm_prod'), ('/b/s1/', 'm_shop'),
+                       ('/creer/', 'm_creer'), ('/connexion/', 'm_login'), ('/suivi/?tel=%2B243895551205', 'm_suivi'), ('/livbnb/', 'l_login')]:
+              save(c, u, n)
+          v = Variant.objects.filter(qty__gt=2, product__published=True, product__blocked=False, product__shop__state='active').first()
+          c.post('/panier/', {'act': 'add', 'v': v.id, 'q': 2})
+          save(c, '/panier/', 'm_cart'); save(c, '/commande/', 'm_checkout')
+          o = c
+          o.force_login(User.objects.get(username=login_key('+243 81 555 0101')))
+          o.post('/boutique/etablissement/', {'shop': 's1'})
+          for m in ['', 'commandes/', 'caisse/', 'articles/', 'articles/p01/', 'transferts/', 'fidelite/', 'etabs/', 'portefeuille/',
+                    'livreurs/', 'equipe/', 'forfait/', 'parametres/']:
+              save(o, '/boutique/' + m, 's_' + (m.strip('/').replace('/', '_') or 'home'))
+          o.logout()
+          o.force_login(User.objects.get(username=login_key('+243 81 555 0900')))
+          for m in ['', 'boutiques/', 'boutiques/s1/', 'validations/', 'commandes/', 'livreurs/', 'portefeuille/', 'reglages/', 'equipe/', 'journal/']:
+              save(o, '/console/' + m, 'c_' + (m.strip('/').replace('/', '_') or 'home'))
+          o.logout()
+          a = Agent.objects.exclude(status='suspendu').first()
+          lc = Client()
+          save(lc, '/livbnb/', 'l_agent', {'act': 'login', 'agent': a.id, 'code': a.code})
+          EOF
+          python /tmp/snap.py
+          cd /tmp && tar czf snap.tgz snap && echo "==SNAP==" && base64 -w0 snap.tgz && echo && echo "==FIN=="

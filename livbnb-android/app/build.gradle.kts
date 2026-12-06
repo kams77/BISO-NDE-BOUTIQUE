@@ -11,8 +11,8 @@ android {
         applicationId = "cd.bisondeboutique.livbnb"
         minSdk = 26          // Android 8.0 et plus récent
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     buildTypes {

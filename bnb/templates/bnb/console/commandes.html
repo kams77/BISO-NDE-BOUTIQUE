@@ -1,0 +1,5 @@
+{% extends 'bnb/console/base.html' %}{% load bnb %}
+{% block work %}
+<div class="oh"><h2>Commandes</h2><form method="get" class="filt"><input type="search" name="q" value="{{ q }}" placeholder="Numéro, client, boutique"><select name="st" data-autosubmit><option value="">Tous les états</option>{% for k, n in statuses %}<option value="{{ k }}"{% if st == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select><button class="btn sm">Filtrer</button></form></div>
+{% if orders %}<div class="rows">{% for o in orders %}{% include 'bnb/partials/ocard.html' with with_shop=1 %}{% if o.status == 'nouvelle' or o.status == 'confirmee' %}{% if o.liv != 'enroute' and o.liv != 'recue' %}<form method="post" class="acts">{% csrf_token %}<input type="hidden" name="act" value="cancel"><input type="hidden" name="id" value="{{ o.id }}"><button class="btn sm" data-confirm="Annuler {{ o.num }} ? Le stock est remis en vente{% if o.paid %} et Vippi rembourse le client{% endif %}.">Annuler {{ o.num }}</button></form>{% endif %}{% endif %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'box' %}<p>Aucune commande.</p></div>{% endif %}
+{% endblock %}

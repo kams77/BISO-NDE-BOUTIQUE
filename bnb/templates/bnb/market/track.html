@@ -1,0 +1,15 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Suivre une commande · Boutique nde Biso{% endblock %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in narrow">
+<div class="mk-sh"><h2>Suivre une commande</h2></div>
+<form method="get" class="form box"><label class="f">Votre numéro de téléphone<input name="tel" value="{{ phone }}" inputmode="tel" placeholder="+243 81 555 1205"></label><button class="btn pri">Voir mes commandes</button></form>
+{% if phone %}{% if orders %}<div class="rows">{% for o in orders %}<div class="ocard"><div class="oh"><b class="num">{{ o.num }}</b><span class="pill {{ o.status|ostc }}">{{ o.status|ost }}</span></div>
+<span class="small">{{ o.shop.name }} · {{ o.created|fdt }} · <span class="num">{{ o.total|money }}</span></span>
+{% if o.status != 'annulee' %}<div class="steps">{% for s in flow %}<i class="{% if s in o.hist_states %}on{% endif %}"></i>{% endfor %}</div>
+{% if o.needs_delivery and o.liv %}<div data-poll="{% url 'bnb:track_fragment' o.id %}" data-every="5">{% include 'bnb/partials/track_liv.html' %}</div>{% endif %}{% endif %}
+</div>{% endfor %}</div>{% else %}<p class="mut">Aucune commande trouvée pour ce numéro.</p>{% endif %}
+{% if loyalty %}<div class="box lytrack"><h3>{% icon 'gift' %}Vos points de fidélité</h3><ul class="items">{% for x in loyalty %}<li><span><b>{{ x.a.name }}</b><br><span class="mut small">{{ x.shops }}</span></span><span class="r"><b class="num">{{ x.m.points }} points</b><br><span class="small">{% if x.disc %}{{ x.disc|money }} de réduction en caisse{% else %}encore {{ x.left }} points avant {{ x.a.ly_val|money }}{% endif %}</span></span></li>{% endfor %}</ul><p class="small mut">Donnez votre numéro à la caisse pour gagner et utiliser vos points.</p></div>{% endif %}
+{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<form method="post" class="box form">{% csrf_token %}<h2 style="margin:0">Paramètres de {{ shop.name }}</h2>
+<div class="grid2"><label class="f">Nom<input name="name" value="{{ shop.name }}" required></label><label class="f">Téléphone<input name="phone" value="{{ shop.phone }}" inputmode="tel" required></label></div>
+<div class="grid2"><label class="f">Commune<select name="commune">{% for c in communes %}<option{% if c == shop.commune %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label><label class="f">Couleur de l’enseigne<input type="color" name="color" value="{{ shop.color }}"></label></div>
+<label class="f">Présentation<textarea name="desc">{{ shop.desc }}</textarea></label>
+{% if not shop.is_depot %}<label class="chk"><input type="checkbox" name="listed" value="1"{% if shop.listed %} checked{% endif %}> Visible sur le Market</label>{% endif %}
+<label class="chk"><input type="checkbox" name="tva" value="1"{% if shop.tva %} checked{% endif %}> Prix TTC (TVA 16 % indiquée sur le ticket)</label>
+<fieldset><legend class="small"><b>Paiements acceptés</b></legend>{% for k, n in paychoices %}<label class="chk"><input type="checkbox" name="pays" value="{{ k }}"{% if not shop.pays or k in shop.pays %} checked{% endif %}> {{ n }}</label>{% endfor %}</fieldset>
+<fieldset><legend class="small"><b>Communes livrées</b> (aucune cochée = tout Kinshasa)</legend><div class="kchk">{% for c in communes %}<label class="chk"><input type="checkbox" name="zones" value="{{ c }}"{% if c in shop.zones %} checked{% endif %}> {{ c }}</label>{% endfor %}</div></fieldset>
+<div><button class="btn pri"{% if not shop.writable %} disabled{% endif %}>Enregistrer</button></div></form>
+{% endblock %}

@@ -23,7 +23,7 @@ import android.webkit.WebViewClient
 import android.widget.ProgressBar
 
 /**
- * LivBNB Tracker : affiche l'écran livreur de la plateforme BNB (…/#livbnb) en plein écran
+ * LivBNB Tracker : affiche l'écran livreur de la plateforme BNB (…/livbnb/) en plein écran
  * et lui donne accès au GPS et aux notifications du téléphone (voir NativeBridge).
  */
 class MainActivity : Activity() {
@@ -36,7 +36,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var progress: ProgressBar
     private var server = ""
-    private var pendingAgent: String? = null
+    private var pending: Triple<String, String, String>? = null
     private var asking = false
 
     @Volatile
@@ -103,7 +103,7 @@ class MainActivity : Activity() {
         askNotificationPermission()
     }
 
-    private fun startUrl(): String = server + "#livbnb"
+    private fun startUrl(): String = server + "livbnb/"
 
     override fun onResume() {
         super.onResume()
@@ -166,16 +166,18 @@ class MainActivity : Activity() {
     }
 
     /** Appelée par la page quand le livreur est en ligne. */
-    fun startTracking(agent: String) {
+    fun startTracking(agent: String, token: String, api: String) {
         if (!hasLocationPermission()) {
             if (deniedOnce) return
-            pendingAgent = agent
+            pending = Triple(agent, token, api)
             requestLocation()
             return
         }
         val intent = Intent(this, LocationService::class.java)
             .putExtra(LocationService.EXTRA_SERVER, server)
             .putExtra(LocationService.EXTRA_AGENT, agent)
+            .putExtra(LocationService.EXTRA_TOKEN, token)
+            .putExtra(LocationService.EXTRA_API, api)
         try {
             startForegroundService(intent)
         } catch (e: Exception) {
@@ -229,10 +231,10 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQ_LOCATION) return
         asking = false
-        val agent = pendingAgent
-        pendingAgent = null
+        val p = pending
+        pending = null
         if (hasLocationPermission()) {
-            if (agent != null) startTracking(agent)
+            if (p != null) startTracking(p.first, p.second, p.third)
         } else {
             deniedOnce = true
         }

@@ -1,0 +1,10 @@
+Django>=5.2,<5.3
+Pillow>=10.0
+whitenoise>=6.6
+# Base MySQL (facultatif) : décommentez
+# PyMySQL>=1.1
+# Base PostgreSQL (facultatif) : décommentez
+# psycopg[binary]>=3.1
+# Serveur de production : gunicorn (Linux) ou waitress (Windows)
+# gunicorn>=22.0
+# waitress>=3.0

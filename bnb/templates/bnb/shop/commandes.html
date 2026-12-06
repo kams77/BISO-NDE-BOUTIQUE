@@ -1,0 +1,6 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<div class="oh"><h2>Commandes en ligne</h2><form method="get" class="filt"><input type="search" name="q" value="{{ q }}" placeholder="Numéro, client, téléphone"><input type="hidden" name="st" value="{{ st }}"><button class="btn sm">Chercher</button></form></div>
+<div class="segs" role="group"><a class="seg" href="?st=" aria-pressed="{% if not st %}true{% else %}false{% endif %}">Toutes</a>{% for k, n in statuses %}<a class="seg" href="?st={{ k }}" aria-pressed="{% if st == k %}true{% else %}false{% endif %}">{{ n }}<span class="num">{{ counts|get:k|default:0 }}</span></a>{% endfor %}</div>
+{% if orders %}<div class="rows">{% for o in orders %}{% include 'bnb/partials/ocard.html' with actions=shop.writable %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'box' %}<p>Aucune commande{% if st %} dans cet état{% endif %}.</p></div>{% endif %}
+{% endblock %}

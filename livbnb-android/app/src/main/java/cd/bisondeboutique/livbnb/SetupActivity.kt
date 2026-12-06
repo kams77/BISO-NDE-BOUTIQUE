@@ -74,7 +74,7 @@ class SetupActivity : Activity() {
     private fun probe(url: String): String? {
         var conn: HttpURLConnection? = null
         return try {
-            val c = URL(url + "api/index.php?a=me").openConnection() as HttpURLConnection
+            val c = URL(url + "api/ping/").openConnection() as HttpURLConnection
             conn = c
             c.connectTimeout = 8_000
             c.readTimeout = 8_000
@@ -88,8 +88,7 @@ class SetupActivity : Activity() {
             }
             when {
                 json == null -> getString(R.string.setup_not_bnb)
-                json.optString("error") == "not_installed" -> getString(R.string.setup_not_installed)
-                code in 200..299 && json.has("me") -> null
+                code in 200..299 && json.optBoolean("bnb") -> null
                 else -> json.optString("message", "HTTP $code")
             }
         } catch (e: Exception) {

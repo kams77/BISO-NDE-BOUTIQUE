@@ -1,0 +1,164 @@
+"""Balises de gabarit BNB : icônes, montants, dessins d'articles, carte."""
+import json
+
+from django import template
+from django.utils.html import escape, format_html
+from django.utils.safestring import mark_safe
+
+from .. import constants as C
+from .. import geo
+from ..icons_gen import ICONS, LOGO
+from ..models import PlatformConfig
+from ..utils import fdate as _fdate, fdt as _fdt, fmt_fc, fmt_money, plural as _plural
+
+register = template.Library()
+
+
+@register.simple_tag
+def icon(name, cls=''):
+    d = ICONS.get(name, '')
+    return mark_safe(f'<svg class="ic{(" " + cls) if cls else ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+@register.simple_tag
+def logo():
+    return mark_safe(LOGO)
+
+
+LOCK = '<svg class="lock" viewBox="0 0 16 16" aria-label="Verrouillé"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>'
+
+
+@register.simple_tag
+def lock():
+    return mark_safe(LOCK)
+
+
+@register.filter
+def money(v):
+    return fmt_money(v or 0)
+
+
+@register.filter
+def fc(v):
+    return fmt_fc(v or 0, PlatformConfig.cached().rate)
+
+
+@register.filter
+def fdate(v):
+    return _fdate(v)
+
+
+@register.filter
+def fdt(v):
+    return _fdt(v)
+
+
+@register.simple_tag
+def plural(n, word, pl=None):
+    return _plural(n, word, pl)
+
+
+@register.filter
+def neg(v):
+    return -v
+
+
+@register.filter
+def absval(v):
+    return abs(v or 0)
+
+
+@register.filter
+def pct(v):
+    s = f'{float(v or 0):.2f}'.rstrip('0').rstrip('.')
+    return s.replace('.', ',')
+
+
+@register.filter
+def get(d, k):
+    try:
+        return d.get(k) if hasattr(d, 'get') else d[k]
+    except Exception:
+        return ''
+
+
+@register.filter
+def ost(v):
+    return dict(C.ORDER_STATUS).get(v, v)
+
+
+@register.filter
+def ostc(v):
+    return C.OSTC.get(v, '')
+
+
+@register.filter
+def payname(v):
+    return dict(C.PAY_CHOICES).get(v, dict(C.POS_PAY).get(v, v))
+
+
+@register.filter
+def rolename(v):
+    return dict(C.SHOP_ROLES).get(v) or dict(C.ADMIN_ROLES).get(v) or v
+
+
+@register.filter
+def typename(v):
+    return C.ETYPES.get(v, C.TYPES['detail'])['n']
+
+
+@register.filter
+def fgcolor(c):
+    try:
+        c = c.lstrip('#')
+        r, g, b = int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
+        return '#0e1a2e' if (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > .62 else '#fff'
+    except Exception:
+        return '#fff'
+
+
+@register.simple_tag
+def dot(shop, big=False):
+    name = str(getattr(shop, 'name', '') or '?').strip()
+    color = getattr(shop, 'color', '#1f3fd6') or '#1f3fd6'
+    return format_html('<span class="dot{}" style="background:{};color:{}">{}</span>', ' lg' if big else '', color, fgcolor(color), (name[:1] or '?').upper())
+
+
+@register.simple_tag
+def art(p, cls=''):
+    """Photo de l'article, ou son dessin (vêtement ou matériel) tracé par le navigateur."""
+    ph = p.first_photo() if hasattr(p, 'first_photo') else None
+    if ph:
+        return format_html('<span class="art {} isph"><img src="{}" alt="" loading="lazy" decoding="async"></span>', cls, ph.image.url)
+    data = p.art() if hasattr(p, 'art') else p
+    return format_html('<span class="art {}" data-art="{}" data-cls="{}"></span>', cls, json.dumps(data), cls)
+
+
+@register.simple_tag
+def kmap(order=None, aria='Plan schématique de Kinshasa'):
+    return mark_safe(geo.kin_map(order, aria))
+
+
+@register.simple_tag
+def livtxt(order, who='shop'):
+    return geo.liv_txt(order, who)
+
+
+@register.simple_tag
+def livstate(order):
+    return geo.liv_state(order)
+
+
+@register.filter
+def eta(m):
+    return geo.eta_txt(m)
+
+
+@register.filter
+def jsonattr(v):
+    return escape(json.dumps(v))
+
+
+@register.filter
+def times100(v):
+    return int(round(float(v or 0) * 100))

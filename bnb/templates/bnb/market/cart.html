@@ -1,0 +1,18 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Panier · Boutique nde Biso{% endblock %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in narrow">
+<div class="mk-sh"><h2>Votre panier</h2></div>
+{% if groups %}
+{% for g in groups %}<div class="box"><div class="oh"><h3 style="margin:0">{% dot g.shop %} {{ g.shop.name }}</h3><span class="mut small">{{ g.shop.commune }}</span></div>
+{% for l in g.lines %}<div class="cline">{% art l.p 'mini' %}<div><b>{{ l.p.name }}</b><br><span class="mut small">{{ l.v.label }} · {{ l.u|money }}</span>{% if not l.ok %}<br><span class="pill bad">Stock disponible : {{ l.v.qty }}</span>{% endif %}</div>
+<form method="post" class="qty-f">{% csrf_token %}<input type="hidden" name="act" value="set"><input type="hidden" name="v" value="{{ l.v.id }}"><input type="number" name="q" value="{{ l.want }}" min="0" max="{{ l.v.qty }}" aria-label="Quantité" data-autosubmit></form>
+<b class="num">{{ l.t|money }}</b>
+<form method="post">{% csrf_token %}<input type="hidden" name="act" value="del"><input type="hidden" name="v" value="{{ l.v.id }}"><button class="ib" aria-label="Retirer">×</button></form></div>{% endfor %}
+<div class="oh"><span class="mut small">Sous-total {{ g.shop.name }}</span><b class="num">{{ g.total|money }}</b></div></div>{% endfor %}
+<div class="box"><div class="total"><span>Total</span><span class="r"><b class="num">{{ total|money }}</b><br><span class="mut small num">{{ total|fc }}</span></span></div>
+<p class="mut small">Une commande par boutique. Payé en Mobile Money, l’argent reste chez Vippi jusqu’à la livraison.</p>
+<div class="acts"><a class="btn hot" href="{% url 'bnb:checkout' %}">Commander</a><a class="btn" href="{% url 'bnb:catalogue' %}">Continuer mes achats</a></div></div>
+{% else %}<div class="empty">{% icon 'bag' %}<p>Votre panier est vide.</p><a class="btn pri" href="{% url 'bnb:catalogue' %}">Voir les articles</a></div>{% endif %}
+</div></section>
+{% endblock %}

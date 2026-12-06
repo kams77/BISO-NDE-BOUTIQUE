@@ -1,5 +1,0 @@
-# Photos des articles : seules les images sont servies, aucun script n'est exécuté ici.
-Options -Indexes
-<FilesMatch "(?i)\.(php\d?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|html?|svg|js)$">
-  Require all denied
-</FilesMatch>

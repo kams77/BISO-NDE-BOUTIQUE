@@ -1,0 +1,393 @@
+"""Pages publiques : Market, fiche article, vitrine, panier, commande, suivi, inscription, connexion."""
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.db.models import Prefetch, Q
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+from .. import access
+from .. import constants as C
+from .. import services as S
+from ..models import Order, Photo, Product, Shop, Variant
+from ..utils import digits, login_key, norm, phone9, to_int
+
+
+def visible_shops():
+    return [s for s in Shop.objects.filter(status='active', listed=True).exclude(type='depot').select_related('account__plan') if s.visible()]
+
+
+def market_products(shop_ids):
+    return (Product.objects.filter(shop_id__in=shop_ids, published=True, blocked=False)
+            .select_related('shop').prefetch_related('variants', Prefetch('photos', queryset=Photo.objects.order_by('position', 'id'))))
+
+
+def seg_of(p):
+    return 'quinc' if p.shop.type == 'quincaillerie' else 'mode'
+
+
+def card_info(p):
+    vs = list(p.variants.all())
+    instock = [v for v in vs if v.qty > 0]
+    sizes = []
+    for v in instock:
+        if v.size not in sizes:
+            sizes.append(v.size)
+    return {'p': p, 'min': p.min_price(), 'varies': p.varies(), 'stock': sum(v.qty for v in vs), 'sizes': ' · '.join(sizes),
+            'gros': p.gros_min and p.shop.type in C.GROS_TYPES}
+
+
+def filters(request):
+    g = request.GET
+    return {k: g.get(k, '').strip() for k in ('q', 'seg', 'cat', 'commune', 'size', 'max', 'sort', 'shop')}
+
+
+def home(request):
+    shops = visible_shops()
+    ids = [s.id for s in shops]
+    allp = list(market_products(ids))
+    instock = [p for p in allp if p.stock() > 0]
+    mode = [p for p in instock if not p.is_hw]
+    mode.sort(key=lambda p: (not p.wax))
+    order = ['perceuse', 'brouette', 'ciment', 'tole', 'peinture']
+    hw = sorted([p for p in instock if p.is_hw], key=lambda p: order.index(p.kind) if p.kind in order else 9)
+    pick = []
+    for p in [mode[0] if mode else None, hw[0] if hw else None, mode[1] if len(mode) > 1 else None] + instock:
+        if p and p not in pick:
+            pick.append(p)
+    rows = []
+    for seg, name, sub in (('mode', 'Mode', 'femme, homme, enfant, wax'), ('quinc', 'Quincaillerie', 'matériaux, outillage, plomberie')):
+        n = sum(1 for p in allp if seg_of(p) == seg)
+        tiles = []
+        for s2, k, label in C.MKNAV:
+            if s2 != seg:
+                continue
+            c = sum(1 for p in allp if seg_of(p) == seg and p.cat == k)
+            if c:
+                kind, color = C.CAT_TILES[k]
+                tiles.append({'k': k, 'label': label, 'n': c, 'art': {'id': 'ct' + k, 'kind': kind, 'color': color, 'wax': k == 'pagne'}})
+        rows.append({'seg': seg, 'name': name, 'sub': sub, 'n': n, 'tiles': tiles})
+    latest = sorted(allp, key=lambda p: p.created, reverse=True)[:12]
+    return render(request, 'bnb/market/home.html', {
+        'shops': shops, 'n_products': len(allp), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
+        'rows': rows, 'latest': [card_info(p) for p in latest], 'f': {},
+    })
+
+
+def catalogue(request):
+    f = filters(request)
+    shops = visible_shops()
+    ids = [s.id for s in shops]
+    allp = list(market_products(ids))
+    q = norm(f['q'])
+    out = []
+    for p in allp:
+        if f['shop'] and p.shop_id != f['shop']:
+            continue
+        if f['seg'] and seg_of(p) != f['seg']:
+            continue
+        if f['cat'] and p.cat != f['cat']:
+            continue
+        vs = list(p.variants.all())
+        if f['size'] and not any(v.size == f['size'] and v.qty > 0 for v in vs):
+            continue
+        if f['commune'] and p.shop.commune != f['commune']:
+            continue
+        if f['max'] and p.price > to_int(f['max'], 10 ** 9):
+            continue
+        if q and q not in norm(' '.join([p.name, p.desc, p.shop.name, p.cat, ' '.join(v.color for v in vs)])):
+            continue
+        out.append(p)
+    if f['sort'] == 'asc':
+        out.sort(key=lambda p: p.min_price())
+    elif f['sort'] == 'desc':
+        out.sort(key=lambda p: p.min_price(), reverse=True)
+    else:
+        out.sort(key=lambda p: p.created, reverse=True)
+    sizes = sorted({v.size for p in allp for v in p.variants.all() if v.qty > 0 and v.size})
+    cat_name = dict((k, n) for k, n, *_ in C.ALLCATS).get(f['cat'], '')
+    return render(request, 'bnb/market/catalogue.html', {
+        'f': f, 'items': [card_info(p) for p in out[:120]], 'count': len(out), 'sizes': sizes,
+        'communes': sorted({s.commune for s in shops}), 'cat_name': cat_name, 'shops': shops,
+        'shop': next((s for s in shops if s.id == f['shop']), None),
+    })
+
+
+def product(request, pid):
+    p = get_object_or_404(Product.objects.select_related('shop__account__plan').prefetch_related('variants', 'photos'), pk=pid)
+    if not (p.published and not p.blocked and p.shop.visible()):
+        raise Http404
+    vs = list(p.variants.all())
+    others = market_products([p.shop_id]).exclude(pk=p.pk)[:8]
+    return render(request, 'bnb/market/product.html', {
+        'p': p, 'variants': vs, 'photos': list(p.photos.all()), 'info': card_info(p), 'others': [card_info(x) for x in others],
+        'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'f': {},
+    })
+
+
+def vitrine(request, sid):
+    s = get_object_or_404(Shop.objects.select_related('account__plan'), pk=sid)
+    if not s.visible():
+        raise Http404
+    items = sorted(market_products([s.id]), key=lambda p: p.created, reverse=True)
+    return render(request, 'bnb/market/shop.html', {'s': s, 'items': [card_info(p) for p in items], 'f': {}})
+
+
+# ---------------------------------------------------------------- panier
+
+def _cart(request):
+    c = request.session.get('cart')
+    return c if isinstance(c, dict) else {}
+
+
+def cart_lines(request):
+    c = _cart(request)
+    vs = Variant.objects.filter(id__in=[int(k) for k in c if k.isdigit()]).select_related('product__shop__account__plan')
+    groups = {}
+    for v in vs:
+        q = int(c.get(str(v.id), 0))
+        if q <= 0:
+            continue
+        p = v.product
+        u = p.unit_price(v, q)
+        g = groups.setdefault(p.shop_id, {'shop': p.shop, 'lines': [], 'total': 0})
+        g['lines'].append({'v': v, 'p': p, 'q': min(q, max(v.qty, 0)), 'want': q, 'u': u, 't': u * q, 'ok': v.qty >= q and p.published and not p.blocked})
+        g['total'] += u * q
+    return list(groups.values())
+
+
+def cart(request):
+    if request.method == 'POST':
+        c = _cart(request)
+        act = request.POST.get('act')
+        vid = str(to_int(request.POST.get('v')))
+        q = to_int(request.POST.get('q'), 1)
+        v = Variant.objects.filter(pk=vid).select_related('product__shop').first()
+        if act == 'add' and v:
+            if not (v.product.published and not v.product.blocked and v.product.shop.visible()):
+                messages.error(request, 'Cet article n’est plus disponible.')
+            elif v.qty <= 0:
+                messages.error(request, 'Cette taille est en rupture de stock.')
+            else:
+                c[vid] = min(v.qty, int(c.get(vid, 0)) + max(1, q))
+                messages.success(request, f'{v.product.name} ({v.label}) ajouté au panier.')
+        elif act == 'set' and v:
+            if q <= 0:
+                c.pop(vid, None)
+            else:
+                c[vid] = min(q, max(v.qty, 1))
+        elif act == 'del':
+            c.pop(vid, None)
+        request.session['cart'] = c
+        nxt = request.POST.get('next')
+        if nxt and url_has_allowed_host_and_scheme(nxt, {request.get_host()}):
+            return redirect(nxt)
+        return redirect('bnb:cart')
+    groups = cart_lines(request)
+    return render(request, 'bnb/market/cart.html', {'groups': groups, 'total': sum(g['total'] for g in groups), 'f': {}})
+
+
+def checkout(request):
+    groups = cart_lines(request)
+    if not groups:
+        return redirect('bnb:cart')
+    co = request.session.get('buyer') or {}
+    if request.method == 'POST':
+        P = request.POST
+        co = {'name': P.get('name', '').strip(), 'phone': P.get('phone', '').strip(), 'commune': P.get('commune', ''), 'addr': P.get('addr', '').strip()}
+        request.session['buyer'] = co
+        lines = [(int(k), int(q)) for k, q in _cart(request).items() if k.isdigit()]
+        try:
+            orders = S.place_orders(lines, co, P.get('pay', ''), P.get('op', ''))
+        except S.BnbError as e:
+            messages.error(request, str(e))
+        else:
+            request.session['cart'] = {}
+            request.session['placed'] = [o.id for o in orders]
+            request.session['track'] = co['phone']
+            return redirect('bnb:thanks')
+    pays = set(['mobile', 'livraison', 'retrait'])
+    for g in groups:
+        pays &= set(g['shop'].pays or ['mobile', 'livraison', 'retrait'])
+    return render(request, 'bnb/market/checkout.html', {
+        'groups': groups, 'total': sum(g['total'] for g in groups), 'co': co, 'communes': C.COMMUNES, 'ops': C.OPS,
+        'pays': [(k, n) for k, n in C.PAY_CHOICES if k in pays], 'f': {},
+    })
+
+
+def thanks(request):
+    ids = request.session.get('placed') or []
+    orders = Order.objects.filter(id__in=ids).select_related('shop')
+    if not orders:
+        return redirect('bnb:market')
+    return render(request, 'bnb/market/thanks.html', {'orders': orders, 'f': {}})
+
+
+# ---------------------------------------------------------------- suivi client
+
+def _track_orders(phone):
+    d = phone9(phone)
+    if len(d) < 9:
+        return []
+    S.expire_offers()
+    out = []
+    for o in Order.objects.filter(customer_phone__endswith=d[-4:]).select_related('shop', 'agent').prefetch_related('items').order_by('-created')[:30]:
+        if phone9(o.customer_phone) == d:
+            out.append(o)
+    return out
+
+
+def _loyalty(phone):
+    from ..models import LoyaltyMember
+    d = phone9(phone)
+    if len(d) < 9:
+        return []
+    out = []
+    for m in LoyaltyMember.objects.filter(phone9=d, points__gt=0).select_related('account__plan'):
+        a = m.account
+        if a.loyalty_on():
+            pts, disc = S.ly_redeem(a, m.points, 10 ** 9)
+            out.append({'m': m, 'a': a, 'disc': disc, 'left': a.ly_block - (m.points % a.ly_block) if a.ly_block else 0,
+                        'shops': ', '.join(s.name for s in a.shops.exclude(type='depot'))})
+    return out
+
+
+def track(request):
+    phone = request.GET.get('tel') or request.session.get('track', '')
+    if request.GET.get('tel'):
+        request.session['track'] = phone
+    orders = _track_orders(phone)
+    return render(request, 'bnb/market/track.html', {'phone': phone, 'orders': orders, 'loyalty': _loyalty(phone), 'f': {},
+                                                     'flow': ['nouvelle', 'confirmee', 'expediee', 'livree']})
+
+
+def track_fragment(request, oid):
+    """Bloc de suivi d'une commande, rechargé toutes les 5 secondes par la page."""
+    phone = request.session.get('track', '')
+    o = get_object_or_404(Order.objects.select_related('shop', 'agent'), pk=oid)
+    if phone9(o.customer_phone) != phone9(phone):
+        raise Http404
+    S.expire_offers()
+    o.refresh_from_db()
+    return render(request, 'bnb/partials/track_liv.html', {'o': o})
+
+
+@require_POST
+def track_received(request, oid):
+    phone = request.session.get('track', '')
+    o = get_object_or_404(Order, pk=oid)
+    if phone9(o.customer_phone) != phone9(phone):
+        raise Http404
+    try:
+        S.client_confirm(o)
+        messages.success(request, 'Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction.')
+    except S.BnbError as e:
+        messages.error(request, str(e))
+    return redirect('bnb:track')
+
+
+# ---------------------------------------------------------------- inscription d'une boutique
+
+def register(request):
+    data = {}
+    if request.method == 'POST':
+        P = request.POST
+        data = {k: P.get(k, '').strip() for k in ('name', 'owner', 'phone', 'commune', 'type', 'sector', 'plan', 'desc', 'color')}
+        data['pays'] = P.getlist('pays')
+        if P.get('password') != P.get('password2'):
+            messages.error(request, 'Les deux mots de passe ne correspondent pas.')
+        else:
+            try:
+                user, shop = S.register(data, P.get('password', ''))
+            except S.BnbError as e:
+                messages.error(request, str(e))
+            else:
+                login(request, user)
+                request.session['shop_id'] = shop.id
+                messages.success(request, f'{shop.name} est créée. BNB la valide en trois étapes ; ajoutez déjà vos articles.')
+                return redirect('bnb:shop')
+    from ..models import Plan
+    return render(request, 'bnb/market/register.html', {
+        'd': data, 'communes': C.COMMUNES, 'types': C.TYPES, 'sectors': C.SECTORS, 'plans': Plan.objects.all(), 'kyc': C.KYC,
+        'palette': C.PALETTE, 'paychoices': C.PAY_CHOICES, 'f': {},
+    })
+
+
+# ---------------------------------------------------------------- connexion
+
+def login_view(request):
+    space = request.GET.get('espace') or request.POST.get('espace') or 'boutique'
+    nxt = request.GET.get('next') or request.POST.get('next') or ''
+    if request.method == 'POST':
+        key = login_key(request.POST.get('login', ''))
+        if access.too_many(request, key):
+            messages.error(request, 'Trop d’essais : réessayez dans 10 minutes.')
+        else:
+            user = authenticate(request, username=key, password=request.POST.get('password', ''))
+            if not user:
+                access.failed(request, key)
+                messages.error(request, 'Identifiant ou mot de passe incorrect.')
+            elif space == 'console' and user.kind != 'admin':
+                messages.error(request, 'Ce compte n’a pas accès à la Console BNB.')
+            else:
+                access.cleared(request, key)
+                login(request, user)
+                if nxt and url_has_allowed_host_and_scheme(nxt, {request.get_host()}):
+                    return redirect(nxt)
+                return redirect('bnb:console' if user.kind == 'admin' else 'bnb:shop')
+    return render(request, 'bnb/market/login.html', {'space': space, 'next': nxt})
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    messages.success(request, 'Vous êtes déconnecté.')
+    return redirect('bnb:market')
+
+
+@login_required
+def password_view(request):
+    if request.method == 'POST':
+        P = request.POST
+        u = request.user
+        if not u.check_password(P.get('old', '')):
+            messages.error(request, 'Mot de passe actuel incorrect.')
+        elif len(P.get('new', '')) < 8:
+            messages.error(request, 'Le nouveau mot de passe doit contenir au moins 8 caractères.')
+        elif P.get('new') != P.get('new2'):
+            messages.error(request, 'Les deux nouveaux mots de passe ne correspondent pas.')
+        else:
+            u.set_password(P['new'])
+            u.save()
+            update_session_auth_hash(request, u)
+            messages.success(request, 'Mot de passe changé.')
+            return redirect('bnb:console' if u.kind == 'admin' else 'bnb:shop')
+    return render(request, 'bnb/market/password.html', {})
+
+
+def manifest(request):
+    from django.templatetags.static import static
+    import json
+    data = {
+        'name': 'LivBNB Tracker', 'short_name': 'LivBNB', 'description': 'Application des livreurs Boutique nde Biso.', 'lang': 'fr',
+        'start_url': '/livbnb/', 'scope': '/', 'display': 'standalone', 'orientation': 'portrait',
+        'background_color': '#232a36', 'theme_color': '#232a36',
+        'icons': [{'src': static('bnb/icons/livbnb-192.png'), 'sizes': '192x192', 'type': 'image/png'},
+                  {'src': static('bnb/icons/livbnb-512.png'), 'sizes': '512x512', 'type': 'image/png'},
+                  {'src': static('bnb/icons/livbnb-maskable-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
+    }
+    return HttpResponse(json.dumps(data, ensure_ascii=False), content_type='application/manifest+json')
+
+
+def service_worker(request):
+    js = """/* LivBNB : démarrage rapide ; les données passent toujours par le réseau. */
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith('/static/'))return;
+e.respondWith(caches.open('bnb-static-v1').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n}))))});"""
+    r = HttpResponse(js, content_type='application/javascript')
+    r['Service-Worker-Allowed'] = '/'
+    r['Cache-Control'] = 'no-cache'
+    return r

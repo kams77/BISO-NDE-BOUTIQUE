@@ -1,0 +1,42 @@
+from django.urls import path
+
+from .views import console, livbnb, market, shop
+
+app_name = 'bnb'
+
+urlpatterns = [
+    # Market (public)
+    path('', market.home, name='market'),
+    path('articles/', market.catalogue, name='catalogue'),
+    path('a/<str:pid>/', market.product, name='product'),
+    path('b/<str:sid>/', market.vitrine, name='vitrine'),
+    path('panier/', market.cart, name='cart'),
+    path('commande/', market.checkout, name='checkout'),
+    path('commande/merci/', market.thanks, name='thanks'),
+    path('suivi/', market.track, name='track'),
+    path('suivi/<str:oid>/livraison/', market.track_fragment, name='track_fragment'),
+    path('suivi/<str:oid>/recu/', market.track_received, name='track_received'),
+    path('creer/', market.register, name='register'),
+    path('connexion/', market.login_view, name='login'),
+    path('deconnexion/', market.logout_view, name='logout'),
+    path('mot-de-passe/', market.password_view, name='password'),
+    path('livbnb.webmanifest', market.manifest, name='manifest'),
+    path('sw.js', market.service_worker, name='sw'),
+    # Espace boutique
+    path('boutique/', shop.home, name='shop'),
+    path('boutique/etablissement/', shop.switch, name='shop_switch'),
+    path('boutique/articles/nouveau/', shop.article_edit, name='shop_article_new'),
+    path('boutique/articles/<str:pid>/', shop.article_edit, name='shop_article'),
+    path('boutique/ticket/<str:sid>/', shop.receipt, name='shop_receipt'),
+    path('boutique/<str:module>/', shop.module, name='shop_module'),
+    # Console BNB
+    path('console/', console.home, name='console'),
+    path('console/boutiques/<str:sid>/', console.fiche, name='console_fiche'),
+    path('console/<str:module>/', console.module, name='console_module'),
+    # LivBNB
+    path('livbnb/', livbnb.page, name='livbnb'),
+    path('livbnb/etat/', livbnb.state, name='livbnb_state'),
+    path('api/ping/', livbnb.ping, name='api_ping'),
+    path('api/livbnb/position/', livbnb.position, name='api_position'),
+    path('api/vippi/notification/', livbnb.vippi_notification, name='api_vippi'),
+]

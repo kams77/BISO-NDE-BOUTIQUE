@@ -26,9 +26,10 @@ class NativeBridge(private val act: MainActivity) {
     @JavascriptInterface
     fun gpsState(): String = act.gpsState()
 
+    /** agent : nom du livreur ; token : jeton de position remis par BNB ; api : chemin de l'API de position. */
     @JavascriptInterface
-    fun startTracking(agent: String?) {
-        act.runOnUiThread { act.startTracking(agent ?: "") }
+    fun startTracking(agent: String?, token: String?, api: String?) {
+        act.runOnUiThread { act.startTracking(agent ?: "", token ?: "", api ?: "") }
     }
 
     @JavascriptInterface

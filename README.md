@@ -98,9 +98,22 @@ Sauvegarde : copiez `bnb.sqlite3` et le dossier `media/` (photos des articles). 
 3. `pip install -r requirements.txt gunicorn`, `python manage.py migrate`, `python manage.py collectstatic`, puis `gunicorn bnb_site.wsgi` derrière nginx (Windows : `waitress-serve bnb_site.wsgi:application`).
 4. Les fichiers statiques sont servis par Django (whitenoise) ; les photos par Django aussi (`BNB_SERVE_MEDIA=1`, par défaut) ou par nginx.
 
+## Cartes
+
+Les livraisons se suivent sur une vraie carte (OpenStreetMap, bibliothèque Leaflet 1.9.4 livrée dans `bnb/static/bnb/vendor/leaflet/`) :
+
+- **client** (« Suivre une commande ») : la boutique, son adresse et le livreur qui avance, avec l’itinéraire par la route ;
+- **livreur** (LivBNB) : la mission sur la carte, et les boutons « Itinéraire vers la boutique » et « Itinéraire vers le client » qui ouvrent Google Maps (navigation guidée dans l’application Android) ;
+- **boutique** : chaque livraison en cours dans Commandes en ligne (mise à jour toutes les 6 secondes) et la carte de ses livreurs dans Livreurs (toutes les 8 secondes) ;
+- **Console** : tous les livreurs et toutes les livraisons en cours.
+
+Chaque boutique place son entrée sur la carte dans **Paramètres** (« Je suis à la boutique : utiliser ma position », ou en déplaçant le repère) ; sa vitrine affiche alors « Où nous trouver ». À la commande, le client peut partager sa position exacte. Sans position, BNB utilise le centre de la commune. Sans connexion Internet, le plan schématique de Kinshasa reste affiché.
+
+Réglages (`.env`) : `BNB_MAP_TILES` (fond de carte, OpenStreetMap par défaut), `BNB_MAP_ATTR` (mention des sources), `BNB_MAP_ROUTER` (itinéraires OSRM ; vide pour des lignes droites). Les serveurs publics d’OpenStreetMap et d’OSRM conviennent aux essais et à un petit trafic ; avec beaucoup de clients, prenez un fournisseur de tuiles avec clé (MapTiler, Stadia, Mapbox…) et votre propre serveur OSRM. La position GPS du navigateur (« utiliser ma position ») ne fonctionne qu’en HTTPS, ou sur `127.0.0.1` pendant les essais.
+
 ## Application Android des livreurs
 
-Le dossier `livbnb-android/` contient l’application LivBNB en Kotlin : l’écran `/livbnb/` en plein écran, le GPS réel du téléphone (envoyé à `/api/livbnb/position/`) et les notifications de mission. GitHub construit l’APK à chaque modification (onglet **Actions**, workflow **LivBNB Android**). Déposez le fichier sur le serveur dans `media/telechargements/livbnb.apk` : l’écran de connexion de LivBNB propose alors son téléchargement. Détails : `livbnb-android/README.md`.
+Le dossier `livbnb-android/` contient l’application LivBNB 2.1 en Kotlin : l’écran `/livbnb/` en plein écran, le GPS réel du téléphone (envoyé à `/api/livbnb/position/`, même à l’arrêt), les nouvelles missions notifiées même écran éteint, la navigation guidée Google Maps, l’écran allumé pendant une livraison et l’exemption d’économie de batterie. GitHub construit l’APK à chaque modification (onglet **Actions**, workflow **LivBNB Android**). Déposez le fichier sur le serveur dans `media/telechargements/livbnb.apk` : l’écran de connexion de LivBNB propose alors son téléchargement. Détails : `livbnb-android/README.md`.
 
 ## Tests automatiques
 

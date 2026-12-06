@@ -1,0 +1,9 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}{{ s.name }} · Boutique nde Biso{% endblock %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in">
+<div class="vitr" style="--sc:{{ s.color }}"><div class="oh">{% dot s True %}<div style="flex:1"><h1 style="margin:0">{{ s.name }}</h1><p class="mut">{{ s.type_name }} · {{ s.commune }} · Tél. <a href="tel:+{{ s.phone|cut:' '|cut:'+' }}">{{ s.phone }}</a></p></div><span class="pill ok">{% icon 'shield' %}Vérifiée par BNB</span></div><p>{{ s.desc }}</p></div>
+<div class="mk-sh"><h2>Articles<span>{{ items|length }}</span></h2></div>
+{% if items %}<div class="grid">{% for c in items %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'hanger' %}<p>Cette boutique n’a pas encore d’article en ligne.</p></div>{% endif %}
+</div></section>
+{% endblock %}

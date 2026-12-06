@@ -1,0 +1,21 @@
+{% load static bnb %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Boutique nde Biso{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'bnb/css/bnb.css' %}">
+<link rel="stylesheet" href="{% static 'bnb/css/extra.css' %}">
+<link rel="icon" href="{% static 'bnb/icons/livbnb-192.png' %}">
+{% block head %}{% endblock %}
+<script src="{% static 'bnb/js/bnb.js' %}" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block body %}{% endblock %}
+{% block bnav %}{% with u=request.resolver_match.url_name|default:'' %}<nav class="bnav" id="bnav" aria-label="Navigation"><a class="bn" href="{% url 'bnb:market' %}"{% if u == 'market' or u == 'catalogue' or u == 'product' or u == 'vitrine' %} aria-current="page"{% endif %}>{% icon 'store' %}Market</a><a class="bn" href="{% url 'bnb:cart' %}"{% if u == 'cart' or u == 'checkout' %} aria-current="page"{% endif %}>{% icon 'bag' %}Panier{% if cart_count %}<i>{{ cart_count }}</i>{% endif %}</a><a class="bn" href="{% url 'bnb:track' %}"{% if u == 'track' %} aria-current="page"{% endif %}>{% icon 'truck' %}Suivi</a><a class="bn" href="{% url 'bnb:shop' %}"{% if u|slice:':4' == 'shop' %} aria-current="page"{% endif %}>{% icon 'brief' %}Boutique</a><a class="bn" href="{% url 'bnb:console' %}"{% if u|slice:':7' == 'console' %} aria-current="page"{% endif %}>{% icon 'pie' %}Console</a></nav>{% endwith %}{% endblock %}
+{% if messages %}<div class="toast" role="status">{% for m in messages %}<p class="{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+</body>
+</html>

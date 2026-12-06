@@ -1,0 +1,16 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block body %}
+<header class="top" id="top">
+<div class="mk-util"><div class="mk-in"><p>{% icon 'truck' %}<span>Livraison dans tout Kinshasa · Mobile Money via Vippi</span></p>
+<nav aria-label="Liens utiles"><a class="ul" href="{% url 'bnb:track' %}">Suivre une commande</a><a class="ul" href="{% url 'bnb:register' %}">Vendre sur BNB</a><a class="ul" href="{% url 'bnb:shop' %}">Espace boutique</a><a class="ul" href="{% url 'bnb:console' %}">Console</a><a class="ul" href="{% url 'bnb:livbnb' %}">LivBNB</a><a class="ul num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{% icon 'phone' %}{{ cfg.support_phone }}</a></nav></div></div>
+<div class="top-in mk-head"><a class="brand" href="{% url 'bnb:market' %}" aria-label="Accueil Boutique nde Biso">{% logo %}<span><b>Boutique nde Biso</b><span>Le marché des boutiques de Kinshasa</span></span></a>
+<form class="mk-search" role="search" action="{% url 'bnb:catalogue' %}" method="get"><select name="seg" aria-label="Rayon"><option value="">Tous les rayons</option><option value="mode"{% if f.seg == 'mode' %} selected{% endif %}>Mode</option><option value="quinc"{% if f.seg == 'quinc' %} selected{% endif %}>Quincaillerie</option></select><input type="search" name="q" value="{{ f.q|default:'' }}" placeholder="Robe wax, ciment, perceuse…" aria-label="Rechercher un article" autocomplete="off"><button class="mk-sbtn" aria-label="Rechercher">{% icon 'search' %}<span>Rechercher</span></button></form>
+<a class="cartb" href="{% url 'bnb:cart' %}" aria-label="Ouvrir le panier">{% icon 'bag' %}<span>Panier</span><i>{{ cart_count }}</i></a></div>
+<nav class="mk-cats" aria-label="Catégories"><div class="mk-in"><a class="mk-cl{% if not f.cat and not f.seg %} on{% endif %}" href="{% url 'bnb:catalogue' %}">{% icon 'menu' %}Tout le Market</a><span class="mk-sep" aria-hidden="true"></span>{% for seg, k, n in mknav %}{% ifchanged seg %}{% if not forloop.first %}<span class="mk-sep" aria-hidden="true"></span>{% endif %}{% endifchanged %}<a class="mk-cl{% if f.cat == k %} on{% endif %}" href="{% url 'bnb:catalogue' %}?seg={{ seg }}&amp;cat={{ k }}">{{ n }}</a>{% endfor %}</div></nav>
+</header>
+<main id="app">{% block main %}{% endblock %}</main>
+<footer class="bnbfoot"><div class="mk-in"><div><b>Boutique nde Biso</b><p>Le marché des boutiques de Kinshasa. Paiements encaissés et gardés par l’agrégateur Vippi jusqu’à la livraison : BNB ne garde aucun argent.</p></div>
+<nav><b>Acheter</b><a href="{% url 'bnb:catalogue' %}">Tout le Market</a><a href="{% url 'bnb:track' %}">Suivre une commande</a><a href="{% url 'bnb:cart' %}">Panier</a></nav>
+<nav><b>Vendre</b><a href="{% url 'bnb:register' %}">Créer ma boutique</a><a href="{% url 'bnb:shop' %}">Espace boutique</a><a href="{% url 'bnb:livbnb' %}">LivBNB Tracker (livreurs)</a></nav>
+<nav><b>BNB</b><a href="{% url 'bnb:console' %}">Console BNB</a><a href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></nav></div></footer>
+{% endblock %}

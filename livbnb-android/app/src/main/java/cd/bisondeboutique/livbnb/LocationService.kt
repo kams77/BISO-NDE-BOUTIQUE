@@ -22,13 +22,16 @@ import java.util.concurrent.Executors
 
 /**
  * Service au premier plan : lit le GPS du téléphone pendant que le livreur est en ligne
- * et envoie sa position au serveur BNB (api/index.php?a=agent_pos), avec la session LivBNB du WebView.
+ * et envoie sa position au serveur BNB (/api/livbnb/position/), avec le jeton remis au livreur par BNB.
  */
 class LocationService : Service(), LocationListener {
 
     companion object {
         const val EXTRA_SERVER = "server"
         const val EXTRA_AGENT = "agent"
+        const val EXTRA_TOKEN = "token"
+        const val EXTRA_API = "api"
+        private const val DEFAULT_API = "api/livbnb/position/"
         private const val MIN_SEND_MS = 8_000L
         private const val MIN_TIME_MS = 5_000L
         private const val MIN_DISTANCE_M = 10f
@@ -41,6 +44,8 @@ class LocationService : Service(), LocationListener {
     private var lm: LocationManager? = null
     private val net = Executors.newSingleThreadExecutor()
     private var server = ""
+    private var token = ""
+    private var api = DEFAULT_API
     private var lastSent = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -48,6 +53,8 @@ class LocationService : Service(), LocationListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         server = intent?.getStringExtra(EXTRA_SERVER) ?: Prefs.serverUrl(this) ?: ""
         val agent = intent?.getStringExtra(EXTRA_AGENT) ?: ""
+        intent?.getStringExtra(EXTRA_TOKEN)?.let { if (it.isNotEmpty()) token = it }
+        intent?.getStringExtra(EXTRA_API)?.let { if (it.isNotEmpty()) api = it }
         val notification = Notifs.tracking(this, agent)
         try {
             if (Build.VERSION.SDK_INT >= 29) {
@@ -112,7 +119,8 @@ class LocationService : Service(), LocationListener {
     private fun send(body: String) {
         var conn: HttpURLConnection? = null
         try {
-            val c = URL(server + "api/index.php?a=agent_pos").openConnection() as HttpURLConnection
+            // api est un chemin (/api/livbnb/position/) : il est résolu par rapport à l'adresse du serveur
+            val c = URL(URL(server), api).openConnection() as HttpURLConnection
             conn = c
             c.requestMethod = "POST"
             c.connectTimeout = 10_000
@@ -120,6 +128,7 @@ class LocationService : Service(), LocationListener {
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("X-BNB", "1")
+            if (token.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer " + token)
             val cookie = CookieManager.getInstance().getCookie(server)
             if (cookie != null) c.setRequestProperty("Cookie", cookie)
             c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }

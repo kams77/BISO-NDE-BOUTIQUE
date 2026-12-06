@@ -1,8 +1,8 @@
 # LivBNB Tracker : application Android (Kotlin)
 
-Application des livreurs Boutique nde Biso. Elle affiche l’écran livreur de la plateforme BNB (`…/#livbnb`) en plein écran et lui ajoute ce qu’une page web ne sait pas bien faire sur un téléphone :
+Application des livreurs Boutique nde Biso. Elle affiche l’écran livreur de la plateforme BNB (`…/livbnb/`) en plein écran et lui ajoute ce qu’une page web ne sait pas bien faire sur un téléphone :
 
-- **le GPS réel** : pendant que le livreur est en ligne, un service au premier plan lit sa position (GPS et réseau) et l’envoie au serveur BNB toutes les 8 secondes environ (`api/index.php?a=agent_pos`). Le client et BNB suivent alors le vrai trajet, et BNB propose les missions au livreur le plus proche ;
+- **le GPS réel** : pendant que le livreur est en ligne, un service au premier plan lit sa position (GPS et réseau) et l’envoie au serveur BNB toutes les 8 secondes environ (`/api/livbnb/position/`, avec le jeton remis au livreur à sa connexion). Le client et BNB suivent alors le vrai trajet, et BNB propose les missions au livreur le plus proche ;
 - **les notifications** : une nouvelle mission fait vibrer le téléphone et affiche une notification ;
 - **le réglage du serveur** : au premier lancement, le livreur (ou le responsable) saisit l’adresse du serveur BNB. L’application vérifie qu’il répond.
 
@@ -22,10 +22,10 @@ Bouton **Run workflow** (onglet Actions) : relance la construction à la main.
 
 ## Installer sur le téléphone du livreur
 
-1. Copiez `livbnb.apk` sur le téléphone (câble USB, WhatsApp, Google Drive…), ou déposez-le sur le serveur BNB dans `downloads/livbnb.apk` : l’écran de connexion de LivBNB Tracker affiche alors le bouton « Télécharger l’application Android (APK) ».
+1. Copiez `livbnb.apk` sur le téléphone (câble USB, WhatsApp, Google Drive…), ou déposez-le sur le serveur BNB dans `media/telechargements/livbnb.apk` : l’écran de connexion de LivBNB Tracker affiche alors le bouton « Télécharger l’application Android (APK) ».
 2. Ouvrez le fichier sur le téléphone. Android demande d’autoriser l’installation depuis cette source (Chrome, Fichiers…) : acceptez.
 3. Ouvrez **LivBNB**, saisissez l’adresse du serveur BNB :
-   - test local : l’adresse IP du PC où tourne XAMPP, sur le même Wi-Fi, par exemple `http://192.168.1.15/biso-nde-boutique/` (commande `ipconfig` sur le PC, ligne « Adresse IPv4 ») ;
+   - test local : l’adresse IP du PC où tourne BNB (`python manage.py runserver 0.0.0.0:8000`), sur le même Wi-Fi, par exemple `http://192.168.1.15:8000/` (commande `ipconfig` sur le PC, ligne « Adresse IPv4 ») ;
    - site hébergé : son adresse, par exemple `https://bnb.example.cd/`.
 4. Choisissez votre nom, tapez votre code à 4 chiffres, passez **En ligne** et autorisez la localisation et les notifications.
 
@@ -53,7 +53,7 @@ L’APK de test (debug) suffit pour installer l’application sur les téléphon
 
 | Fichier | Rôle |
 |---|---|
-| `MainActivity.kt` | WebView plein écran sur `…/#livbnb`, permissions, page « serveur injoignable » |
+| `MainActivity.kt` | WebView plein écran sur `…/livbnb/`, permissions, page « serveur injoignable » |
 | `NativeBridge.kt` | Pont appelé par la page (`window.LivBNBNative`) : démarrer ou arrêter le suivi, notifier, état du GPS |
 | `LocationService.kt` | Service au premier plan : GPS et envoi de la position au serveur |
 | `SetupActivity.kt` | Saisie et vérification de l’adresse du serveur BNB |

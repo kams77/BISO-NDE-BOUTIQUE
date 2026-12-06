@@ -1,0 +1,26 @@
+{% extends 'bnb/base.html' %}{% load static bnb %}
+{% block title %}LivBNB Tracker{% endblock %}
+{% block head %}<link rel="manifest" href="{% url 'bnb:manifest' %}"><meta name="theme-color" content="#232a36"><link rel="apple-touch-icon" href="{% static 'bnb/icons/apple-touch-icon.png' %}"><script src="{% static 'bnb/js/livbnb.js' %}" defer></script>{% endblock %}
+{% block bodyclass %}dmv lvv{% endblock %}
+{% block body %}
+<div class="lvpage"><div class="lvside"><a class="dmlogo" href="{% url 'bnb:market' %}">{% logo %}<span>Boutique nde Biso</span></a><h1>LivBNB Tracker</h1><p>L’application des livreurs BNB, reliée à la plateforme.</p>
+<ol class="lvsteps"><li><b>Paiement et livraison demandée</b><span>BNB propose la mission au livreur en ligne le plus proche du client.</span></li><li><b>Le livreur accepte</b><span>Il se rend à la boutique, puis touche « Je prends la main pour livraison ».</span></li><li><b>Suivi en direct</b><span>Le client voit le livreur avancer jusqu’à son adresse.</span></li><li><b>Double confirmation</b><span>Le client confirme la réception, le livreur valide : BNB confirme la transaction.</span></li></ol>
+<p class="lvnote">Sans le GPS d’un téléphone, le déplacement est simulé (démo accélérée ×{{ simx }}). Avec l’application Android LivBNB, le client suit la vraie position du livreur.</p></div>
+<div class="lvphone"><div class="lvscreen">
+{% if not a %}<div class="lvlog"><div class="lvbrand"><span class="lvlogo">{% icon 'truck' %}</span><b>LivBNB Tracker</b><span>Application des livreurs Boutique nde Biso</span></div>
+<form method="post" class="lvform">{% csrf_token %}<input type="hidden" name="act" value="login">
+<label class="lvf">Livreur<select name="agent" required><option value="">Choisissez votre nom</option>{% for x in agents %}<option value="{{ x.id }}">{{ x.name }} · {{ x.owner_label }}</option>{% endfor %}</select></label>
+<label class="lvf">Code à 4 chiffres<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+<button class="lvbtn pri">Se connecter</button></form>
+<p class="lvhint">Le code de chaque livreur est affiché dans la Console (Livreurs et livraisons) ou dans l’Espace boutique (Livreurs).</p>
+<div class="lvget" id="lvget">{% if apk %}<a class="lvbtn" href="{% get_media_prefix %}telechargements/livbnb.apk" download data-web-only>{% icon 'down' %}Télécharger l’application Android (APK)</a>{% endif %}<button type="button" class="lvbtn" id="lvinstall" hidden>{% icon 'down' %}Installer l’application sur ce téléphone</button><p class="lvnative" hidden>{% icon 'phone' %}Application Android LivBNB · <button type="button" class="lvlink" data-native="openSetup">Changer de serveur</button></p></div></div>
+{% else %}
+<div class="lvtop"><span class="lvav">{{ a.name|slice:':2'|upper }}</span><span class="lvwho"><b>{{ a.name }}</b><small>{{ veh|get:a.vehicle|first }} · {{ a.owner_label }}</small></span>
+<form method="post">{% csrf_token %}<input type="hidden" name="act" value="online"><button class="lvtog{% if a.online %} on{% endif %}" role="switch" aria-checked="{% if a.online %}true{% else %}false{% endif %}"{% if m %} disabled{% endif %}><i></i>{% if a.online %}En ligne{% else %}Hors ligne{% endif %}</button></form></div>
+<div class="lvbody" id="lvbody" data-agent="{{ a.name }}" data-online="{% if a.online %}1{% endif %}" data-token="{{ token }}" data-api="{% url 'bnb:api_position' %}"{% if tab != 'hist' %} data-poll="{% url 'bnb:livbnb_state' %}" data-every="4"{% endif %}>
+{% if tab == 'hist' %}<h3 class="lvh3">Mes livraisons validées</h3>{% if hist %}<ul class="lvhist">{% for o in hist %}<li><b>{{ o.num }}</b><span>{{ o.shop.name }} → {{ o.customer_commune }}</span><small class="num">{{ o.validated_at|fdt }} · {{ o.total|money }}</small></li>{% endfor %}</ul>{% else %}<p class="lvmut">Aucune livraison validée pour l’instant.</p>{% endif %}
+{% else %}{% include 'bnb/livbnb/_mission.html' %}{% endif %}</div>
+<nav class="lvtabs"><a href="?t=mission"{% if tab != 'hist' %} aria-current="true"{% endif %}>{% icon 'truck' %}Mission</a><a href="?t=hist"{% if tab == 'hist' %} aria-current="true"{% endif %}>{% icon 'file' %}Historique</a><form method="post">{% csrf_token %}<input type="hidden" name="act" value="logout"><button>{% icon 'home' %}Quitter</button></form></nav>
+{% endif %}
+</div></div></div>
+{% endblock %}

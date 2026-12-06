@@ -1,14 +1,19 @@
-# Fichiers créés par l'installation : à ne jamais publier
-config.php
-install.lock
-*.db
-*.db-wal
-*.db-shm
-schema.version
-# Photos envoyées par les boutiques (données, pas du code)
-uploads/*
-!uploads/.htaccess
-# Fichier intermédiaire des sources
-sources/index.html
+# Environnement Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# Données locales : à ne jamais publier
+.env
+.secret_key
+*.sqlite3
+media/
+staticfiles/
+# Android
+livbnb-android/.gradle/
+livbnb-android/build/
+livbnb-android/app/build/
+livbnb-android/local.properties
+*.keystore
+*.jks
 .DS_Store
-downloads/*.apk

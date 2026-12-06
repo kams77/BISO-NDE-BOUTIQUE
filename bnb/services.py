@@ -1,0 +1,693 @@
+"""Logique métier de BNB. Tout ce qui touche à l'argent, au stock et aux droits est calculé ici, côté serveur."""
+import math
+import time
+from datetime import timedelta
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import F, Q
+from django.utils import timezone
+
+from . import constants as C
+from . import geo, vippi
+from .models import (Account, Agent, AuditLog, LoyaltyEvent, LoyaltyMember, Order, OrderItem, Plan, PlatformConfig,
+                     Product, Sale, SaleItem, Shop, TeamMember, Transfer, TransferLine, User, ValidationStep, Variant,
+                     WalletEntry)
+from .utils import digits, fmt_money, phone9, plural, r2
+
+
+class BnbError(Exception):
+    """Refus lisible par l'utilisateur."""
+
+
+def now():
+    return timezone.now()
+
+
+def _hist(o, status):
+    o.hist = (o.hist or []) + [{'s': status, 't': now().isoformat()}]
+
+
+# ---------------------------------------------------------------- journal
+
+def actor_label(user):
+    if user is None:
+        return 'Système'
+    if user.kind == 'admin':
+        return f'{user.label} · {dict(C.ADMIN_ROLES).get(user.role, "")}'
+    return user.label
+
+
+def audit(user, action, target='', detail=''):
+    AuditLog.objects.create(role=user.role if user and user.kind == 'admin' else '', actor=actor_label(user),
+                            action=action[:160], target=str(target)[:200], detail=str(detail)[:400])
+
+
+# ---------------------------------------------------------------- portefeuille Vippi
+
+def add_entry(shop, type_, label, amount, ref='', status='execute', created=None):
+    e = WalletEntry(shop=shop, type=type_, label=label[:200], amount=r2(amount), ref=ref[:80], status=status,
+                    counted=not (type_ == 'retrait' and status != 'execute'), created=created or now())
+    e.save()
+    return e
+
+
+def withdraw(shop, amount, operator, phone, user=None):
+    amount = r2(amount)
+    if amount <= 0:
+        raise BnbError('Indiquez un montant.')
+    if len(digits(phone)) < 9:
+        raise BnbError('Indiquez le numéro Mobile Money qui reçoit.')
+    with transaction.atomic():
+        Shop.objects.select_for_update().get(pk=shop.pk)
+        if amount > shop.balance():
+            raise BnbError('Montant supérieur au solde disponible.')
+        r = vippi.payout(shop, amount, operator, phone)
+        return add_entry(shop, 'retrait', f'Retrait Vippi vers {operator} · {phone.strip()}', -amount, ref=r['ref'])
+
+
+def recharge(shop, amount, operator):
+    amount = r2(amount)
+    if amount <= 0:
+        raise BnbError('Indiquez un montant.')
+    r = vippi.recharge(shop, amount, operator)
+    return add_entry(shop, 'recharge', f'Rechargement {operator}', amount, ref=r['ref'])
+
+
+# ---------------------------------------------------------------- forfaits
+
+def max_shops(plan):
+    return plan.max_shops or 0
+
+
+def can_add_shop(account):
+    mx = account.plan.max_shops
+    return not mx or account.shops.exclude(status='refusee').count() < mx
+
+
+def pay_plan(account, plan_key, shop, user=None):
+    """Change ou renouvelle le forfait : payé depuis le portefeuille Vippi de l'établissement affiché."""
+    plan = Plan.objects.filter(key=plan_key).first()
+    if not plan:
+        raise BnbError('Forfait inconnu.')
+    shops = list(account.shops.exclude(status='refusee'))
+    if plan.max_shops and len(shops) > plan.max_shops:
+        raise BnbError(f'Le forfait {plan.name} permet {plural(plan.max_shops, "établissement")} : le compte en a {len(shops)}.')
+    for s in shops:
+        if plan.max_products and s.products.count() > plan.max_products:
+            raise BnbError(f'Trop d’articles à {s.name} pour le forfait {plan.name}.')
+        if plan.max_users and s.team.count() > plan.max_users:
+            raise BnbError(f'Trop d’utilisateurs à {s.name} pour le forfait {plan.name}.')
+    with transaction.atomic():
+        Shop.objects.select_for_update().get(pk=shop.pk)
+        if shop.balance() < plan.price:
+            raise BnbError(f'Solde Vippi insuffisant ({fmt_money(shop.balance())}) : rechargez {fmt_money(plan.price)}.')
+        start = max(now(), account.paid_until) if plan.key == account.plan_id else now()
+        account.plan = plan
+        account.paid_until = start + timedelta(days=30)
+        account.save(update_fields=['plan', 'paid_until'])
+        add_entry(shop, 'abonnement', f'Abonnement {plan.name} (30 jours)', -plan.price)
+    return plan
+
+
+# ---------------------------------------------------------------- commandes
+
+def _order_num(k=None):
+    base = ''
+    n = int(time.time() * 1000)
+    chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    while n:
+        n, r = divmod(n, 36)
+        base = chars[r] + base
+    num = 'BNB-' + base[-5:] + (f'-{k}' if k else '')
+    while Order.objects.filter(num=num).exists():
+        num = num + 'X'
+    return num
+
+
+def place_orders(lines, customer, pay, operator=''):
+    """Crée une commande par boutique. lines : [(variant_id, quantité)]. Prix et stock recalculés ici."""
+    name, phone = customer.get('name', '').strip(), customer.get('phone', '').strip()
+    commune, addr = customer.get('commune', ''), customer.get('addr', '').strip()
+    if not name or len(digits(phone)) < 9:
+        raise BnbError('Indiquez votre nom et un numéro de téléphone valide.')
+    if commune not in C.COMMUNES:
+        raise BnbError('Choisissez votre commune.')
+    if pay not in dict(C.PAY_CHOICES):
+        raise BnbError('Choisissez un moyen de paiement.')
+    if pay != 'retrait' and not addr:
+        raise BnbError('Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse.')
+    want = {}
+    for vid, q in lines:
+        q = int(q)
+        if q > 0:
+            want[int(vid)] = want.get(int(vid), 0) + q
+    if not want:
+        raise BnbError('Votre panier est vide.')
+    orders = []
+    with transaction.atomic():
+        vs = {v.id: v for v in Variant.objects.select_for_update().select_related('product__shop__account__plan').filter(id__in=want)}
+        groups = {}
+        for vid, q in want.items():
+            v = vs.get(vid)
+            if not v or not v.product.published or v.product.blocked:
+                raise BnbError('Un article de votre panier n’est plus disponible.')
+            groups.setdefault(v.product.shop_id, []).append((v, q))
+        for k, (sid, items) in enumerate(groups.items(), 1):
+            shop = items[0][0].product.shop
+            if not shop.visible():
+                raise BnbError(f'{shop.name} n’accepte plus de commandes pour le moment.')
+            if not shop.accepts(pay):
+                raise BnbError(f'{shop.name} n’accepte pas ce moyen de paiement.')
+            if pay != 'retrait' and not shop.delivers_to(commune):
+                raise BnbError(f'{shop.name} ne livre pas à {commune}.')
+            if pay != 'mobile' and shop.balance() < 0:
+                raise BnbError(f'{shop.name} accepte seulement Mobile Money pour le moment.')
+            o = Order(num=_order_num(k if len(groups) > 1 else None), shop=shop, customer_name=name[:160], customer_phone=phone[:40],
+                      customer_commune=commune, customer_addr=addr[:240] if pay != 'retrait' else '', pay=pay,
+                      operator=operator if pay == 'mobile' else '', rate=shop.account.plan.commission)
+            _hist(o, 'nouvelle')
+            total = Decimal('0')
+            rows = []
+            for v, q in items:
+                if q > v.qty:
+                    raise BnbError(f'Stock insuffisant : {v.product.name} ({v.label}).')
+                u = v.product.unit_price(v, q)
+                total += u * q
+                rows.append((v, q, u))
+            o.total = r2(total)
+            if pay == 'mobile':
+                r = vippi.charge(o)
+                o.paid, o.vippi_ref = True, r['ref']
+            o.save()
+            for v, q, u in rows:
+                OrderItem.objects.create(order=o, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u)
+                Variant.objects.filter(pk=v.pk).update(qty=F('qty') - q)
+            orders.append(o)
+    for o in orders:
+        if o.pay == 'mobile':
+            dispatch(o)
+    return orders
+
+
+def busy_agent_ids(exclude_order=None):
+    q = Order.objects.filter(liv__in=C.ACTIVE_LIV).exclude(status='annulee').exclude(agent=None)
+    if exclude_order:
+        q = q.exclude(pk=exclude_order.pk)
+    return set(q.values_list('agent_id', flat=True))
+
+
+def dispatch(o, skip=()):
+    """Propose la mission au livreur en ligne le plus proche du client (livreurs BNB ou de la boutique)."""
+    busy = busy_agent_ids(o)
+    tried = set(o.tried or []) | set(skip)
+    cands = Agent.objects.filter(status='actif', online=True).filter(Q(owner='bnb') | Q(account_id=o.shop.account_id))
+    d = geo.dest_ll(o)
+    best, best_km = None, None
+    for a in cands:
+        if a.id in busy or a.id in tried:
+            continue
+        km = geo.road_km(geo.agent_pos(a), d)
+        if best is None or km < best_km:
+            best, best_km = a, km
+    if best:
+        o.liv, o.agent, o.offered_at = 'proposee', best, now()
+        o.tried = list(tried | {best.id})
+        o.log(f'Proposée à {best.name} (' + f'{best_km:.1f}'.replace('.', ',') + ' km du client)')
+    else:
+        o.liv, o.agent, o.offered_at = 'aucun', None, None
+        o.tried = list(tried)
+        o.log('Aucun livreur disponible')
+    o.save()
+    return o
+
+
+def expire_offers():
+    """Une mission sans réponse au bout de 3 minutes passe au livreur suivant."""
+    lim = now() - timedelta(seconds=C.OFFER_SECONDS)
+    for o in Order.objects.filter(liv='proposee', offered_at__lt=lim).exclude(status='annulee').select_related('shop')[:10]:
+        dispatch(o)
+
+
+NEXT = {'nouvelle': ('confirmee', 'annulee'), 'confirmee': ('expediee', 'annulee'), 'expediee': ('livree',)}
+
+
+def order_step(o, new, user=None, by_system=False):
+    """Fait avancer une commande. La livraison LivBNB pilote elle-même l'expédition et la remise."""
+    if new not in NEXT.get(o.status, ()):
+        raise BnbError('Cette étape n’est plus possible pour cette commande.')
+    live = o.liv not in ('', 'aucun')
+    if not by_system and live and new in ('expediee', 'livree'):
+        raise BnbError('Cette commande est suivie par LivBNB : le livreur la fait avancer.')
+    if new == 'annulee' and o.liv in ('enroute', 'recue', 'validee'):
+        raise BnbError('Le livreur a déjà le colis : la commande ne peut plus être annulée.')
+    with transaction.atomic():
+        o = Order.objects.select_for_update().get(pk=o.pk)
+        if new not in NEXT.get(o.status, ()):
+            raise BnbError('Cette étape n’est plus possible pour cette commande.')
+        o.status = new
+        _hist(o, new)
+        if new == 'livree':
+            _settle(o)
+        if new == 'annulee':
+            for it in o.items.all():
+                if it.product_id:
+                    v = Variant.objects.filter(product_id=it.product_id, size=it.size, color=it.color).first()
+                    if v:
+                        Variant.objects.filter(pk=v.pk).update(qty=F('qty') + it.qty)
+            if o.paid:
+                r = vippi.refund(o)
+                o.log(f'Client remboursé par Vippi ({r["ref"]})')
+            if o.liv in ('proposee', 'acceptee', 'aucun'):
+                o.liv, o.agent = '', None
+        o.save()
+    if new == 'confirmee' and o.needs_delivery and o.liv in ('', 'aucun'):
+        dispatch(o)
+    if user is not None:
+        audit(user, 'Commande ' + dict(C.ORDER_STATUS)[new].lower(), o.num, o.shop.name) if user.kind == 'admin' else None
+    return o
+
+
+def _settle(o):
+    """Livraison confirmée : Vippi verse la part de la boutique et la commission de BNB ; points de fidélité."""
+    o.commission = r2(o.total * o.rate / 100)
+    o.delivered_at = now()
+    if o.paid:
+        add_entry(o.shop, 'reversement', f'Versé par Vippi après livraison · {o.num}', o.total - o.commission, ref=o.id)
+    else:
+        add_entry(o.shop, 'commission', f'Commission {o.rate.normalize()} % · {o.num}', -o.commission, ref=o.id)
+    acct = o.shop.account
+    if acct.loyalty_on() and acct.ly_market:
+        sub = sum((it.unit_price * it.qty for it in o.items.all()), Decimal('0'))
+        pts = int(math.floor(sub * acct.ly_per))
+        if pts and len(digits(o.customer_phone)) >= 9:
+            ly_apply(acct, o.customer_phone, o.customer_name, gain=pts, ref='Commande ' + o.num, shop=o.shop)
+            o.loyalty_points = pts
+
+
+# ---------------------------------------------------------------- LivBNB
+
+def agent_mission(agent):
+    return (Order.objects.filter(agent=agent, liv__in=C.ACTIVE_LIV).exclude(status='annulee')
+            .select_related('shop').order_by('-offered_at').first())
+
+
+def agent_accept(agent, o):
+    if o.liv != 'proposee' or o.agent_id != agent.id:
+        raise BnbError('Cette mission n’est plus disponible.')
+    p = geo.agent_pos(agent)
+    o.liv, o.accepted_at, o.from_lat, o.from_lng = 'acceptee', now(), p['lat'], p['lng']
+    o.log(f'Acceptée par {agent.name}')
+    o.save()
+
+
+def agent_refuse(agent, o):
+    if o.liv != 'proposee' or o.agent_id != agent.id:
+        raise BnbError('Cette mission n’est plus disponible.')
+    o.log(f'Refusée par {agent.name}')
+    dispatch(o, skip=[agent.id])
+
+
+def agent_take(agent, o):
+    if o.liv != 'acceptee' or o.agent_id != agent.id:
+        raise BnbError('Cette mission n’est plus disponible.')
+    if o.status == 'nouvelle':
+        raise BnbError('La boutique n’a pas encore confirmé la commande.')
+    o.liv, o.taken_at = 'enroute', now()
+    if o.status == 'confirmee':
+        o.status = 'expediee'
+        _hist(o, 'expediee')
+    o.log(f'{agent.name} a pris le colis')
+    o.save()
+
+
+def client_confirm(o):
+    if o.liv != 'enroute':
+        raise BnbError('Le livreur n’a pas encore pris votre colis.')
+    o.liv, o.rcv_at = 'recue', now()
+    o.log('Réception confirmée par le client')
+    o.save()
+
+
+def agent_validate(agent, o, cash_ok=False):
+    if o.liv != 'recue' or o.agent_id != agent.id:
+        raise BnbError('Le client doit d’abord confirmer la réception.')
+    if o.pay == 'livraison' and not cash_ok:
+        raise BnbError(f'Confirmez que vous avez encaissé {fmt_money(o.total)} en espèces.')
+    o.liv, o.validated_at = 'validee', now()
+    o.log(f'Validée par {agent.name} : transaction confirmée par BNB')
+    o.save()
+    if o.status != 'livree':
+        if o.status == 'confirmee':
+            o.status = 'expediee'
+            o.save(update_fields=['status'])
+        order_step(o, 'livree', by_system=True)
+
+
+def agent_set_online(agent, on):
+    if not on and agent_mission(agent):
+        raise BnbError('Terminez votre mission avant de passer hors ligne.')
+    agent.online = bool(on)
+    agent.save(update_fields=['online'])
+
+
+def agent_position(agent, lat, lng, acc=None):
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180) or (lat == 0 and lng == 0):
+        raise BnbError('Position invalide.')
+    agent.lat, agent.lng, agent.gps_at = round(lat, 6), round(lng, 6), now()
+    agent.acc = int(min(acc, 99999)) if acc and acc > 0 else None
+    agent.save(update_fields=['lat', 'lng', 'gps_at', 'acc'])
+
+
+# ---------------------------------------------------------------- fidélité
+
+def ly_redeem(acct, points, total):
+    n = max(0, min(int(points // acct.ly_block), int(Decimal(total) // acct.ly_val))) if acct.ly_block and acct.ly_val else 0
+    return n * acct.ly_block, r2(n * acct.ly_val)
+
+
+def ly_member(acct, phone):
+    p9 = phone9(phone)
+    if len(p9) < 9:
+        return None
+    return LoyaltyMember.objects.filter(account=acct, phone9=p9).first()
+
+
+def ly_apply(acct, phone, name='', gain=0, use=0, adj=0, ref='', note='', shop=None):
+    p9 = phone9(phone)
+    if len(p9) < 9:
+        return None
+    with transaction.atomic():
+        m, _ = LoyaltyMember.objects.select_for_update().get_or_create(account=acct, phone9=p9, defaults={'phone': phone.strip()[:40]})
+        if name and name.strip():
+            m.name = name.strip()[:60]
+        if use > m.points:
+            raise BnbError('Points insuffisants.')
+        m.points = max(0, m.points + gain - use + adj)
+        m.earned += gain
+        m.spent += use
+        if gain or use:
+            m.visits += 1
+        m.last_at = now()
+        m.save()
+        LoyaltyEvent.objects.create(member=m, gain=gain, used=use, adj=adj, ref=ref[:80], note=note[:120], shop=shop)
+    return m
+
+
+# ---------------------------------------------------------------- caisse
+
+def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None):
+    if pay not in dict(C.POS_PAY):
+        raise BnbError('Choisissez le moyen de paiement.')
+    want = {}
+    for vid, q in lines:
+        q = int(q)
+        if q > 0:
+            want[int(vid)] = want.get(int(vid), 0) + q
+    if not want:
+        raise BnbError('Le ticket est vide.')
+    acct = shop.account
+    with transaction.atomic():
+        vs = {v.id: v for v in Variant.objects.select_for_update().select_related('product').filter(id__in=want, product__shop=shop)}
+        rows, gross = [], Decimal('0')
+        for vid, q in want.items():
+            v = vs.get(vid)
+            if not v:
+                raise BnbError('Article introuvable dans cet établissement.')
+            if q > v.qty:
+                raise BnbError(f'Stock insuffisant : {v.product.name} ({v.label}).')
+            u = v.product.unit_price(v, q)
+            rows.append((v, q, u))
+            gross += u * q
+        gross = r2(gross)
+        ly = acct.loyalty_on() and len(phone9(phone)) >= 9
+        used, disc = 0, Decimal('0')
+        if ly and use_points:
+            m = ly_member(acct, phone)
+            if m:
+                used, disc = ly_redeem(acct, m.points, gross)
+        total = r2(gross - disc)
+        gain = int(math.floor(total * acct.ly_per)) if ly else 0
+        sale = Sale.objects.create(shop=shop, pay=pay, total=total, gross=gross, discount=disc, client=client.strip()[:160],
+                                   phone=phone.strip()[:40] if ly else '', ly_gain=gain, ly_used=used, seller=user)
+        for v, q, u in rows:
+            SaleItem.objects.create(sale=sale, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u)
+            Variant.objects.filter(pk=v.pk).update(qty=F('qty') - q)
+        if ly:
+            ly_apply(acct, phone, client, gain=gain, use=used, ref='Ticket ' + sale.id[-6:].upper(), shop=shop)
+    return sale
+
+
+# ---------------------------------------------------------------- transferts de stock
+
+def transfer_send(src, dst, lines, note='', user=None):
+    if not dst or dst.pk == src.pk or dst.account_id != src.account_id or dst.status == 'refusee':
+        raise BnbError('Choisissez l’établissement qui reçoit.')
+    want = {}
+    for vid, q in lines:
+        q = int(q)
+        if q > 0:
+            want[int(vid)] = want.get(int(vid), 0) + q
+    if not want:
+        raise BnbError('Ajoutez au moins un article.')
+    with transaction.atomic():
+        vs = {v.id: v for v in Variant.objects.select_for_update().select_related('product').filter(id__in=want, product__shop=src)}
+        n = Transfer.objects.filter(account=src.account).count() + 1
+        t = Transfer.objects.create(account=src.account, from_shop=src, to_shop=dst, num=f'TR-{n:04d}', note=note.strip()[:300],
+                                    sent_by=user.label if user else '')
+        for vid, q in want.items():
+            v = vs.get(vid)
+            if not v:
+                raise BnbError('Article introuvable dans cet établissement.')
+            if q > v.qty:
+                raise BnbError(f'Stock insuffisant pour {v.product.name} ({v.label}) : {v.qty} disponible(s).')
+            p = v.product
+            TransferLine.objects.create(transfer=t, product=p, name=p.name, ref=p.ref, kind=p.kind, size=v.size, color=v.color,
+                                        price=v.price, cost=v.cost, qty=q)
+            Variant.objects.filter(pk=v.pk).update(qty=F('qty') - q)
+    return t
+
+
+def transfer_cancel(t, user=None):
+    with transaction.atomic():
+        t = Transfer.objects.select_for_update().get(pk=t.pk)
+        if t.status != 'envoye':
+            raise BnbError('Ce transfert n’est plus en route.')
+        for line in t.lines.all():
+            v = Variant.objects.filter(product_id=line.product_id, size=line.size, color=line.color).first() if line.product_id else None
+            if v:
+                Variant.objects.filter(pk=v.pk).update(qty=F('qty') + line.qty)
+        t.status, t.closed_at = 'annule', now()
+        t.save()
+    return t
+
+
+def transfer_receive(t, received, user=None):
+    """received : {id de ligne: quantité reçue}. Un article absent de la destination y est créé."""
+    with transaction.atomic():
+        t = Transfer.objects.select_for_update().get(pk=t.pk)
+        if t.status != 'envoye':
+            raise BnbError('Ce transfert n’est plus en route.')
+        dst = t.to_shop
+        made = 0
+        for line in t.lines.select_related('product'):
+            qr = received.get(line.id, line.qty)
+            qr = max(0, min(line.qty, int(qr)))
+            line.qty_received = qr
+            if qr:
+                cand = Product.objects.filter(shop=dst)
+                p = (cand.filter(ref=line.ref).first() if line.ref else None) or cand.filter(name__iexact=line.name, kind=line.kind).first()
+                if not p:
+                    src = line.product
+                    p = Product.objects.create(shop=dst, name=line.name, ref=line.ref, kind=line.kind or (src.kind if src else ''),
+                                               cat=src.cat if src else '', color=src.color if src else '#8a8f98', wax=src.wax if src else False,
+                                               price=(src.price if src else (line.price or 0)), unit=src.unit if src else '',
+                                               desc=src.desc if src else '', published=not dst.is_depot,
+                                               gros_min=src.gros_min if src else None, gros_price=src.gros_price if src else None,
+                                               gros_pct=src.gros_pct if src else None, min_stock=src.min_stock if src else 1)
+                    if src:
+                        for ph in src.photos.all():
+                            p.photos.create(image=ph.image.name, position=ph.position)
+                    made += 1
+                v = p.variants.filter(size=line.size, color=line.color).first()
+                if v:
+                    Variant.objects.filter(pk=v.pk).update(qty=F('qty') + qr)
+                else:
+                    p.variants.create(size=line.size, color=line.color, qty=qr, price=line.price, cost=line.cost, position=p.variants.count())
+                line.to_product = p
+            line.save()
+        t.status, t.received_at, t.received_by = 'recu', now(), user.label if user else ''
+        t.save()
+    return t, made
+
+
+# ---------------------------------------------------------------- validation des boutiques (3 étapes)
+
+def step_checks(shop, step):
+    items = []
+    if step == 'mod':
+        items += [(k, n, bool((shop.kyc or {}).get(k)), 'kyc') for k, n in C.KYC]
+    items += [(k, n, bool((shop.vchk or {}).get(k)), 'vchk') for k, n in C.VCHK.get(step, [])]
+    return items
+
+
+def step_ready(shop, step):
+    return all(c[2] for c in step_checks(shop, step))
+
+
+def toggle_check(shop, user, kind, key, on):
+    step = shop.current_step()
+    if shop.status != 'attente' or not step or C.STEP_ROLE[step] != user.role:
+        raise BnbError('Ce contrôle appartient à une autre étape.')
+    if kind == 'kyc':
+        if step != 'mod' or key not in dict(C.KYC):
+            raise BnbError('Les documents sont vérifiés par la modération.')
+        shop.kyc = dict(shop.kyc or {}, **{key: bool(on)})
+    else:
+        if key not in dict(C.VCHK[step]):
+            raise BnbError('Ce contrôle appartient à une autre étape.')
+        shop.vchk = dict(shop.vchk or {}, **{key: bool(on)})
+    shop.save(update_fields=['kyc', 'vchk'])
+
+
+def sign_step(shop, user, note=''):
+    with transaction.atomic():
+        shop = Shop.objects.select_for_update().get(pk=shop.pk)
+        step = shop.current_step()
+        if shop.status != 'attente' or not step:
+            raise BnbError('Cette boutique n’attend plus de validation.')
+        if C.STEP_ROLE[step] != user.role:
+            raise BnbError(f'Étape réservée au rôle {dict(C.ADMIN_ROLES)[C.STEP_ROLE[step]]}.')
+        if not step_ready(shop, step):
+            raise BnbError('Cochez tous les points de contrôle avant de valider.')
+        if shop.validations.filter(ok=True, user=user).exists():
+            raise BnbError('Vous avez déjà validé une autre étape : une autre personne doit valider celle-ci.')
+        ValidationStep.objects.create(shop=shop, step=step, ok=True, user=user, by_name=user.label, role=user.role, note=note.strip()[:300])
+        if step == 'adm':
+            acct = shop.account
+            first = not acct.shops.exclude(pk=shop.pk).filter(status__in=('active', 'suspendue')).exists()
+            shop.status, shop.reject_reason, shop.reject_step = 'active', '', ''
+            shop.save(update_fields=['status', 'reject_reason', 'reject_step'])
+            if first:
+                acct.paid_until = now() + timedelta(days=30)
+                acct.save(update_fields=['paid_until'])
+            v = {x.step: x for x in shop.validations.all()}
+            audit(user, 'Boutique activée · 3 validations', shop.name, f'Modération : {v["mod"].by_name} · Finance : {v["fin"].by_name}' + (f' · {note}' if note else ''))
+        else:
+            audit(user, 'Validation · ' + C.STEP_NAME[step], shop.name, note or 'Contrôles conformes')
+    return step
+
+
+def refuse_step(shop, user, reason, note=''):
+    with transaction.atomic():
+        shop = Shop.objects.select_for_update().get(pk=shop.pk)
+        step = shop.current_step()
+        if shop.status != 'attente' or not step:
+            raise BnbError('Cette boutique n’attend plus de validation.')
+        if C.STEP_ROLE[step] != user.role:
+            raise BnbError(f'Étape réservée au rôle {dict(C.ADMIN_ROLES)[C.STEP_ROLE[step]]}.')
+        reason = reason if reason in C.REJECT_REASONS else C.REJECT_REASONS[0]
+        ValidationStep.objects.create(shop=shop, step=step, ok=False, user=user, by_name=user.label, role=user.role, note=note.strip()[:300], reason=reason)
+        shop.status, shop.reject_reason, shop.reject_step = 'refusee', reason, step
+        shop.save(update_fields=['status', 'reject_reason', 'reject_step'])
+        audit(user, 'Inscription refusée · ' + C.STEP_NAME[step], shop.name, reason + (f' · {note}' if note else ''))
+    return step
+
+
+def reexamine(shop, user):
+    if shop.status != 'refusee':
+        raise BnbError('Seule une inscription refusée peut être réexaminée.')
+    if user.role not in ('super', 'moderation'):
+        raise BnbError('Réservé au super-admin et à la modération.')
+    shop.validations.all().delete()
+    shop.status, shop.reject_reason, shop.reject_step = 'attente', '', ''
+    shop.save(update_fields=['status', 'reject_reason', 'reject_step'])
+    audit(user, 'Inscription réexaminée', shop.name)
+
+
+def set_shop_status(shop, user, status):
+    if status == 'active' and shop.status != 'suspendue':
+        raise BnbError('Une nouvelle boutique s’active par les trois validations.')
+    if status not in ('active', 'suspendue'):
+        raise BnbError('Statut inconnu.')
+    shop.status = status
+    shop.save(update_fields=['status'])
+    audit(user, 'Boutique réactivée' if status == 'active' else 'Boutique suspendue', shop.name)
+
+
+# ---------------------------------------------------------------- inscription et établissements
+
+def register(data, password):
+    """« Créer ma boutique » : compte, premier établissement, propriétaire. Statut : en attente de validation."""
+    from .utils import login_key
+    name = data.get('name', '').strip()
+    owner = data.get('owner', '').strip()
+    phone = data.get('phone', '').strip()
+    if len(name) < 2:
+        raise BnbError('Indiquez le nom de votre boutique.')
+    if not owner:
+        raise BnbError('Indiquez le nom du responsable.')
+    if len(digits(phone)) < 9:
+        raise BnbError('Indiquez un téléphone valide.')
+    if len(password or '') < 8:
+        raise BnbError('Le mot de passe doit contenir au moins 8 caractères.')
+    if Shop.objects.filter(name__iexact=name).exists():
+        raise BnbError('Une boutique porte déjà ce nom sur BNB : choisissez-en un autre.')
+    key = login_key(phone)
+    if User.objects.filter(username=key).exists():
+        raise BnbError('Ce numéro a déjà un accès : connectez-vous.')
+    stype = data.get('type') if data.get('type') in C.TYPES else 'detail'
+    plan = data.get('plan') if data.get('plan') in C.PLAN_ORDER else 'essentiel'
+    pays = [p for p in data.get('pays', []) if p in dict(C.PAY_CHOICES)] or ['mobile', 'livraison', 'retrait']
+    with transaction.atomic():
+        acct = Account.objects.create(name=name, owner=owner, phone=phone, plan_id=plan)
+        shop = Shop.objects.create(account=acct, name=name, type=stype, sector=data.get('sector', '')[:30], commune=data.get('commune') if data.get('commune') in C.COMMUNES else 'Gombe',
+                                   phone=phone, color=data.get('color') or C.PALETTE[0], desc=data.get('desc', '').strip()[:600] or f'Boutique à {data.get("commune", "Kinshasa")}.',
+                                   pays=pays, status='attente')
+        user = User.objects.create_user(username=key, password=password, kind='shop', role='proprietaire', account=acct,
+                                        display_name=owner, phone=phone)
+        TeamMember.objects.create(shop=shop, name=owner, role='proprietaire', phone=phone, user=user)
+    return user, shop
+
+
+def add_establishment(acct, data, user=None):
+    if not can_add_shop(acct):
+        raise BnbError(f'Forfait {acct.plan.name} : {plural(acct.plan.max_shops, "établissement")} au maximum. Passez au forfait supérieur pour en ajouter.')
+    name = data.get('name', '').strip()
+    if not name:
+        raise BnbError('Indiquez le nom de l’établissement.')
+    if len(digits(data.get('phone', ''))) < 9:
+        raise BnbError('Indiquez un téléphone valide.')
+    if Shop.objects.filter(name__iexact=name).exists():
+        raise BnbError('Un établissement porte déjà ce nom sur BNB.')
+    stype = data.get('type') if data.get('type') in C.ETYPES else 'detail'
+    first = acct.shops.order_by('created').first()
+    shop = Shop.objects.create(account=acct, name=name, type=stype, commune=data.get('commune') if data.get('commune') in C.COMMUNES else 'Gombe',
+                               phone=data.get('phone', '').strip(), color=data.get('color') or C.PALETTE[acct.shops.count() % len(C.PALETTE)],
+                               desc=data.get('desc', '').strip()[:600], status='attente', listed=stype != 'depot',
+                               kyc=dict(first.kyc) if first else {}, pays=list(first.pays) if first else [])
+    if acct.owner:
+        TeamMember.objects.create(shop=shop, name=acct.owner, role='proprietaire', phone=acct.phone)
+    return shop
+
+
+def make_agent_code():
+    import secrets
+    return f'{secrets.randbelow(10000):04d}'
+
+
+def create_staff_login(name, role, phone, password, kind='admin', account=None, shop=None):
+    from .utils import login_key
+    key = login_key(phone)
+    if len(key) < 6:
+        raise BnbError('Téléphone ou e-mail invalide.')
+    if len(password or '') < 8:
+        raise BnbError('Le mot de passe provisoire doit contenir au moins 8 caractères.')
+    if User.objects.filter(username=key).exists():
+        raise BnbError('Ce téléphone a déjà un accès.')
+    return User.objects.create_user(username=key, password=password, kind=kind, role=role, display_name=name.strip(),
+                                    phone=phone.strip(), account=account, shop=shop)
+
+
+def cfg():
+    return PlatformConfig.cached()

@@ -1,0 +1,16 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Commande · Boutique nde Biso{% endblock %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in narrow">
+<div class="mk-sh"><h2>Votre commande</h2></div>
+<form method="post" class="form box">{% csrf_token %}
+<div class="grid2"><label class="f">Votre nom<input name="name" value="{{ co.name|default:'' }}" required autocomplete="name"></label><label class="f">Téléphone<input name="phone" value="{{ co.phone|default:'' }}" required inputmode="tel" autocomplete="tel" placeholder="+243 81 234 56 78"></label></div>
+<div class="grid2"><label class="f">Commune<select name="commune">{% for c in communes %}<option{% if co.commune == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label><label class="f">Adresse de livraison<input name="addr" value="{{ co.addr|default:'' }}" placeholder="Avenue, numéro, repère"></label></div>
+<fieldset class="choice"><legend>Paiement</legend>{% for k, n in pays %}<label class="opt"><input type="radio" name="pay" value="{{ k }}"{% if forloop.first %} checked{% endif %}><b>{{ n }}</b><span>{% if k == 'mobile' %}Payé maintenant via Vippi, gardé par Vippi jusqu’à la livraison{% elif k == 'livraison' %}En espèces, au livreur{% else %}Vous passez prendre la commande en boutique{% endif %}</span></label>{% endfor %}</fieldset>
+<label class="f">Opérateur Mobile Money<select name="op">{% for o in ops %}<option>{{ o }}</option>{% endfor %}</select></label>
+<div class="rows">{% for g in groups %}<div class="oh small"><span>{{ g.shop.name }} · {% plural g.lines|length 'article' %}</span><b class="num">{{ g.total|money }}</b></div>{% endfor %}</div>
+<div class="total"><span>Total</span><span class="r"><b class="num">{{ total|money }}</b><br><span class="mut small num">{{ total|fc }}</span></span></div>
+<button class="btn hot wide">Confirmer la commande</button>
+<p class="mut small">Les prix et le stock sont vérifiés par BNB au moment de la commande.</p></form>
+</div></section>
+{% endblock %}

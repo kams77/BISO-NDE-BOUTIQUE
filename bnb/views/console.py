@@ -1,0 +1,321 @@
+"""Console BNB : équipe de la plateforme (super-admin, finance, modération, support)."""
+from datetime import timedelta
+from decimal import Decimal
+
+from django.contrib import messages
+from django.db.models import Count, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from .. import constants as C
+from .. import services as S
+from .. import vippi
+from ..access import console_view
+from ..models import Account, Agent, AuditLog, Order, Plan, PlatformConfig, Shop, User, WalletEntry
+from ..utils import dec, digits, to_int
+
+
+def ctx(request, **kw):
+    u = request.user
+    badges = {
+        'validations': sum(1 for s in Shop.objects.filter(status='attente') if C.STEP_ROLE.get(s.current_step()) == u.role),
+        'livreurs': Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).count(),
+    }
+    m30 = timezone.now() - timedelta(days=30)
+    d = {'space': 'Console BNB', 'badges': badges, 'rev30': revenues(m30), 'role_desc': C.ADMIN_ROLE_DESC.get(u.role, '')}
+    d.update(kw)
+    return d
+
+
+def revenues(since=None, until=None):
+    """Revenus de BNB : commissions sur les ventes livrées et abonnements, versés par Vippi."""
+    o = Order.objects.filter(status='livree')
+    w = WalletEntry.objects.filter(type='abonnement')
+    if since:
+        o, w = o.filter(delivered_at__gte=since), w.filter(created__gte=since)
+    if until:
+        o, w = o.filter(delivered_at__lt=until), w.filter(created__lt=until)
+    c = o.aggregate(s=Sum('commission'))['s'] or Decimal('0')
+    s = -(w.aggregate(s=Sum('amount'))['s'] or Decimal('0'))
+    return {'c': c, 's': s, 't': c + s}
+
+
+def home(request):
+    return redirect('bnb:console_module', module='apercu')
+
+
+def module(request, module):
+    fn = MODULES.get(module)
+    if not fn:
+        return redirect('bnb:console_module', module='apercu')
+    return fn(request)
+
+
+@console_view('apercu')
+def apercu(request):
+    now = timezone.now()
+    d0 = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
+    days = []
+    for i in range(13, -1, -1):
+        a = d0 - timedelta(days=i)
+        r = revenues(a, a + timedelta(days=1))
+        days.append({'d': a, 'v': r['t']})
+    mx = max([x['v'] for x in days] + [Decimal('1')])
+    for x in days:
+        x['h'] = int(x['v'] / mx * 100)
+    shops = Shop.objects.select_related('account__plan')
+    act = sum(1 for s in shops if s.state()['k'] in ('active', 'grace'))
+    u = request.user
+    todo = [
+        ('validations', 'Validations à faire à votre étape', sum(1 for s in shops if s.status == 'attente' and C.STEP_ROLE.get(s.current_step()) == u.role)),
+        ('livreurs', 'Commandes sans livreur disponible', Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).count()),
+        ('portefeuille', 'Paiements Vippi en retard de livraison', late_escrow().count()),
+        ('boutiques', 'Comptes en grâce ou impayés', sum(1 for s in shops if s.state()['k'] in ('grace', 'lecture'))),
+    ]
+    m30 = now - timedelta(days=30)
+    gmv = Order.objects.filter(status='livree', delivered_at__gte=m30).aggregate(s=Sum('total'))['s'] or 0
+    return render(request, 'bnb/console/apercu.html', ctx(request, days=days, act=act, n_shops=shops.count(), todo=todo, gmv=gmv,
+                                                        r30=revenues(m30), open_orders=Order.objects.filter(status__in=('nouvelle', 'confirmee', 'expediee')).count()))
+
+
+def late_escrow():
+    lim = timezone.now() - timedelta(days=S.cfg().escrow_days)
+    return Order.objects.filter(paid=True, created__lt=lim).exclude(status__in=('livree', 'annulee'))
+
+
+@console_view('boutiques')
+def boutiques(request):
+    if request.method == 'POST':
+        s = get_object_or_404(Shop, pk=request.POST.get('id'))
+        try:
+            act = request.POST.get('act')
+            if act in ('active', 'suspendue'):
+                S.set_shop_status(s, request.user, act)
+            elif act == 'reexam':
+                S.reexamine(s, request.user)
+            elif act == 'gift' and request.user.role == 'super':
+                a = s.account
+                a.paid_until = max(a.paid_until, timezone.now()) + timedelta(days=30)
+                a.save(update_fields=['paid_until'])
+                S.audit(request.user, '30 jours offerts', a.name)
+            messages.success(request, f'{s.name} : modification enregistrée.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+        nxt = request.POST.get('next', '')
+        return redirect(nxt) if nxt.startswith('/console/') else redirect('bnb:console_module', module='boutiques')
+    q, st, tp = request.GET.get('q', '').strip(), request.GET.get('st', ''), request.GET.get('type', '')
+    shops = Shop.objects.select_related('account__plan').annotate(n_orders=Count('orders'))
+    if q:
+        shops = shops.filter(Q(name__icontains=q) | Q(commune__icontains=q) | Q(phone__icontains=q) | Q(account__name__icontains=q))
+    if tp:
+        shops = shops.filter(type=tp)
+    rows = [{'s': s, 'st': s.state()} for s in shops]
+    if st:
+        rows = [r for r in rows if r['st']['k'] == st]
+    return render(request, 'bnb/console/boutiques.html', ctx(request, rows=rows, q=q, st=st, tp=tp, etypes=C.ETYPES))
+
+
+@console_view('boutiques')
+def fiche(request, sid):
+    s = get_object_or_404(Shop.objects.select_related('account__plan'), pk=sid)
+    orders = s.orders.all()
+    return render(request, 'bnb/console/fiche.html', ctx(request, s=s, st=s.state(), n_orders=orders.count(),
+                                                       delivered=orders.filter(status='livree').aggregate(s=Sum('total'))['s'] or 0,
+                                                       n_products=s.products.count(), balance=s.balance(), ref=vippi.shop_ref(s),
+                                                       vals={v.step: v for v in s.validations.all()}, steps=C.STEPS, kyc=C.KYC,
+                                                       siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME))
+
+
+@console_view('validations')
+def validations(request):
+    u = request.user
+    if request.method == 'POST':
+        s = get_object_or_404(Shop, pk=request.POST.get('id'))
+        act = request.POST.get('act')
+        try:
+            if act == 'check':
+                S.toggle_check(s, u, request.POST.get('kind'), request.POST.get('key'), request.POST.get('on') == '1')
+            elif act == 'ok':
+                step = S.sign_step(s, u, request.POST.get('note', ''))
+                messages.success(request, f'{s.name} est activée et visible sur le Market.' if step == 'adm' else
+                                 f'{C.STEP_NAME[step]} : étape validée. ' + ('La finance prend le relais.' if step == 'mod' else 'L’administrateur peut activer la boutique.'))
+            elif act == 'no':
+                step = S.refuse_step(s, u, request.POST.get('reason', ''), request.POST.get('note', ''))
+                messages.success(request, f'Inscription de {s.name} refusée à l’étape {C.STEP_NAME[step].lower()}.')
+            elif act == 'reexam':
+                S.reexamine(s, u)
+                messages.success(request, f'{s.name} : inscription réexaminée.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+        return redirect(f"{request.path}?f={request.GET.get('f', '')}")
+    pending = list(Shop.objects.filter(status='attente').select_related('account__plan').order_by('created'))
+    cards = []
+    for s in pending:
+        cur = s.current_step()
+        vals = {v.step: v for v in s.validations.all()}
+        cards.append({'s': s, 'cur': cur, 'vals': vals, 'mine': C.STEP_ROLE.get(cur) == u.role, 'checks': S.step_checks(s, cur) if cur else [],
+                      'ready': S.step_ready(s, cur) if cur else False, 'signed': any(v.ok and v.user_id == u.id for v in vals.values()),
+                      'ref': vippi.shop_ref(s), 'n_shops': s.account.shops.count()})
+    mine = [c for c in cards if c['mine']]
+    f = request.GET.get('f') or ('mine' if mine else 'all')
+    steps = [{'k': k, 'n': C.STEP_NAME[k], 'd': C.STEP_DESC[k], 'role': dict(C.ADMIN_ROLES)[C.STEP_ROLE[k]], 'me': C.STEP_ROLE[k] == u.role,
+              'count': sum(1 for c in cards if c['cur'] == k)} for k in C.STEPS]
+    refused = Shop.objects.filter(status='refusee').prefetch_related('validations')
+    return render(request, 'bnb/console/validations.html', ctx(request, cards=mine if f == 'mine' else cards, n_mine=len(mine), n_all=len(cards), f=f,
+                                                             steps=steps, refused=refused, reasons=C.REJECT_REASONS, step_names=C.STEP_NAME,
+                                                             step_roles={k: dict(C.ADMIN_ROLES)[r] for k, r in C.STEP_ROLE.items()}))
+
+
+@console_view('commandes')
+def commandes(request):
+    S.expire_offers()
+    if request.method == 'POST':
+        o = get_object_or_404(Order, pk=request.POST.get('id'))
+        try:
+            if request.POST.get('act') == 'cancel':
+                S.order_step(o, 'annulee', request.user)
+                messages.success(request, f'{o.num} annulée' + (' ; le client est remboursé par Vippi.' if o.paid else '.'))
+        except S.BnbError as e:
+            messages.error(request, str(e))
+        return redirect('bnb:console_module', module='commandes')
+    q, st = request.GET.get('q', '').strip(), request.GET.get('st', '')
+    qs = Order.objects.select_related('shop', 'agent').prefetch_related('items')
+    if q:
+        qs = qs.filter(Q(num__icontains=q) | Q(customer_name__icontains=q) | Q(customer_phone__icontains=q) | Q(shop__name__icontains=q))
+    if st:
+        qs = qs.filter(status=st)
+    return render(request, 'bnb/console/commandes.html', ctx(request, orders=qs[:100], q=q, st=st, statuses=C.ORDER_STATUS))
+
+
+@console_view('livreurs')
+def livreurs(request):
+    S.expire_offers()
+    if request.method == 'POST':
+        P = request.POST
+        act = P.get('act')
+        if act == 'add':
+            if not P.get('name', '').strip() or len(digits(P.get('phone'))) < 9:
+                messages.error(request, 'Indiquez le nom et le téléphone du livreur.')
+            else:
+                a = Agent.objects.create(name=P['name'].strip()[:160], phone=P['phone'].strip()[:40], vehicle=P.get('vehicle', 'moto'),
+                                         commune=P.get('commune', 'Gombe'), owner='bnb', code=S.make_agent_code(), created_by=request.user.label)
+                S.audit(request.user, 'Livreur ajouté', a.name, 'Livreur BNB')
+                messages.success(request, f'{a.name} est ajouté. Code LivBNB : {a.code}.')
+        elif act in ('suspend', 'resume', 'code'):
+            a = get_object_or_404(Agent, pk=P.get('id'))
+            if act == 'code':
+                a.code = S.make_agent_code()
+            else:
+                a.status = 'suspendu' if act == 'suspend' else 'actif'
+                if act == 'suspend':
+                    a.online = False
+            a.save()
+            S.audit(request.user, {'code': 'Nouveau code livreur', 'suspend': 'Livreur suspendu', 'resume': 'Livreur réactivé'}[act], a.name)
+            messages.success(request, f'{a.name} : modification enregistrée.')
+        elif act == 'retry':
+            o = get_object_or_404(Order, pk=P.get('id'))
+            o.tried = []
+            S.dispatch(o)
+            messages.success(request, f'{o.num} : ' + ('mission proposée.' if o.liv == 'proposee' else 'aucun livreur disponible.'))
+        return redirect('bnb:console_module', module='livreurs')
+    agents = Agent.objects.select_related('account')
+    active = Order.objects.filter(liv__in=C.ACTIVE_LIV).exclude(status='annulee').select_related('shop', 'agent')
+    none = Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).select_related('shop')
+    return render(request, 'bnb/console/livreurs.html', ctx(request, agents=agents, active=active, none=none, veh=C.VEH, communes=C.COMMUNES,
+                                                          online=agents.filter(online=True, status='actif').count()))
+
+
+@console_view('portefeuille')
+def portefeuille(request):
+    if request.method == 'POST' and request.POST.get('act') == 'refund':
+        o = get_object_or_404(Order, pk=request.POST.get('id'))
+        try:
+            S.order_step(o, 'annulee', request.user)
+            messages.success(request, f'{o.num} : Vippi rembourse le client.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+        return redirect('bnb:console_module', module='portefeuille')
+    now = timezone.now()
+    m0 = timezone.localtime(now).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    escrow = Order.objects.filter(paid=True).exclude(status__in=('livree', 'annulee')).select_related('shop').order_by('created')
+    esc_days = S.cfg().escrow_days
+    rows = [{'o': o, 'due': o.created + timedelta(days=esc_days), 'late': o.created + timedelta(days=esc_days) < now} for o in escrow]
+    entries = WalletEntry.objects.all()
+    bad = sum(1 for e in entries[:2000] if e.integrity() == 'bad')
+    shops = []
+    for s in Shop.objects.all():
+        es = list(s.wallet.all()[:500])
+        shops.append({'s': s, 'n': len(es), 'ok': sum(1 for e in es if e.integrity() == 'ok'), 'bad': sum(1 for e in es if e.integrity() == 'bad')})
+    return render(request, 'bnb/console/portefeuille.html', ctx(request, rv=revenues(), rm=revenues(m0), rows=rows, escrow_total=sum((r['o'].total for r in rows), Decimal('0')),
+                                                              n_entries=entries.count(), bad=bad, shops=shops, esc_days=esc_days, sync=now))
+
+
+@console_view('reglages')
+def reglages(request):
+    cfg = PlatformConfig.get()
+    if request.method == 'POST':
+        P = request.POST
+        cfg.rate = max(1, to_int(P.get('rate'), cfg.rate))
+        cfg.grace_days = max(0, to_int(P.get('grace_days'), cfg.grace_days))
+        cfg.escrow_days = max(1, to_int(P.get('escrow_days'), cfg.escrow_days))
+        cfg.announce_text = P.get('announce_text', '').strip()[:300]
+        cfg.announce_active = P.get('announce_active') == '1'
+        cfg.support_phone = P.get('support_phone', cfg.support_phone).strip()[:40]
+        cfg.public_url = P.get('public_url', '').strip()[:200]
+        cfg.save()
+        for p in Plan.objects.all():
+            p.price = dec(P.get(f'{p.key}_price'), p.price)
+            p.commission = dec(P.get(f'{p.key}_commission'), p.commission)
+            for f in ('max_shops', 'max_products', 'max_users', 'boosts'):
+                setattr(p, f, max(0, to_int(P.get(f'{p.key}_{f}'), getattr(p, f))))
+            p.save()
+        S.audit(request.user, 'Réglages modifiés', 'Plateforme', ', '.join(f'{p.name} {p.commission.normalize()} %' for p in Plan.objects.all()))
+        messages.success(request, 'Réglages enregistrés.')
+        return redirect('bnb:console_module', module='reglages')
+    return render(request, 'bnb/console/reglages.html', ctx(request, c=cfg, plans=Plan.objects.all()))
+
+
+@console_view('equipe')
+def equipe(request):
+    if request.method == 'POST':
+        P = request.POST
+        act = P.get('act')
+        try:
+            if act == 'add':
+                role = P.get('role') if P.get('role') in dict(C.ADMIN_ROLES) else 'support'
+                if not P.get('name', '').strip():
+                    raise S.BnbError('Indiquez le nom du membre.')
+                u = S.create_staff_login(P['name'], role, P.get('phone', ''), P.get('password', ''))
+                S.audit(request.user, 'Membre ajouté', u.label, dict(C.ADMIN_ROLES)[role] + ' · accès Console ouvert')
+                messages.success(request, f'{u.label} peut se connecter avec {P.get("phone")} et le mot de passe provisoire.')
+            elif act == 'remove':
+                u = get_object_or_404(User, pk=P.get('id'), kind='admin')
+                if u.pk == request.user.pk:
+                    raise S.BnbError('Vous ne pouvez pas retirer votre propre accès.')
+                if u.role == 'super' and User.objects.filter(kind='admin', role='super', is_active=True).count() < 2:
+                    raise S.BnbError('Gardez au moins un super-admin.')
+                u.is_active = False
+                u.save(update_fields=['is_active'])
+                S.audit(request.user, 'Membre retiré', u.label, dict(C.ADMIN_ROLES).get(u.role, ''))
+                messages.success(request, f'Accès de {u.label} coupé.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+        return redirect('bnb:console_module', module='equipe')
+    team = User.objects.filter(kind='admin', is_active=True).order_by('role', 'display_name')
+    matrix = [(n, [r in roles for r, _ in C.ADMIN_ROLES]) for k, n, i, g, roles in C.CONSOLE_MODULES]
+    return render(request, 'bnb/console/equipe.html', ctx(request, team=team, roles=C.ADMIN_ROLES, matrix=matrix))
+
+
+@console_view('journal')
+def journal(request):
+    q = request.GET.get('q', '').strip()
+    logs = AuditLog.objects.all()
+    if q:
+        logs = logs.filter(Q(action__icontains=q) | Q(target__icontains=q) | Q(actor__icontains=q) | Q(detail__icontains=q))
+    return render(request, 'bnb/console/journal.html', ctx(request, logs=logs[:300], q=q))
+
+
+MODULES = {
+    'apercu': apercu, 'boutiques': boutiques, 'validations': validations, 'commandes': commandes, 'livreurs': livreurs,
+    'portefeuille': portefeuille, 'reglages': reglages, 'equipe': equipe, 'journal': journal,
+}

@@ -1,0 +1,57 @@
+# Vérifie la version Django de BNB à chaque envoi : migrations, contrôles Django, données de démonstration et tests.
+# Si les modèles ont changé, les nouvelles migrations sont générées et ajoutées à la branche automatiquement.
+name: BNB Django
+
+on:
+  push:
+    branches: [main, django]
+    paths-ignore:
+      - 'livbnb-android/**'
+      - '.github/workflows/livbnb-android.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Générer les migrations manquantes
+        run: python manage.py makemigrations bnb --noinput
+
+      - name: Ajouter les migrations à la branche
+        if: github.event_name == 'push'
+        run: |
+          if [ -n "$(git status --porcelain bnb/migrations)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bnb/migrations
+            git commit -m "Migrations de la base générées par GitHub Actions"
+            git push
+          fi
+
+      - name: Contrôles Django
+        run: python manage.py check
+
+      - name: Base et données de démonstration
+        run: |
+          python manage.py migrate --noinput
+          python manage.py bnb_demo
+
+      - name: Tests
+        run: python manage.py test bnb -v 2
+
+      - name: Fichiers statiques
+        run: python manage.py collectstatic --noinput

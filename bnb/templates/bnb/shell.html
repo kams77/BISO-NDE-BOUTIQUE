@@ -1,0 +1,16 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block bodyclass %}bo{% endblock %}
+{% block body %}
+<div class="shell"><div class="sov" data-side hidden></div>
+<aside class="side" aria-label="Menu {{ space }}">
+<a class="sb-brand" href="{% url 'bnb:market' %}" aria-label="Aller au Market">{% logo %}<span><b>Boutique nde Biso</b><small>{{ space }}</small></span></a>
+<div class="sb-theme" role="group" aria-label="Thème"><button type="button" data-theme-set="light">{% icon 'sun' %}Clair</button><button type="button" data-theme-set="dark">{% icon 'moon' %}Sombre</button></div>
+<nav class="sb-nav" aria-label="Modules">{% block nav %}{% endblock %}</nav>
+<div class="sb-foot"><div class="sb-me"><span><b>{{ user.label }}</b><small>{{ user.role|rolename }}</small></span><a class="sb-pw" href="{% url 'bnb:password' %}">Mot de passe</a><form class="chkf" method="post" action="{% url 'bnb:logout' %}">{% csrf_token %}<button>Se déconnecter</button></form></div>
+<div class="sb-sp"><a href="{% url 'bnb:market' %}">{% icon 'store' %}Market</a><a href="{% url 'bnb:shop' %}"{% if space == 'Espace boutique' %} aria-current="page"{% endif %}>{% icon 'brief' %}Boutique</a><a href="{% url 'bnb:console' %}"{% if space == 'Console BNB' %} aria-current="page"{% endif %}>{% icon 'pie' %}Console</a></div></div>
+</aside>
+<div class="main"><header class="mtop"><button type="button" class="ib burger" data-side aria-label="Ouvrir le menu">{% icon 'menu' %}</button>
+<span class="gsearch-sp"></span>{% block tools %}{% endblock %}<a class="mkt" href="{% url 'bnb:market' %}">{% icon 'store' %}<span>BNB Market</span></a>
+<span class="user"><span class="av">{{ user.label|slice:':2'|upper }}</span><span><b>{{ user.label }}</b><small>{{ user.role|rolename }}</small></span></span></header>
+<div class="mbody">{% block ctx %}{% endblock %}<div class="work">{% block work %}{% endblock %}</div></div></div></div>
+{% endblock %}

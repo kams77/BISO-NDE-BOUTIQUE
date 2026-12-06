@@ -4,15 +4,14 @@
     <string name="setup_title">LivBNB Tracker</string>
     <string name="setup_intro">Application des livreurs Boutique nde Biso. Indiquez l’adresse du serveur BNB, la même que celle du site.</string>
     <string name="setup_label">Adresse du serveur BNB</string>
-    <string name="setup_hint">http://192.168.1.15/biso-nde-boutique/</string>
-    <string name="setup_help">En test local : l’adresse IP du PC où tourne XAMPP, sur le même Wi-Fi que le téléphone. Une fois le site hébergé : son adresse, par exemple https://bnb.example.cd/.</string>
+    <string name="setup_hint">http://192.168.1.15:8000/</string>
+    <string name="setup_help">En test local : l’adresse IP du PC où tourne BNB (commande « python manage.py runserver 0.0.0.0:8000 »), sur le même Wi-Fi que le téléphone. Une fois le site hébergé : son adresse, par exemple https://bnb.example.cd/.</string>
     <string name="setup_ok">Vérifier et continuer</string>
     <string name="setup_anyway">Utiliser cette adresse quand même</string>
     <string name="setup_empty">Indiquez l’adresse du serveur BNB.</string>
     <string name="setup_checking">Vérification du serveur…</string>
     <string name="setup_failed">Le serveur BNB ne répond pas à cette adresse (%1$s). Vérifiez l’adresse, le Wi-Fi et que le serveur est démarré.</string>
     <string name="setup_not_bnb">cette adresse ne répond pas comme un serveur BNB</string>
-    <string name="setup_not_installed">BNB n’est pas encore installé sur ce serveur : lancez d’abord l’installation depuis un ordinateur</string>
     <string name="ch_missions">Missions de livraison</string>
     <string name="ch_missions_desc">Nouvelle mission proposée par BNB.</string>
     <string name="ch_tracking">Position en direct</string>

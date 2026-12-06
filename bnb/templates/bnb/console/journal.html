@@ -1,0 +1,5 @@
+{% extends 'bnb/console/base.html' %}{% load bnb %}
+{% block work %}
+<div class="oh"><h2>Journal d’audit</h2><form method="get" class="filt"><input type="search" name="q" value="{{ q }}" placeholder="Action, boutique, personne"><button class="btn sm">Chercher</button></form></div>
+<div class="box scroll"><table class="stack"><thead><tr><th>Date</th><th>Qui</th><th>Action</th><th>Cible</th><th>Détail</th></tr></thead><tbody>{% for l in logs %}<tr><td data-l="Date" class="num mut">{{ l.t|fdt }}</td><td data-l="Qui">{{ l.actor }}</td><td data-l="Action">{{ l.action }}</td><td data-l="Cible">{{ l.target }}</td><td data-l="Détail" class="small">{{ l.detail }}</td></tr>{% empty %}<tr><td colspan="5" class="mut">Aucune action enregistrée.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

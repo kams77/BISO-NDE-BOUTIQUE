@@ -1,0 +1,7 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in narrow"><div class="box"><h2>Merci, votre commande est envoyée.</h2>
+{% for o in orders %}<div class="oh"><span><b class="num">{{ o.num }}</b> · {{ o.shop.name }}</span><b class="num">{{ o.total|money }}</b></div>{% endfor %}
+<p>{% if orders.0.paid %}Paiement reçu via Vippi : un livreur LivBNB proche de vous est en train d’être désigné.{% else %}La boutique confirme votre commande, puis un livreur LivBNB vous l’apporte.{% endif %}</p>
+<div class="acts"><a class="btn pri" href="{% url 'bnb:track' %}">Suivre ma commande</a><a class="btn" href="{% url 'bnb:market' %}">Retour au Market</a></div></div></div></section>
+{% endblock %}

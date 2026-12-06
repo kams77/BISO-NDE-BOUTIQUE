@@ -1,0 +1,5 @@
+{% extends 'bnb/console/base.html' %}{% load bnb %}
+{% block work %}
+<div class="oh"><h2>Commandes</h2><form method="get" class="filt"><input type="search" name="q" value="{{ q }}" placeholder="Numéro, client, boutique"><select name="st" data-autosubmit><option value="">Tous les états</option>{% for k, n in statuses %}<option value="{{ k }}"{% if st == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select><button class="btn sm">Filtrer</button></form></div>
+{% if orders %}<div class="rows">{% for o in orders %}{% include 'bnb/partials/ocard.html' with with_shop=1 console_cancel=1 %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'box' %}<p>Aucune commande.</p></div>{% endif %}
+{% endblock %}

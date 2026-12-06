@@ -1,0 +1,5 @@
+{% load bnb %}<article class="card"><div class="ph"><a class="pic" href="{% url 'bnb:product' c.p.id %}" aria-label="Voir {{ c.p.name }}">{% art c.p %}</a>
+<div class="tag"><span class="num">{% if c.varies %}<small style="display:inline;margin-right:4px">dès</small>{% endif %}{{ c.min|money }}</span><small class="num">{% if c.p.is_hw %}par {{ c.p.unit|default:'pièce' }}{% else %}{{ c.min|fc }}{% endif %}</small></div>
+{% if not c.stock %}<span class="pill bad oos">Rupture de stock</span>{% endif %}</div>
+<div class="cb"><p class="shopl"><i style="background:{{ c.p.shop.color }}"></i>{{ c.p.shop.name }} · {{ c.p.shop.commune }}</p><h3><a class="tlink" href="{% url 'bnb:product' c.p.id %}">{{ c.p.name }}</a></h3><p class="pr num"><b>{% if c.varies %}dès {% endif %}{{ c.min|money }}</b>{% if c.p.is_hw %} · par {{ c.p.unit|default:'pièce' }}{% endif %}</p><p class="sz">{% if c.stock %}{{ c.sizes }}{% else %}Bientôt de retour{% endif %}</p>
+{% if c.gros %}<p><span class="pill blue">Gros : {% if c.p.gros_pct %}−{{ c.p.gros_pct|pct }} %{% else %}{{ c.p.gros_price|money }}{% endif %} dès {{ c.p.gros_min }}</span></p>{% endif %}</div></article>

@@ -1,0 +1,15 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block title %}Connexion · Boutique nde Biso{% endblock %}
+{% block bodyclass %}dmv{% endblock %}
+{% block body %}
+<div class="dmpage cwpage lgpage"><header class="cwtop"><a class="dmlogo" href="{% url 'bnb:market' %}" aria-label="Retour au Market">{% logo %}<span>Boutique nde Biso</span></a><span></span><span class="dmhelp"><span>Besoin d’aide ?</span><a class="num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></span></header>
+<section class="lgwrap"><div class="cwcard lgcard"><p class="cweye">{% if space == 'console' %}Console BNB{% else %}Espace boutique{% endif %}</p>
+<h1>{% if space == 'console' %}Connexion de <em>l’équipe BNB</em>{% else %}Connexion à <em>votre boutique</em>{% endif %}</h1>
+<p class="cwlede">{% if space == 'console' %}Réservé aux membres de l’équipe Boutique nde Biso.{% else %}Caisse, stock, commandes et livraisons de vos établissements.{% endif %}</p>
+<form method="post" class="lgform">{% csrf_token %}<input type="hidden" name="espace" value="{{ space }}"><input type="hidden" name="next" value="{{ next }}">
+<label class="dmf">Téléphone ou e-mail<input name="login" autocomplete="username" placeholder="+243 81 …" required autofocus></label>
+<label class="dmf">Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="dmcta">Se connecter{% icon 'chev' %}</button></form>
+{% if space != 'console' %}<p class="lgalt">Pas encore de compte ? <a class="link" href="{% url 'bnb:register' %}">Créer ma boutique</a></p>{% endif %}
+<p class="lgalt small">Mot de passe oublié ? Contactez l’équipe BNB au <span class="num">{{ cfg.support_phone }}</span>.</p></div></section></div>
+{% endblock %}

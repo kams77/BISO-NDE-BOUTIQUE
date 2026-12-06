@@ -1,0 +1,2 @@
+{% extends 'bnb/console/base.html' %}{% load bnb %}
+{% block work %}<div class="box"><div class="oh"><h2>{{ m.name }}</h2>{% lock %}</div><p style="margin-top:8px">Ce module est réservé aux rôles : {{ roles|join:', ' }}.</p></div>{% endblock %}

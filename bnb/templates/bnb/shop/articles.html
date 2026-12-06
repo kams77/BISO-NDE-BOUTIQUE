@@ -1,0 +1,8 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<div class="oh"><h2>Articles et stock</h2><div class="acts"><form method="get" class="filt"><input type="search" name="q" value="{{ q }}" placeholder="Nom ou référence"><button class="btn sm">Chercher</button></form>{% if shop.writable %}<a class="btn pri" href="{% url 'bnb:shop_article_new' %}">{% icon 'plus' %}Nouvel article</a>{% endif %}</div></div>
+{% if prods %}<div class="box scroll"><table class="stack"><thead><tr><th>Article</th><th>Variantes</th><th>Réf.</th><th class="r">Prix</th><th class="r">Stock</th><th>Market</th><th></th></tr></thead><tbody>
+{% for p in prods %}<tr><td data-l="Article"><span class="pcell">{% art p 'mini' %}<b>{{ p.name }}</b></span></td><td data-l="Variantes">{% for v in p.variants.all %}{{ v.size }}{% if not forloop.last %} · {% endif %}{% endfor %}</td><td data-l="Réf." class="num mut">{{ p.ref|default:'—' }}</td><td data-l="Prix" class="r num">{{ p.min_price|money }}</td><td data-l="Stock" class="r num">{{ p.stock }}</td>
+<td data-l="Market">{% if p.blocked %}<span class="pill bad">Retiré par BNB</span>{% elif shop.is_depot %}<span class="pill">Dépôt</span>{% elif p.published %}<span class="pill ok">Publié</span>{% else %}<span class="pill">Masqué</span>{% endif %}</td><td><a class="btn sm" href="{% url 'bnb:shop_article' p.id %}">Modifier</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">{% icon 'tag' %}<p>Aucun article pour l’instant.</p>{% if shop.writable %}<a class="btn pri" href="{% url 'bnb:shop_article_new' %}">Ajouter le premier article</a>{% endif %}</div>{% endif %}
+{% endblock %}

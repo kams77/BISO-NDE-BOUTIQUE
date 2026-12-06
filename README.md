@@ -1,6 +1,6 @@
 # Boutique nde Biso (BNB) : version Django
 
-Le marché des boutiques de Kinshasa (mode et quincaillerie) et leur outil de gestion. Cette version est entièrement écrite en **Python avec Django** : le serveur, les pages (gabarits Django) et la base de données. Seuls deux petits fichiers JavaScript restent pour le confort d’affichage : les dessins des articles sans photo et le lien avec l’application Android des livreurs.
+Le marché des boutiques de Kinshasa (mode, quincaillerie, électroménager et électronique) et leur outil de gestion. Cette version est entièrement écrite en **Python avec Django** : le serveur, les pages (gabarits Django) et la base de données. Seuls deux petits fichiers JavaScript restent pour le confort d’affichage : les dessins des articles sans photo et le lien avec l’application Android des livreurs.
 
 | Espace | Adresse | Qui |
 |---|---|---|
@@ -29,7 +29,7 @@ python manage.py runserver
 
 4. Ouvrez `http://127.0.0.1:8000/`.
 
-`bnb_demo` charge des boutiques, articles, commandes et livreurs fictifs. Tous les accès de démonstration ont le mot de passe **Kin2026!demo** ; la commande affiche la liste des identifiants (téléphones). Par exemple : propriétaire `243815550101` (Groupe Elamba), super-admin `243815550900`, finance `243815550901`, modération `243825550902`. Les livreurs se connectent avec leur nom et le code **1234**.
+`bnb_demo` charge des boutiques, articles, commandes et livreurs fictifs. Tous les accès de démonstration ont le mot de passe **Kin2026!demo** ; la commande affiche la liste des identifiants (téléphones). Par exemple : propriétaire `243815550101` (Groupe Elamba), super-admin `243815550900`, finance `243815550901`, modération `243825550902`. Les livreurs se connectent avec leur nom et le code **1234**. Rayon Électro : propriétaire `243975550808` (Électro Kin Gombe et Kin Phone Center), caissière `243975550810`.
 
 **Pour démarrer avec vos vraies données**, ne lancez pas `bnb_demo` : créez le premier super-admin avec `python manage.py bnb_init`, puis les autres membres depuis la Console (Équipe BNB). Les commerçants s’inscrivent eux-mêmes avec « Créer ma boutique ».
 
@@ -62,6 +62,16 @@ Tout ce qui touche à l’argent, au stock et aux droits est calculé par Django
 - **Transferts de stock** entre établissements d’un même compte (dépôt ↔ boutiques), avec réception et écarts.
 - **Fidélité** : points gagnés en caisse et sur le Market, réduction en caisse.
 - **Journal d’audit** de chaque décision de l’équipe BNB.
+
+## Électroménager et électronique
+
+Le type d’établissement « Électroménager et électronique » ouvre le rayon **Électro** du Market (gros et petit électroménager, TV et audio, téléphones et tablettes, informatique, énergie et solaire, accessoires) et ajoute à l’Espace boutique :
+
+- **Fiche appareil** : marque, modèle, état (neuf, reconditionné, occasion), garantie en mois, caractéristiques (« Capacité : 300 L »), versions (128 Go, 300 L…). Le Market filtre par marque et par état.
+- **Numéro de série ou IMEI** : pour un appareil suivi, la caisse refuse la vente sans numéro, et refuse un numéro déjà vendu dans le compte. Pour une commande en ligne, la boutique note les numéros avant de remettre l’appareil.
+- **Garanties** : ouvertes automatiquement à la vente en caisse ou à la livraison de la commande, imprimées sur le ticket et visibles par le client dans « Suivre une commande ».
+- **Module Garanties et SAV** : retrouver un appareil par son numéro ou le téléphone du client, enregistrer le dépôt (sous garantie sans frais, ou hors garantie sur devis), puis suivre : en réparation, prêt à rendre, rendu, échangé contre un neuf (le nouvel appareil reprend la garantie) ou refusé.
+- **Articles encombrants** (frigo, machine à laver, climatiseur, groupe électrogène, panneaux solaires) : la mission LivBNB n’est proposée qu’aux livreurs en voiture.
 
 ## Sécurité en place
 
@@ -98,7 +108,7 @@ Le dossier `livbnb-android/` contient l’application LivBNB en Kotlin : l’éc
 python manage.py test bnb
 ```
 
-Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de Django, charge les données de démonstration et passe les tests (pages, commande, caisse, transferts, validation en trois étapes, livraison LivBNB, API, sécurité). Il génère aussi les migrations de la base quand les modèles changent.
+Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de Django, charge les données de démonstration et passe les tests (pages, commande, caisse, transferts, validation en trois étapes, livraison LivBNB, rayon Électro, garanties et SAV, API, sécurité). Il génère aussi les migrations de la base quand les modèles changent.
 
 ## Organisation du code
 

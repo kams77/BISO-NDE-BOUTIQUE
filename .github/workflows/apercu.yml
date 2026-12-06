@@ -38,7 +38,7 @@ jobs:
           for u, n in [('/', 'm_home'), ('/articles/', 'm_cat'), ('/articles/?seg=quinc', 'm_cat_hw'), ('/a/p01/', 'm_prod'), ('/b/s1/', 'm_shop'),
                        ('/creer/', 'm_creer'), ('/connexion/', 'm_login'), ('/suivi/?tel=%2B243895551205', 'm_suivi'), ('/livbnb/', 'l_login')]:
               save(c, u, n)
-          v = Variant.objects.filter(qty__gt=2, product__published=True, product__blocked=False, product__shop__state='active').first()
+          v = Variant.objects.filter(product_id='p01', qty__gt=1).first()
           c.post('/panier/', {'act': 'add', 'v': v.id, 'q': 2})
           save(c, '/panier/', 'm_cart'); save(c, '/commande/', 'm_checkout')
           o = c

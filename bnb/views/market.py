@@ -70,6 +70,8 @@ def home(request):
                 tiles.append({'k': k, 'label': label, 'n': c, 'art': {'id': 'ct' + k, 'kind': kind, 'color': color, 'wax': k == 'pagne'}})
         rows.append({'seg': seg, 'name': name, 'sub': sub, 'n': n, 'tiles': tiles})
     latest = sorted(allp, key=lambda p: p.created, reverse=True)[:12]
+    for s in shops:
+        s.n_market = sum(1 for p in allp if p.shop_id == s.id)
     return render(request, 'bnb/market/home.html', {
         'shops': shops, 'n_products': len(allp), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
         'rows': rows, 'latest': [card_info(p) for p in latest], 'f': {},

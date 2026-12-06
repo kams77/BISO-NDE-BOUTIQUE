@@ -32,13 +32,11 @@
 .cline{display:grid;grid-template-columns:56px minmax(0,1fr) 84px auto 36px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .cline .art.mini{width:56px;height:56px;border-radius:10px;overflow:hidden;display:block}
 .qty-f input{width:72px;text-align:center}
-.sb-me{display:grid;gap:4px;padding:10px 0;color:var(--sdt)}
-.sb-me small{color:var(--sdm)}
-.sb-me .acts{gap:6px}
-.sb-me .btn{background:transparent;color:var(--sdt);border-color:var(--sd2)}
-.sb-sp a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none}
 .gsearch-sp{flex:1}
-a.si,a.seg,a.mk-cl,a.mk-tile,a.mk-pk,a.shopc,a.brand,a.cartb,a.mkt,a.mk-btn,a.tlink,a.pic,a.sb-brand,a.dmlogo{text-decoration:none;color:inherit}
+/* Les liens qui remplacent les boutons de l’interface d’origine gardent leur apparence de bouton */
+:where(a[class]){text-decoration:none;color:inherit}
+/* Liens simples : même style que les liens de l’interface d’origine (.link) */
+:where(a:not([class])){color:var(--blue);font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .bars{display:flex;align-items:flex-end;gap:4px;height:140px;padding-top:8px}
 .bars span{flex:1;height:100%;display:flex;align-items:flex-end;background:var(--panel);border-radius:6px;overflow:hidden}
 .bars i{display:block;width:100%;background:var(--ac,var(--blue));border-radius:6px 6px 0 0;min-height:2px}
@@ -56,6 +54,35 @@ a.si,a.seg,a.mk-cl,a.mk-tile,a.mk-pk,a.shopc,a.brand,a.cartb,a.mkt,a.mk-btn,a.tl
 .lvtabs form{display:contents}
 .lvtabs a,.lvtabs button{text-decoration:none;color:inherit}
 .vtab{display:grid;gap:8px}
+.vtab .vrow{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 80px 110px}
+@media(max-width:600px){.vtab .vrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px 84px}}
 .etsel{display:flex;align-items:center;gap:8px}
 .mk-wax{background:var(--wax)}
 .art.isph img{width:100%;height:100%;object-fit:cover;display:block}
+/* Règles de l’interface d’origine écrites pour des boutons, appliquées aux liens qui les remplacent */
+a.pill{min-height:32px;cursor:pointer;border:0}
+.qty a{width:42px;height:42px;border:0;background:none;font-size:20px;font-weight:600}
+.qty.sm a{width:34px;height:34px;font-size:17px}
+.sb-theme a{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--sdt);border-radius:7px;min-height:34px;font-size:13px;font-weight:500}
+.sb-theme a[aria-pressed=true]{background:var(--ac);color:#fff}
+.sb-sp a{display:grid;justify-items:center;gap:3px;border:0;background:var(--sd3);color:var(--sdt);border-radius:8px;padding:7px 2px;font-size:11.5px;font-weight:500}
+.sb-sp a[aria-current=page]{color:#fff;box-shadow:inset 0 0 0 1px var(--ac)}
+.sb-sp a:hover{color:#fff;background:var(--sd2)}
+.utabs a{display:flex;align-items:center;gap:7px;border:0;background:none;padding:10px 12px;font-size:14px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.utabs a span{font-size:11.5px;font-weight:600;background:var(--panel);color:var(--mut);border-radius:6px;padding:1px 7px}
+.utabs a:hover{color:var(--ink)}
+.utabs a[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ac)}
+.utabs a[aria-pressed=true] span{background:var(--ok-bg);color:var(--ok)}
+.vsw a{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:5px 11px;min-height:34px;font-size:13px;font-weight:500;color:var(--ink)}
+.vsw a .ic{width:15px;height:15px}
+.vsw a[aria-pressed=true]{background:var(--sd);border-color:var(--sd);color:#fff}
+.ag .gh a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#fff;padding:11px 14px;text-align:left;font-size:14px}
+.ag .gh a[aria-expanded=true] .chv{transform:rotate(90deg)}
+@media(max-width:600px){.utabs a{padding:9px 9px}}
+.dmtry a{display:flex;align-items:center;gap:8px;border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:10px 18px;min-height:44px;font:600 14.5px Poppins,sans-serif;color:#2f3542}
+.dmtry a:hover{border-color:#d9480f;color:#c2410c}
+.lvtabs a{display:grid;justify-items:center;gap:3px;border:0;background:none;padding:9px 0 12px;font:600 12px var(--body);color:#6b7280}
+.lvtabs a .ic{width:20px;height:20px}
+.lvtabs a[aria-current=true]{color:#cf430f}
+.sb-me a{border:0;background:rgba(255,255,255,.08);color:#e5e7eb;border-radius:8px;padding:7px 10px;font:600 13px var(--body);text-align:left}
+.sb-me a:hover{background:rgba(255,255,255,.14)}

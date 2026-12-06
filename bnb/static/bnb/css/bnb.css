@@ -1430,5 +1430,3 @@ body.lvapp .lvscreen{height:100vh;height:100dvh;border-radius:0}
 .lvbody>.lvgps{margin:0 0 8px}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-body{font:15px/1.5 system-ui,sans-serif;color:#15130f;max-width:760px;margin:32px auto;padding:0 20px}h1{font-size:28px;margin:0}table{width:100%;border-collapse:collapse;margin:18px 0}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:4px solid #1747d1;box-shadow:0 4px 0 #ffcb2e;padding-bottom:14px}.mut{color:#666}.tot{font-size:20px;font-weight:700}

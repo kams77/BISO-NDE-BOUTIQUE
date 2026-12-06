@@ -15,6 +15,7 @@
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% block body %}{% endblock %}
+{% block bnav %}{% with u=request.resolver_match.url_name|default:'' %}<nav class="bnav" id="bnav" aria-label="Navigation"><a class="bn" href="{% url 'bnb:market' %}"{% if u == 'market' or u == 'catalogue' or u == 'product' or u == 'vitrine' %} aria-current="page"{% endif %}>{% icon 'store' %}Market</a><a class="bn" href="{% url 'bnb:cart' %}"{% if u == 'cart' or u == 'checkout' %} aria-current="page"{% endif %}>{% icon 'bag' %}Panier{% if cart_count %}<i>{{ cart_count }}</i>{% endif %}</a><a class="bn" href="{% url 'bnb:track' %}"{% if u == 'track' %} aria-current="page"{% endif %}>{% icon 'truck' %}Suivi</a><a class="bn" href="{% url 'bnb:shop' %}"{% if u|slice:':4' == 'shop' %} aria-current="page"{% endif %}>{% icon 'brief' %}Boutique</a><a class="bn" href="{% url 'bnb:console' %}"{% if u|slice:':7' == 'console' %} aria-current="page"{% endif %}>{% icon 'pie' %}Console</a></nav>{% endwith %}{% endblock %}
 {% if messages %}<div class="toast" role="status">{% for m in messages %}<p class="{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
 </body>
 </html>

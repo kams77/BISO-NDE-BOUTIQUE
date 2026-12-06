@@ -1,4 +1,4 @@
-{% load bnb %}{% livstate o as x %}<div class="livs">{% icon 'truck' %}<b>LivBNB</b> · <span class="trk-st">{% livtxt o 'client' %}</span></div>
+{% load bnb %}{% livstate o as x %}<div class="livs"><span>{% icon 'truck' %}<b>LivBNB</b> · <span class="trk-st">{% livtxt o 'client' %}</span></span></div>
 {% if o.liv in 'acceptee enroute recue validee' %}{% kmap o 'Trajet du livreur' %}<div class="trk-bar"><i style="width:{{ x.pct }}%"></i></div>
 <p class="small mut">{% if x.leg == 1 %}Vers la boutique : {{ x.eta|eta }}{% elif x.leg == 2 %}Vers vous : {{ x.eta|eta }}{% endif %}{% if x.leg < 3 %}{% if x.gps %} · position GPS du livreur{% else %} · démo accélérée{% endif %}{% endif %}</p>{% endif %}
 {% if o.liv == 'enroute' %}<form method="post" action="{% url 'bnb:track_received' o.id %}">{% csrf_token %}<button class="btn pri">{% icon 'check' %}J’ai reçu ma commande</button></form>{% endif %}

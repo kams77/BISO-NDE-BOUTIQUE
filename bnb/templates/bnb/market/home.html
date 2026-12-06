@@ -17,7 +17,7 @@
 <div class="mk-tiles">{% for t in r.tiles %}<a class="mk-tile" href="{% url 'bnb:catalogue' %}?seg={{ r.seg }}&amp;cat={{ t.k }}">{% art t.art t.k %}<span><b>{{ t.label }}</b><small>{% plural t.n 'article' %}</small></span></a>{% endfor %}</div></div>{% endfor %}
 </div></section>
 <section class="mk-sec mk-alt"><div class="mk-in"><div class="mk-sh"><h2>Boutiques vérifiées<span>{{ shops|length }}</span></h2><p>Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market.</p></div>
-<div class="shops mk-shops" aria-label="Établissements">{% for s in shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span><b>{{ s.name }}</b><small>{{ s.type_name }} · {{ s.commune }}</small></span></a>{% endfor %}</div></div></section>
+<div class="shops mk-shops" aria-label="Établissements">{% for s in shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span class="sci"><b>{{ s.name }}<span class="vtick" title="Établissement vérifié par BNB">{% icon 'check' %}</span></b><span class="mut small">{{ s.type_name }} · {{ s.commune }}</span><span class="small cnt">{% plural s.n_market 'article' %}</span></span></a>{% endfor %}</div></div></section>
 <section class="mk-sec" id="arts"><div class="mk-in"><div class="mk-sh"><h2>Nouveautés</h2><p><a class="link" href="{% url 'bnb:catalogue' %}">Voir tous les articles</a></p></div>
 <div class="grid">{% for c in latest %}{% include 'bnb/partials/card.html' %}{% endfor %}</div></div></section>
 {% endblock %}

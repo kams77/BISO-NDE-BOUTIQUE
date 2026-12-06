@@ -88,6 +88,14 @@ class ShopTests(BnbTestCase):
         self.ok('/boutique/caisse/?tel=%2B243895551205')
         self.ok('/boutique/fidelite/?m=1')
 
+    def test_montants_lisibles_dans_les_formulaires(self):
+        # Les champs numériques reçoivent un point décimal (45.00), jamais une virgule que le navigateur effacerait
+        self.owner()
+        html = self.ok('/boutique/articles/p01/').content.decode()
+        self.assertRegex(html, r'name="price"[^>]*value="45(\.0+)?"')
+        html = self.ok('/boutique/fidelite/').content.decode()
+        self.assertNotRegex(html, r'value="\d+,\d')
+
     def test_depot_et_transfert(self):
         self.owner('+243 99 555 0303', 's11')
         for m in self.MODULES:

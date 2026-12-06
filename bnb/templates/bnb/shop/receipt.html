@@ -1,6 +1,6 @@
 {% extends 'bnb/base.html' %}{% load bnb %}
 {% block title %}Ticket de caisse{% endblock %}
-{% block bodyclass %}bo{% endblock %}
+{% block bodyclass %}bo{% endblock %}{% block bnav %}{% endblock %}
 {% block body %}
 <div class="receipt box"><h2>Ticket de caisse</h2><p class="mut small">{{ sale.shop.name }} · {{ sale.created|fdt }} · n° {{ sale.id|slice:'-6:'|upper }}</p>
 <div style="margin:12px 0">{% for i in sale.items.all %}<div class="tl" style="grid-template-columns:minmax(0,1fr) auto"><span>{{ i.qty }} × {{ i.name }} <span class="mut small">{{ i.size }}</span></span><b class="num">{{ i.line_total|money }}</b></div>{% endfor %}</div>

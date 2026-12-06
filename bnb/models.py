@@ -19,7 +19,8 @@ def gen_id():
 
 
 def money_field(**kw):
-    return models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0'), **kw)
+    kw.setdefault('default', Decimal('0'))
+    return models.DecimalField(max_digits=12, decimal_places=2, **kw)
 
 
 # ---------------------------------------------------------------- plateforme

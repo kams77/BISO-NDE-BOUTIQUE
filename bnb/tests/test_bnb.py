@@ -471,10 +471,10 @@ class CarteTests(BnbTestCase):
 
     def test_position_de_livraison_du_client(self):
         v = Variant.objects.filter(product__shop_id='s1', qty__gt=2).first()
-        o = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'lat': '-4.3221', 'lng': '15.3011'}, 'mobile', 'M-Pesa')[0]
+        o = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'addr': 'Av. Kasa-Vubu 14', 'lat': '-4.3221', 'lng': '15.3011'}, 'mobile', 'M-Pesa')[0]
         self.assertEqual((o.dest_lat, o.dest_lng), (-4.3221, 15.3011))
         self.assertEqual(geo.dest_ll(o), {'lat': -4.3221, 'lng': 15.3011})
-        o2 = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'lat': '5', 'lng': '5'}, 'mobile', 'M-Pesa')[0]
+        o2 = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'addr': 'Av. Kasa-Vubu 14', 'lat': '5', 'lng': '5'}, 'mobile', 'M-Pesa')[0]
         self.assertIsNone(o2.dest_lat)
         r = self.client.get('/commande/')
         self.assertEqual(r.status_code, 302)  # panier vide : retour au panier

@@ -218,11 +218,15 @@ def livreurs(request):
             S.dispatch(o)
             messages.success(request, f'{o.num} : ' + ('mission proposée.' if o.liv == 'proposee' else 'aucun livreur disponible.'))
         return redirect('bnb:console_module', module='livreurs')
+    S.expire_offers()
     agents = Agent.objects.select_related('account')
     active = Order.objects.filter(liv__in=C.ACTIVE_LIV).exclude(status='annulee').select_related('shop', 'agent')
+    if request.GET.get('carte') == '1':  # carte rafraîchie toutes les 8 secondes
+        return render(request, 'bnb/partials/fleet.html', {'fleet': agents, 'active': active, 'shops': ()})
     none = Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).select_related('shop')
     return render(request, 'bnb/console/livreurs.html', ctx(request, agents=agents, active=active, none=none, veh=C.VEH, communes=C.COMMUNES,
-                                                          online=agents.filter(online=True, status='actif').count()))
+                                                          online=agents.filter(online=True, status='actif').count(),
+                                                          fleet=agents, shops=()))
 
 
 @console_view('portefeuille')

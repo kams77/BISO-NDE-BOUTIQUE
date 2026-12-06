@@ -8,11 +8,15 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.location.LocationManager
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
+import android.os.PowerManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
@@ -31,6 +35,11 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_LOCATION = 11
         private const val REQ_NOTIFICATIONS = 12
+        const val EXTRA_MISSION = "mission"
+        private const val MAPS_PACKAGE = "com.google.android.apps.maps"
+
+        /** L'écran LivBNB est affiché : le service ne double pas la notification que la page donne déjà. */
+        @Volatile var visible = false
     }
 
     private lateinit var web: WebView
@@ -38,6 +47,8 @@ class MainActivity : Activity() {
     private var server = ""
     private var pending: Triple<String, String, String>? = null
     private var asking = false
+    private var offline = false
+    private var netCallback: ConnectivityManager.NetworkCallback? = null
 
     @Volatile
     private var deniedOnce = false
@@ -71,7 +82,12 @@ class MainActivity : Activity() {
                 val url = request?.url ?: return false
                 val inside = (url.scheme == "http" || url.scheme == "https") && url.host == Uri.parse(server).host
                 if (inside) return false
-                // téléphone (tel:), WhatsApp, cartes… : application du téléphone
+                // itinéraire : navigation guidée de Google Maps
+                if (isMapsLink(url)) {
+                    openNavigation(url)
+                    return true
+                }
+                // téléphone (tel:), WhatsApp… : application du téléphone
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, url))
                 } catch (e: Exception) {
@@ -87,6 +103,7 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 progress.visibility = View.GONE
                 CookieManager.getInstance().flush()
+                if (url != null && url.startsWith(server)) offline = false
             }
 
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
@@ -101,12 +118,103 @@ class MainActivity : Activity() {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(startUrl())
         askNotificationPermission()
+        watchNetwork()
+    }
+
+    /** Le réseau revient pendant que la page « Serveur injoignable » est affichée : on recharge LivBNB. */
+    private fun watchNetwork() {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                if (offline) runOnUiThread { if (::web.isInitialized) web.loadUrl(startUrl()) }
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(cb)
+            netCallback = cb
+        } catch (e: Exception) {
+            // sans suivi du réseau, le bouton « Réessayer » reste disponible
+        }
+    }
+
+    override fun onDestroy() {
+        netCallback?.let {
+            try {
+                getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(it)
+            } catch (e: Exception) {
+                // déjà retiré
+            }
+        }
+        super.onDestroy()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // notification « Nouvelle mission » touchée : on affiche la mission tout de suite
+        if (intent?.getBooleanExtra(EXTRA_MISSION, false) == true && ::web.isInitialized) web.loadUrl(startUrl())
+    }
+
+    override fun onPause() {
+        visible = false
+        super.onPause()
+    }
+
+    // ---------- itinéraires ----------
+
+    private fun isMapsLink(u: Uri): Boolean =
+        u.scheme == "geo" || u.scheme == "google.navigation" ||
+            ((u.host ?: "").let { it == "maps.google.com" || it.endsWith("google.com") } && (u.path ?: "").startsWith("/maps"))
+
+    /** « …/maps/dir/?api=1&destination=lat,lng&travelmode=two-wheeler » → navigation guidée de Google Maps. */
+    private fun openNavigation(u: Uri) {
+        val dest = if (u.scheme == "google.navigation" || u.scheme == "geo") null else u.getQueryParameter("destination")
+        if (dest != null) {
+            val mode = when (u.getQueryParameter("travelmode")) {
+                "two-wheeler" -> "l"
+                "walking" -> "w"
+                "bicycling" -> "b"
+                else -> "d"
+            }
+            val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(dest) + "&mode=" + mode))
+                .setPackage(MAPS_PACKAGE)
+            if (tryStart(nav)) return
+        }
+        if (tryStart(Intent(Intent.ACTION_VIEW, u).setPackage(MAPS_PACKAGE))) return
+        tryStart(Intent(Intent.ACTION_VIEW, u))
+    }
+
+    private fun tryStart(i: Intent): Boolean =
+        try {
+            startActivity(i)
+            true
+        } catch (e: Exception) {
+            false
+        }
+
+    // ---------- écran et batterie ----------
+
+    fun keepScreenOn(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    fun batteryOk(): Boolean {
+        val pm = getSystemService(PowerManager::class.java) ?: return true
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /** Demande à Android de laisser LivBNB fonctionner écran éteint (sinon certains téléphones coupent le GPS). */
+    @SuppressLint("BatteryLife")
+    fun openBatterySettings() {
+        if (tryStart(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))) return
+        tryStart(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 
     private fun startUrl(): String = server + "livbnb/"
 
     override fun onResume() {
         super.onResume()
+        visible = true
         // retour de « Changer de serveur »
         val now = Prefs.serverUrl(this)
         if (now != null && now != server && ::web.isInitialized) {
@@ -126,12 +234,13 @@ class MainActivity : Activity() {
     }
 
     private fun showOffline(reason: String) {
+        offline = true
         val html = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="font-family:sans-serif;background:#f4f5f7;color:#1d2430;margin:0;padding:32px 24px">
 <h2 style="margin-top:0">Serveur BNB injoignable</h2>
 <p>Adresse : <b>${esc(server)}</b></p>
 <p style="color:#6b7280">${esc(reason)}</p>
-<p>Vérifiez que le téléphone est connecté (Wi-Fi ou données) et que le serveur BNB est démarré.</p>
+<p>Vérifiez que le téléphone est connecté (Wi-Fi ou données) et que le serveur BNB est démarré. La page se recharge seule quand la connexion revient.</p>
 <p><a href="${esc(startUrl())}" style="display:block;background:#cf430f;color:#fff;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold">Réessayer</a></p>
 <p><a href="#" onclick="LivBNBNative.openSetup();return false" style="color:#cf430f;font-weight:bold">Changer de serveur</a></p>
 </body></html>"""

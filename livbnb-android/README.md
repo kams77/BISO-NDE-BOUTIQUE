@@ -2,15 +2,19 @@
 
 Application des livreurs Boutique nde Biso. Elle affiche l’écran livreur de la plateforme BNB (`…/livbnb/`) en plein écran et lui ajoute ce qu’une page web ne sait pas bien faire sur un téléphone :
 
-- **le GPS réel** : pendant que le livreur est en ligne, un service au premier plan lit sa position (GPS et réseau) et l’envoie au serveur BNB toutes les 8 secondes environ (`/api/livbnb/position/`, avec le jeton remis au livreur à sa connexion). Le client et BNB suivent alors le vrai trajet, et BNB propose les missions au livreur le plus proche ;
-- **les notifications** : une nouvelle mission fait vibrer le téléphone et affiche une notification ;
+- **le GPS réel** : pendant que le livreur est en ligne, un service au premier plan lit sa position (GPS et réseau) et l’envoie au serveur BNB (`/api/livbnb/position/`, avec le jeton remis au livreur à sa connexion) : à chaque déplacement, et toutes les 20 secondes même à l’arrêt. Le client, la boutique et BNB voient le livreur bouger sur la vraie carte, et BNB propose les missions au livreur le plus proche ;
+- **les missions même écran éteint** (2.1) : la réponse du serveur indique la mission en cours. Une nouvelle mission sonne et vibre même téléphone en poche ; la notification permanente affiche l’étape (« BNB-1015 · En route vers Limete ») ;
+- **la navigation guidée** (2.1) : « Itinéraire vers la boutique » et « Itinéraire vers le client » ouvrent Google Maps en navigation (mode deux-roues pour une moto, voiture, vélo ou à pied selon le livreur) ;
+- **l’écran reste allumé** pendant une livraison (2.1) ;
+- **la batterie** (2.1) : si Android peut couper l’application écran éteint (fréquent sur Tecno, Infinix, itel…), l’écran LivBNB propose d’autoriser LivBNB sans restriction ;
+- **le réseau** : sans connexion, une page « Serveur injoignable » s’affiche et se recharge seule quand le réseau revient ;
 - **le réglage du serveur** : au premier lancement, le livreur (ou le responsable) saisit l’adresse du serveur BNB. L’application vérifie qu’il répond.
 
 Le reste (connexion du livreur, missions, « Je prends la main », validation) est l’écran LivBNB de la plateforme : une mise à jour du site met donc l’application à jour, sans réinstaller.
 
 ## Obtenir l’APK sans rien installer (GitHub Actions)
 
-À chaque modification de ce dossier poussée sur GitHub, l’APK est construit automatiquement :
+À chaque modification de ce dossier poussée sur GitHub (branches main et django), l’APK est construit automatiquement :
 
 1. Ouvrez le dépôt sur GitHub, onglet **Actions**, workflow **LivBNB Android**.
 2. Ouvrez la dernière exécution marquée d’une coche verte.

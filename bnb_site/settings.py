@@ -151,6 +151,12 @@ if HTTPS:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 
 # ---------- Vippi (agrégateur de paiement) ----------
+# Cartes : fond OpenStreetMap et itinéraires par la route (OSRM). Pour un trafic important, prenez un fournisseur
+# de tuiles avec clé (MapTiler, Stadia, Mapbox…) et votre propre serveur OSRM ; BNB_MAP_ROUTER vide = lignes droites.
+MAP_TILES = env('BNB_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png')
+MAP_ATTR = env('BNB_MAP_ATTR', '© contributeurs OpenStreetMap')
+MAP_ROUTER = env('BNB_MAP_ROUTER', 'https://router.project-osrm.org/route/v1/driving/')
+
 VIPPI_MODE = env('BNB_VIPPI_MODE', 'simulation')
 VIPPI_SECRET = env('BNB_VIPPI_SECRET', 'simulation-locale')
 

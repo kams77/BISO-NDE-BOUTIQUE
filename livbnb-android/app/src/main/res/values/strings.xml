@@ -18,4 +18,7 @@
     <string name="ch_tracking_desc">Indique que votre position est partagée pendant que vous êtes en ligne.</string>
     <string name="tracking_title">LivBNB : position partagée</string>
     <string name="tracking_text">le client et BNB suivent votre trajet</string>
+    <string name="tracking_waiting">en ligne, en attente d’une mission</string>
+    <string name="mission_title">Nouvelle mission LivBNB</string>
+    <string name="mission_text">%1$s · %2$s → %3$s (%4$.1f km). Répondez dans les 3 minutes.</string>
 </resources>

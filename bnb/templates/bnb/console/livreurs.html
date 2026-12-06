@@ -1,6 +1,7 @@
 {% extends 'bnb/console/base.html' %}{% load bnb %}
 {% block work %}
 <div class="oh"><div><h2>Livreurs et livraisons</h2><p class="mut small">{{ online }} livreur(s) en ligne. Une mission proposée sans réponse passe au livreur suivant au bout de 3 minutes.</p></div><a class="btn" href="{% url 'bnb:livbnb' %}">{% icon 'phone' %}Ouvrir LivBNB Tracker</a></div>
+<div class="box"><div class="oh"><h3>Carte en direct</h3><span class="mut small">Tous les livreurs et les livraisons en cours · mise à jour toutes les 8 secondes</span></div><div data-poll="{% url 'bnb:console_module' 'livreurs' %}?carte=1" data-every="8">{% include 'bnb/partials/fleet.html' %}</div></div>
 {% if none %}<div class="box"><h2>Sans livreur disponible</h2><div class="rows">{% for o in none %}<form method="post" class="oh small">{% csrf_token %}<input type="hidden" name="act" value="retry"><input type="hidden" name="id" value="{{ o.id }}"><span><b class="num">{{ o.num }}</b> · {{ o.shop.name }} → {{ o.customer_commune }}</span><button class="btn sm">Relancer la recherche</button></form>{% endfor %}</div></div>{% endif %}
 {% if active %}<div class="box"><h2>Livraisons en cours</h2><div class="rows">{% for o in active %}<div class="oh small"><span><b class="num">{{ o.num }}</b> · {{ o.shop.name }} → {{ o.customer_commune }}</span><span>{% livtxt o 'shop' %}</span></div>{% endfor %}</div></div>{% endif %}
 <div class="box scroll"><table class="stack"><thead><tr><th>Livreur</th><th>Téléphone</th><th>Base</th><th>Rattaché à</th><th>État</th><th>Code</th><th></th></tr></thead><tbody>

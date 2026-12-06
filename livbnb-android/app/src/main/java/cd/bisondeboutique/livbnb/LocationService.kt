@@ -11,6 +11,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
@@ -35,6 +36,7 @@ class LocationService : Service(), LocationListener {
         private const val MIN_SEND_MS = 8_000L
         private const val MIN_TIME_MS = 5_000L
         private const val MIN_DISTANCE_M = 10f
+        private const val HEARTBEAT_MS = 20_000L
 
         @Volatile var running = false
         @Volatile var lastFix = 0L
@@ -47,12 +49,26 @@ class LocationService : Service(), LocationListener {
     private var token = ""
     private var api = DEFAULT_API
     private var lastSent = 0L
+    private var agent = ""
+    private var last: Location? = null
+    private var notified = ""
+    private var status = ""
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Toutes les 20 s, même à l'arrêt : position renvoyée (BNB la garde « fraîche ») et nouvelles missions vérifiées. */
+    private val heartbeat = object : Runnable {
+        override fun run() {
+            val l = last
+            if (l != null && SystemClock.elapsedRealtime() - lastSent >= HEARTBEAT_MS - 2_000) push(l)
+            main.postDelayed(this, HEARTBEAT_MS)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         server = intent?.getStringExtra(EXTRA_SERVER) ?: Prefs.serverUrl(this) ?: ""
-        val agent = intent?.getStringExtra(EXTRA_AGENT) ?: ""
+        intent?.getStringExtra(EXTRA_AGENT)?.let { agent = it }
         intent?.getStringExtra(EXTRA_TOKEN)?.let { if (it.isNotEmpty()) token = it }
         intent?.getStringExtra(EXTRA_API)?.let { if (it.isNotEmpty()) api = it }
         val notification = Notifs.tracking(this, agent)
@@ -72,7 +88,10 @@ class LocationService : Service(), LocationListener {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (lm == null) startUpdates()
+        if (lm == null) {
+            startUpdates()
+            main.postDelayed(heartbeat, HEARTBEAT_MS)
+        }
         running = true
         return START_STICKY
     }
@@ -105,15 +124,56 @@ class LocationService : Service(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         lastFix = System.currentTimeMillis()
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastSent < MIN_SEND_MS) return
-        lastSent = now
+        val prev = last
+        // garde la meilleure position : une position réseau imprécise ne remplace pas un GPS récent
+        if (prev == null || location.accuracy <= prev.accuracy * 2 || location.time - prev.time > 30_000) last = location
+        if (SystemClock.elapsedRealtime() - lastSent < MIN_SEND_MS) return
+        push(last ?: location)
+    }
+
+    private fun push(location: Location) {
+        lastSent = SystemClock.elapsedRealtime()
         val body = JSONObject()
             .put("lat", location.latitude)
             .put("lng", location.longitude)
             .put("acc", location.accuracy.toDouble())
             .toString()
-        net.execute { send(body) }
+        try {
+            net.execute { send(body) }
+        } catch (e: Exception) {
+            // service en cours d'arrêt
+        }
+    }
+
+    /** Réponse de BNB : { online, mission: { id, num, state, shop, commune, km, text } }. */
+    private fun handle(code: Int, text: String) {
+        if (code == 401) {
+            lastError = "session"
+            main.post { stopSelf() }
+            return
+        }
+        val j = try { JSONObject(text) } catch (e: Exception) { return }
+        if (!j.optBoolean("online", true)) {
+            // le livreur est passé hors ligne (ou s'est déconnecté) : plus besoin du GPS
+            main.post { stopSelf() }
+            return
+        }
+        val m = j.optJSONObject("mission")
+        val st = if (m == null) getString(R.string.tracking_waiting) else m.optString("num") + " · " + m.optString("text")
+        if (st != status) {
+            status = st
+            main.post { Notifs.updateTracking(this, agent, st) }
+        }
+        if (m != null && m.optString("state") == "proposee") {
+            val id = m.optString("id")
+            if (id != notified) {
+                notified = id
+                if (!MainActivity.visible) {
+                    val body = getString(R.string.mission_text, m.optString("num"), m.optString("shop"), m.optString("commune"), m.optDouble("km", 0.0))
+                    main.post { Notifs.mission(this, getString(R.string.mission_title), body, id) }
+                }
+            }
+        }
     }
 
     private fun send(body: String) {
@@ -134,6 +194,12 @@ class LocationService : Service(), LocationListener {
             c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
             lastError = if (code in 200..299) "" else "HTTP $code"
+            val text = try {
+                (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            } catch (e: Exception) {
+                ""
+            }
+            handle(code, text)
         } catch (e: Exception) {
             lastError = e.message ?: "réseau"
         } finally {
@@ -143,6 +209,7 @@ class LocationService : Service(), LocationListener {
 
     override fun onDestroy() {
         running = false
+        main.removeCallbacksAndMessages(null)
         try {
             lm?.removeUpdates(this)
         } catch (e: Exception) {

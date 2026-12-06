@@ -207,7 +207,8 @@ def checkout(request):
     co = request.session.get('buyer') or {}
     if request.method == 'POST':
         P = request.POST
-        co = {'name': P.get('name', '').strip(), 'phone': P.get('phone', '').strip(), 'commune': P.get('commune', ''), 'addr': P.get('addr', '').strip()}
+        co = {'name': P.get('name', '').strip(), 'phone': P.get('phone', '').strip(), 'commune': P.get('commune', ''), 'addr': P.get('addr', '').strip(),
+              'lat': P.get('lat', '').strip()[:20], 'lng': P.get('lng', '').strip()[:20]}
         request.session['buyer'] = co
         lines = [(int(k), int(q)) for k, q in _cart(request).items() if k.isdigit()]
         try:

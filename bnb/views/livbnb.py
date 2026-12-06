@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from .. import access
 from .. import constants as C
+from .. import geo
 from .. import services as S
 from .. import vippi
 from ..models import Agent, Order
@@ -106,7 +107,18 @@ def position(request):
         return JsonResponse({'error': 'invalid-argument', 'message': 'Position invalide.'}, status=400)
     except S.BnbError as e:
         return JsonResponse({'error': 'invalid-argument', 'message': str(e)}, status=400)
-    return JsonResponse({'ok': True, 'online': agent.online})
+    return JsonResponse({'ok': True, 'online': agent.online, 'mission': mission_brief(agent)})
+
+
+def mission_brief(agent):
+    """Résumé de la mission en cours pour l'application Android : notification d'une nouvelle mission, texte de suivi."""
+    S.expire_offers()
+    m = S.agent_mission(agent)
+    if not m:
+        return None
+    x = geo.liv_state(m)
+    return {'id': m.id, 'num': m.num, 'state': m.liv, 'shop': m.shop.name, 'commune': m.customer_commune,
+            'km': round(x['km'], 1), 'text': geo.liv_txt(m, 'agent'), 'expires': C.OFFER_SECONDS if m.liv == 'proposee' else None}
 
 
 @csrf_exempt

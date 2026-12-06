@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from .. import access
 from .. import constants as C
+from .. import geo
 from .. import services as S
 from .. import vippi
 from ..access import can_write, shop_view
@@ -536,9 +537,20 @@ def livreurs(request, shop):
             a.save()
             messages.success(request, f'{a.name} : {"nouveau code " + a.code if act == "code" else "suspendu" if act == "suspend" else "réactivé"}.')
         return back(request, 'livreurs')
-    mine = acct.agents.all()
-    active = Order.objects.filter(shop__account=acct, liv__in=C.ACTIVE_LIV).exclude(status='annulee').select_related('agent', 'shop')
-    return render(request, 'bnb/shop/livreurs.html', ctx(request, shop, agents=mine, active=active, veh=C.VEH, communes=C.COMMUNES))
+    mine, active, fleet, shops = _fleet(acct)
+    if request.GET.get('carte') == '1':  # carte rafraîchie toutes les 8 secondes
+        return render(request, 'bnb/partials/fleet.html', {'fleet': fleet, 'active': active, 'shops': shops})
+    return render(request, 'bnb/shop/livreurs.html', ctx(request, shop, agents=mine, active=active, veh=C.VEH, communes=C.COMMUNES,
+                                                       fleet=fleet, shops=shops))
+
+
+def _fleet(acct):
+    S.expire_offers()
+    mine = list(acct.agents.all())
+    active = list(Order.objects.filter(shop__account=acct, liv__in=C.ACTIVE_LIV).exclude(status='annulee').select_related('agent', 'shop'))
+    fleet = mine + [o.agent for o in active if o.agent and o.agent.account_id != acct.id and o.agent not in mine]
+    shops = list(acct.shops.exclude(type='depot'))
+    return mine, active, fleet, shops
 
 
 # ---------------------------------------------------------------- équipe
@@ -613,6 +625,8 @@ def parametres(request, shop):
             shop.tva = P.get('tva') == '1'
             shop.pays = [x for x in P.getlist('pays') if x in dict(C.PAY_CHOICES)] or ['mobile']
             shop.zones = [x for x in P.getlist('zones') if x in C.COMMUNES]
+            pos = geo.valid_kin(P.get('lat'), P.get('lng')) if P.get('lat') and P.get('lng') else None
+            shop.lat, shop.lng = pos if pos else (None, None)
             shop.save()
             messages.success(request, 'Paramètres enregistrés.')
         return back(request, 'parametres')
@@ -620,6 +634,14 @@ def parametres(request, shop):
 
 
 # ---------------------------------------------------------------- garanties et SAV (électroménager, électronique)
+
+@shop_view('commandes')
+def shop_liv(request, shop, oid):
+    """Bloc LivBNB d'une commande (état et carte), rafraîchi toutes les 6 secondes dans Commandes en ligne."""
+    S.expire_offers()
+    o = get_object_or_404(Order.objects.select_related('shop', 'agent'), pk=oid, shop=shop)
+    return render(request, 'bnb/partials/shop_liv.html', {'o': o, 'actions': can_write(request, shop)})
+
 
 @shop_view('sav')
 def sav(request, shop):

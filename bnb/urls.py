@@ -28,6 +28,7 @@ urlpatterns = [
     path('boutique/articles/nouveau/', shop.article_edit, name='shop_article_new'),
     path('boutique/articles/<str:pid>/', shop.article_edit, name='shop_article'),
     path('boutique/ticket/<str:sid>/', shop.receipt, name='shop_receipt'),
+    path('boutique/commandes/<str:oid>/livraison/', shop.shop_liv, name='shop_liv'),
     path('boutique/<str:module>/', shop.module, name='shop_module'),
     # Console BNB
     path('console/', console.home, name='console'),

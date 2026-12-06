@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.core.management import call_command
 from django.test import TestCase
 
+from bnb import geo
 from bnb import services as S
 from bnb import vippi
 from bnb.models import (Agent, LoyaltyMember, Order, Product, Repair, Sale, Shop, Transfer, User, ValidationStep, Variant, WalletEntry,
@@ -429,3 +430,96 @@ class ElectroTests(BnbTestCase):
         js = (Path(__file__).resolve().parents[1] / 'static' / 'bnb' / 'js' / 'bnb.js').read_text(encoding='utf-8')
         for k in C.EL_KINDS:
             self.assertIn(f' {k}:(c,d)=>', js)
+
+
+class CarteTests(BnbTestCase):
+    """Vraie carte : emplacements réels, cartes de suivi, carte des livreurs, mission envoyée à l'application Android."""
+
+    def mission(self):
+        o = Order.objects.filter(liv='proposee').select_related('agent', 'shop').first()
+        self.assertIsNotNone(o, 'une mission proposée dans la démonstration')
+        return o
+
+    def login_shop_of(self, o):
+        u = User.objects.filter(account=o.shop.account, role='proprietaire').first()
+        self.client.force_login(u)
+        self.client.post('/boutique/etablissement/', {'shop': o.shop_id})
+
+    def test_bibliotheque_de_cartes_presente(self):
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / 'static' / 'bnb'
+        self.assertTrue((base / 'vendor' / 'leaflet' / 'leaflet.js').exists())
+        self.assertTrue((base / 'js' / 'bnb-map.js').exists())
+        self.assertContains(self.ok('/'), 'bnb-map.js')
+
+    def test_emplacement_de_la_boutique(self):
+        self.owner()
+        s = Shop.objects.get(pk='s1')
+        data = {'name': s.name, 'phone': s.phone, 'commune': s.commune, 'desc': s.desc, 'color': s.color, 'listed': '1', 'pays': ['mobile'],
+                'lat': '-4.3105', 'lng': '15.2987'}
+        self.client.post('/boutique/parametres/', data)
+        s.refresh_from_db()
+        self.assertEqual((s.lat, s.lng), (-4.3105, 15.2987))
+        self.assertEqual(geo.shop_ll(s), {'lat': -4.3105, 'lng': 15.2987})
+        html = self.ok('/boutique/parametres/').content.decode()
+        self.assertIn('value="-4.3105"', html)
+        self.assertContains(self.ok('/b/s1/'), 'Itinéraire vers la boutique')
+        # une position hors de Kinshasa (Paris) est refusée : retour au centre de la commune
+        self.client.post('/boutique/parametres/', dict(data, lat='48.8566', lng='2.3522'))
+        s.refresh_from_db()
+        self.assertIsNone(s.lat)
+
+    def test_position_de_livraison_du_client(self):
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=2).first()
+        o = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'lat': '-4.3221', 'lng': '15.3011'}, 'mobile', 'M-Pesa')[0]
+        self.assertEqual((o.dest_lat, o.dest_lng), (-4.3221, 15.3011))
+        self.assertEqual(geo.dest_ll(o), {'lat': -4.3221, 'lng': 15.3011})
+        o2 = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'lat': '5', 'lng': '5'}, 'mobile', 'M-Pesa')[0]
+        self.assertIsNone(o2.dest_lat)
+        r = self.client.get('/commande/')
+        self.assertEqual(r.status_code, 302)  # panier vide : retour au panier
+
+    def test_carte_de_suivi_client_et_itineraire_livreur(self):
+        o = self.mission()
+        S.agent_accept(o.agent, o)
+        r = self.client.get('/suivi/', {'tel': o.customer_phone})
+        self.assertContains(r, 'lmap lmap-client')
+        self.assertContains(r, '&quot;kind&quot;: &quot;order&quot;')
+        c = self.client_class()
+        c.post('/livbnb/', {'act': 'login', 'agent': o.agent_id, 'code': o.agent.code})
+        r = c.get('/livbnb/etat/')
+        self.assertContains(r, 'lmap lmap-agent')
+        self.assertContains(r, 'https://www.google.com/maps/dir/?api=1&amp;destination=')
+        self.assertContains(r, 'Itinéraire vers la boutique')
+
+    def test_api_position_renvoie_la_mission(self):
+        from bnb import access
+        o = self.mission()
+        a = o.agent
+        Agent.objects.filter(pk=a.pk).update(online=True)
+        r = self.client.post('/api/livbnb/position/', data=json.dumps({'lat': -4.33, 'lng': 15.31, 'acc': 12}), content_type='application/json',
+                             HTTP_AUTHORIZATION='Bearer ' + access.agent_token(a))
+        self.assertEqual(r.status_code, 200)
+        d = r.json()
+        self.assertTrue(d['online'])
+        self.assertEqual((d['mission']['num'], d['mission']['state']), (o.num, 'proposee'))
+        self.assertEqual(d['mission']['expires'], 180)
+        idle = Agent.objects.exclude(pk=a.pk).filter(status='actif').exclude(orders__liv__in=['proposee', 'acceptee', 'enroute', 'recue']).first()
+        r = self.client.post('/api/livbnb/position/', data=json.dumps({'lat': -4.33, 'lng': 15.31}), content_type='application/json',
+                             HTTP_AUTHORIZATION='Bearer ' + access.agent_token(idle))
+        self.assertIsNone(r.json()['mission'])
+
+    def test_cartes_cote_boutique_et_console(self):
+        o = self.mission()
+        S.agent_accept(o.agent, o)
+        self.login_shop_of(o)
+        self.assertContains(self.ok('/boutique/livreurs/'), 'lmap lmap-fleet')
+        self.assertContains(self.ok('/boutique/livreurs/?carte=1'), 'lmap lmap-fleet')
+        r = self.ok('/boutique/commandes/')
+        self.assertContains(r, f'/boutique/commandes/{o.id}/livraison/')
+        self.assertContains(self.ok(f'/boutique/commandes/{o.id}/livraison/'), 'lmap lmap-shop')
+        other = Order.objects.exclude(shop=o.shop).first()
+        self.assertEqual(self.client.get(f'/boutique/commandes/{other.id}/livraison/').status_code, 404)
+        self.client.force_login(self.user('+243 81 555 0900'))
+        self.assertContains(self.ok('/console/livreurs/'), 'lmap lmap-fleet')
+        self.assertContains(self.ok('/console/livreurs/?carte=1'), o.num)

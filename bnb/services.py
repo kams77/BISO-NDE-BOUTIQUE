@@ -166,6 +166,9 @@ def place_orders(lines, customer, pay, operator=''):
             o = Order(num=_order_num(k if len(groups) > 1 else None), shop=shop, customer_name=name[:160], customer_phone=phone[:40],
                       customer_commune=commune, customer_addr=addr[:240] if pay != 'retrait' else '', pay=pay,
                       operator=operator if pay == 'mobile' else '', rate=shop.account.plan.commission)
+            pos = geo.valid_kin(customer.get('lat'), customer.get('lng')) if pay != 'retrait' and customer.get('lat') and customer.get('lng') else None
+            if pos:
+                o.dest_lat, o.dest_lng = pos
             _hist(o, 'nouvelle')
             total = Decimal('0')
             rows = []

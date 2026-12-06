@@ -1,0 +1,2 @@
+{% load bnb %}<div class="livs"><span>{% icon 'truck' %}<b>LivBNB</b> · {% livtxt o 'shop' %}</span>{% if o.liv == 'aucun' and actions and o.status != 'annulee' %}<form method="post" class="acts">{% csrf_token %}<input type="hidden" name="act" value="retry"><input type="hidden" name="id" value="{{ o.id }}"><button class="btn sm">Relancer la recherche</button></form>{% endif %}</div>
+{% if o.liv in 'acceptee enroute recue' %}{% livemap o 'shop' 'Trajet du livreur' %}<p class="lroute-info" data-route-info></p>{% endif %}

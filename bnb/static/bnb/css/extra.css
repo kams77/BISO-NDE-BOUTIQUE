@@ -121,3 +121,38 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .receipt .ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .receipt .wbox>.ic{width:22px;height:22px;margin:0}
 .savt td:last-child{text-align:right}
+/* Vraie carte (Leaflet + OpenStreetMap) */
+.lmap{position:relative;height:280px;border-radius:14px;overflow:hidden;background:#dfe5ec;margin:8px 0;isolation:isolate}
+.lmap:not(.on){height:auto;background:none}
+.lmap.on .kmap{display:none}
+.lmap-agent.on{height:300px}
+.lmap-fleet.on{height:420px}
+.lmap-pick{height:300px;background:#dfe5ec}
+.lmap-off{margin:0;padding:120px 16px;text-align:center;color:var(--mut);font-size:14px}
+.lmap .leaflet-control-attribution{font-size:10px}
+.lpin{background:none;border:0}
+.lpin>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#232a36;border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.35)}
+.lpin>span .ic{transform:rotate(45deg);width:17px;height:17px;color:#fff}
+.lpin-shop>span,.lpin-pick>span{background:#cf430f}
+.lpin-dest>span{background:#1d4ed8}
+.lpin.faint>span{opacity:.55}
+.lagent{background:none;border:0}
+.lagent>span{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#16a34a;border:3px solid #fff;box-shadow:0 3px 12px rgba(15,23,42,.4)}
+.lagent>span .ic{width:18px;height:18px;color:#fff}
+.lagent.sim>span{background:#64748b}
+.lagent.off>span{background:#94a3b8;opacity:.75}
+.lagent.gps>span::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid #16a34a;opacity:.5;animation:lpulse 1.8s ease-out infinite}
+@keyframes lpulse{from{transform:scale(.6);opacity:.7}to{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lagent.gps>span::after{animation:none}}
+.lroute{stroke:#cf430f;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lroute.next{stroke:#1d4ed8;opacity:.55}
+.lnav{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.lnav .ic{width:16px;height:16px}
+.lroute-info{margin:2px 0 0;font-size:12.5px;color:var(--mut)}
+.pickbox .acts{margin:6px 0 0}
+.pickbox [data-pick-status]{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.lvnav{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}
+.lvnav .lvbtn.wide:only-child{grid-column:1/-1}
+.lvbatt{display:flex;gap:10px;align-items:flex-start;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
+.lvbatt .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.lvbatt button{margin-top:6px}

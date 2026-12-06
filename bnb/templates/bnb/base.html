@@ -12,6 +12,7 @@
 <link rel="icon" href="{% static 'bnb/icons/livbnb-192.png' %}">
 {% block head %}{% endblock %}
 <script src="{% static 'bnb/js/bnb.js' %}" defer></script>
+<script src="{% static 'bnb/js/bnb-map.js' %}" defer data-js="{% static 'bnb/vendor/leaflet/leaflet.js' %}" data-css="{% static 'bnb/vendor/leaflet/leaflet.css' %}" data-tiles="{{ map_cfg.tiles }}" data-attr="{{ map_cfg.attr }}" data-router="{{ map_cfg.router }}"></script>
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% block body %}{% endblock %}

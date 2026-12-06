@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LivBNB" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/bnb_dark</item>
+        <item name="android:colorPrimaryDark">@color/bnb_dark</item>
+        <item name="android:colorAccent">@color/bnb_orange</item>
+        <item name="android:statusBarColor">@color/bnb_dark</item>
+        <item name="android:navigationBarColor">@color/bnb_dark</item>
+        <item name="android:windowBackground">@color/bnb_dark</item>
+    </style>
+</resources>

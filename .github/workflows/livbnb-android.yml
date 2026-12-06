@@ -1,0 +1,52 @@
+# Construit l'application Android LivBNB (APK) à chaque modification du dossier livbnb-android.
+# Le fichier livbnb-apk se télécharge dans l'onglet Actions, sur l'exécution réussie.
+# Une release publiée sur GitHub (Releases → Draft a new release) reçoit aussi l'APK en pièce jointe.
+name: LivBNB Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'livbnb-android/**'
+      - '.github/workflows/livbnb-android.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: livbnb-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Construire l'APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../out
+          cp app/build/outputs/apk/debug/app-debug.apk ../out/livbnb.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livbnb-apk
+          path: out/livbnb.apk
+          retention-days: 90
+
+      - name: Joindre l'APK à la release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/livbnb.apk

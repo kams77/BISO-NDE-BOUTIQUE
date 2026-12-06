@@ -3,3 +3,12 @@ Options -Indexes
 <FilesMatch "^(config\.php|config\.sample\.php|install\.lock|schema\.version|.*\.db)$">
   Require all denied
 </FilesMatch>
+
+# LivBNB installable : types des fichiers de l’application
+AddType application/manifest+json .webmanifest
+AddType application/javascript .js
+<IfModule mod_headers.c>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

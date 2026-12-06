@@ -1,0 +1,3 @@
+# Application Android LivBNB : servir le fichier APK avec le bon type.
+AddType application/vnd.android.package-archive .apk
+Options -Indexes

@@ -11,3 +11,4 @@ uploads/*
 # Fichier intermédiaire des sources
 sources/index.html
 .DS_Store
+downloads/*.apk

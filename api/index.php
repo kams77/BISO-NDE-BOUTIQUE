@@ -88,7 +88,7 @@ function public_ok(PDO $p, string $col, ?array $old, ?array $new, bool $del): bo
 }
 function agent_ok(string $ag, string $col, string $id, ?array $old, ?array $new, bool $del): bool {
   if ($del || !$new) return false;
-  if ($col === 'agents') return $id === $ag && $old && only_changed($old, $new, ['online', 'pos']);
+  if ($col === 'agents') return $id === $ag && $old && only_changed($old, $new, ['online', 'pos', 'gps', 'acc']);
   if ($col === 'orders') return $old && (($old['liv']['agentId'] ?? '') === $ag);
   if ($col === 'wallet') return !$old;                                  // règlement de la commande validée
   if ($col === 'recov') return (bool)$old;
@@ -270,6 +270,23 @@ switch ($a) {
     if (!hash_equals((string)($ag['code'] ?? ''), (string)($in['code'] ?? ''))) { usleep(700000); err(401, 'bad_code', 'Code incorrect.'); }
     $_SESSION['agent'] = (string)$in['agentId'];
     out(['me' => me()]);
+  }
+  case 'agent_pos': {                                                     // position GPS envoyée par l'application Android LivBNB
+    if (!$isPost) err(405, 'method');
+    $ag = (string)($_SESSION['agent'] ?? ''); if ($ag === '') err(401, 'login_required', 'Connectez-vous à LivBNB.');
+    $lat = (float)($in['lat'] ?? 0); $lng = (float)($in['lng'] ?? 0); $acc = (float)($in['acc'] ?? 0);
+    if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0.0 && $lng == 0.0)) err(400, 'invalid-argument', 'Position invalide.');
+    $p->beginTransaction();
+    try {
+      $d = bnb_get($p, 'agents', $ag);
+      if (!$d || ($d['status'] ?? '') === 'suspendu') { $p->rollBack(); err(403, 'agent_refused', 'Compte livreur introuvable ou suspendu.'); }
+      $d['pos'] = ['lat' => round($lat, 6), 'lng' => round($lng, 6)];
+      $d['gps'] = (int)round(microtime(true) * 1000);
+      $d['acc'] = $acc > 0 ? (int)round(min($acc, 99999)) : null;
+      $seq = bnb_put($p, 'agents', $ag, $d);
+      $p->commit();
+    } catch (Throwable $e) { if ($p->inTransaction()) $p->rollBack(); throw $e; }
+    out(['ok' => true, 'seq' => $seq, 'online' => !empty($d['online'])]);
   }
   case 'agent_logout': { unset($_SESSION['agent']); out(['me' => me()]); }
   case 'register': {

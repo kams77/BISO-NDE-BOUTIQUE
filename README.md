@@ -14,6 +14,9 @@ Cette version tourne sur votre ordinateur, avec vos vraies données enregistrée
 | `install/schema.sql` | Schéma MySQL complet, pour information ou création manuelle |
 | `install/demo.json` | Données de démonstration (facultatives) |
 | `uploads/` | Photos des articles envoyées par les boutiques (un dossier par établissement) |
+| `livbnb.webmanifest`, `sw.js`, `icons/` | LivBNB Tracker installable sur le téléphone des livreurs |
+| `downloads/` | Emplacement de l’APK de l’application Android (`livbnb.apk`) |
+| `livbnb-android/` (dépôt GitHub) | Application Android LivBNB en Kotlin |
 
 ## Prérequis
 
@@ -64,6 +67,11 @@ Une nouvelle boutique (ou un nouveau dépôt) passe par **trois validations, par
 Chaque étape peut refuser l’inscription avec un motif ; le propriétaire voit l’avancement et le motif dans son espace. L’API vérifie elle-même ces règles : un membre ne peut signer que l’étape de son rôle, après les étapes précédentes, et une même personne ne peut pas signer deux étapes. Chaque décision est inscrite au journal d’audit (vue `bnb_v_validations` dans MySQL).
 
 Il faut donc au moins un membre **Modération**, un membre **Finance** et un **Super-admin**. Le super-admin les ajoute dans la Console, module **Équipe BNB** : nom, rôle, téléphone (l’identifiant) et un mot de passe provisoire. Le membre se connecte ensuite à `#console` et change son mot de passe. « Retirer » coupe son accès.
+
+### Application des livreurs (LivBNB)
+
+- **Application Android** : le dossier `livbnb-android/` du dépôt GitHub contient l’application en Kotlin. Elle ajoute à l’écran LivBNB le **GPS réel** du téléphone (le client suit le vrai trajet du livreur) et les **notifications de mission**. GitHub construit l’APK automatiquement (onglet Actions) : voir `livbnb-android/README.md`. Déposez le fichier sur le serveur dans `downloads/livbnb.apk` : l’écran de connexion de LivBNB Tracker affiche alors « Télécharger l’application Android (APK) ».
+- **Sans l’APK** : sur le téléphone, ouvrez `…/#livbnb` dans Chrome. Le bouton « Installer l’application sur ce téléphone » apparaît quand le site est servi en HTTPS (ou sur `localhost`) ; sinon, menu ⋮ → « Ajouter à l’écran d’accueil ». Sans l’application Android, la position du livreur est simulée.
 
 **Tester avec un téléphone** : ouvrez `http://ADRESSE-IP-DU-PC/bnb-local/` depuis un téléphone connecté au même Wi-Fi. Autorisez Apache dans le pare-feu Windows si la page ne s’ouvre pas.
 

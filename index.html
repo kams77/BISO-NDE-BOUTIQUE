@@ -1419,6 +1419,22 @@ label.trend{display:grid;background:none;padding:0}
 .lytrack h3{display:flex;gap:8px;align-items:center}
 .lytrack .r{text-align:right}
 @media (max-width:760px){.lydet{grid-template-columns:1fr}.lyh li{grid-template-columns:1fr auto}.lyh li>span:first-child{grid-column:1/-1}}
+
+body.lvapp .lvpage{display:block;max-width:none;min-height:100vh;min-height:100dvh;padding:0}
+body.lvapp .lvside{display:none}
+body.lvapp .lvphone{width:100%;border-radius:0;padding:0;box-shadow:none;background:none}
+body.lvapp .lvscreen{height:100vh;height:100dvh;border-radius:0}
+.lvget{display:grid;gap:8px;margin-top:14px}
+.lvget>p{display:flex;gap:6px;align-items:center;font-size:13px;color:#4b5563;margin:0}
+.lvget>p .ic{width:16px;height:16px;flex:none}
+.lvget .lvbtn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.lvget .lvbtn .ic{width:18px;height:18px}
+.lvlink{background:none;border:0;padding:4px 0;color:#cf430f;font-weight:700;text-align:left;cursor:pointer;justify-self:start}
+.lvidle+.lvget{padding:0 16px}
+.lvgps{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:#6b7280;margin:8px 0 0}
+.lvgps .ic{width:16px;height:16px;flex:none;margin-top:1px}
+.lvgps.on{color:#15803d}
+.lvbody>.lvgps{margin:0 0 8px}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1528,6 +1544,7 @@ const SIMX=30,OFFER_MS=180000;
 const ACTIVE_LIV=['proposee','acceptee','enroute','recue'];
 const agentById=id=>S.agents.find(a=>a.id===id);
 const agentPos=a=>a.pos||llOf(a.commune,a.id);
+const gpsOn=a=>!!(a&&a.pos&&a.gps&&Date.now()-(+a.gps)<120000);
 const agentBusy=(id,exc)=>S.orders.some(o=>o.id!==exc&&o.liv&&o.liv.agentId===id&&ACTIVE_LIV.includes(o.liv.st)&&o.status!=='annulee');
 const canServe=(a,s)=>!!s&&a.status!=='suspendu'&&(a.owner==='bnb'||a.accountId===s.accountId);
 const shopLL=s=>llOf(s&&s.commune,s&&s.id);
@@ -1541,6 +1558,7 @@ async function dispatch(o,skip,fresh){
   return (await put('orders',no))?no:null}
 function livState(o,now){
   const L=o.liv||{},a=agentById(L.agentId),s=shopById(o.shopId),sp=shopLL(s),d=destLL(o),v=(VEH[(a||{}).vehicle]||VEH.moto)[1];
+  if((L.st==='acceptee'||L.st==='enroute')&&gpsOn(a)){const f=L.st==='acceptee'?(L.from||sp):sp,t=L.st==='acceptee'?sp:d,km=roadKm(f,t),left=roadKm(a.pos,t);return{leg:L.st==='acceptee'?1:2,k:km?Math.max(0,Math.min(1,1-left/km)):1,pos:a.pos,eta:left/v*60,km,sp,d,f,gps:1}}
   if(L.st==='acceptee'){const f=L.from||sp,km=roadKm(f,sp),mn=km/v*60,el=(now-L.acceptedAt)*SIMX/60000,k=mn?Math.min(1,el/mn):1;return{leg:1,k,pos:lerp(f,sp,k),eta:Math.max(0,mn-el),km,sp,d,f}}
   if(L.st==='enroute'){const km=roadKm(sp,d),mn=km/v*60,el=(now-L.takenAt)*SIMX/60000,k=mn?Math.min(1,el/mn):1;return{leg:2,k,pos:lerp(sp,d,k),eta:Math.max(0,mn-el),km,sp,d,f:sp}}
   if(L.st==='recue'||L.st==='validee')return{leg:3,k:1,pos:d,eta:0,km:roadKm(sp,d),sp,d,f:sp};
@@ -1579,7 +1597,7 @@ function livBlock(o,who){
   const L=o.liv;if(!L)return'';const a=agentById(L.agentId),x=livState(o,Date.now()),live=['acceptee','enroute'].includes(L.st);
   return`<div class="livc" data-trk="${esc(o.id)}" data-who="${who}"><div class="livh">${IC('truck')}<b class="trk-st">${esc(livTxt(o,who))}</b></div>
 ${a&&L.st!=='proposee'?`<div class="liva">${dot({name:a.name,color:'#2f3542'})}<span><b>${esc(a.name)}</b><span class="mut small">${esc(VEH[a.vehicle]?VEH[a.vehicle][0]:'')} · ${esc(agOwner(a))}</span></span><a class="btn sm" href="tel:+${digits(a.phone)}">${IC('phone')}Appeler</a></div>`:''}
-${['acceptee','enroute','recue','validee'].includes(L.st)?kinMap(o,{aria:'Position du livreur'})+`<div class="trk-bar"><i style="width:${Math.round((x.leg===1?x.k/2:x.leg>=2?.5+x.k/2:0)*100)}%"></i></div><p class="small mut trk-eta">${live?(x.leg===1?'Vers la boutique : ':'Vers '+esc((o.customer||{}).commune)+' : ')+etaTxt(x.eta)+' · démo accélérée ×'+SIMX:'Plan schématique, positions approximatives.'}</p>`:''}
+${['acceptee','enroute','recue','validee'].includes(L.st)?kinMap(o,{aria:'Position du livreur'})+`<div class="trk-bar"><i style="width:${Math.round((x.leg===1?x.k/2:x.leg>=2?.5+x.k/2:0)*100)}%"></i></div><p class="small mut trk-eta">${live?(x.leg===1?'Vers la boutique : ':'Vers '+esc((o.customer||{}).commune)+' : ')+etaTxt(x.eta)+(x.gps?' · position GPS du livreur':' · démo accélérée ×'+SIMX):'Plan schématique, positions approximatives.'}</p>`:''}
 ${who==='client'&&L.st==='enroute'?`<div class="acts"><button class="btn pri sm" data-act="livrecv" data-id="${esc(o.id)}">${IC('check')}J’ai reçu ma commande</button></div><p class="small mut">Confirmez seulement quand vous avez le colis en main${o.pay==='livraison'?' et que vous avez payé le livreur':''}. Le livreur validera ensuite, puis BNB confirmera la transaction.</p>`:''}
 </div>`;
 }
@@ -2210,17 +2228,53 @@ ${LOCAL?`<div class="dmg2"><label class="dmf">Mot de passe (8 caractères au moi
   return`<div class="dmpage cwpage">${top}${body}${bar}</div>`;
 }
 function lvMe(){return agentById(ui.lv.in)}
+/* Application Android LivBNB (WebView) : window.LivBNBNative. Version installée (PWA) : mode « standalone ». */
+const NATIVE=()=>{try{return!!(window.LivBNBNative&&window.LivBNBNative.isNative())}catch(e){return false}};
+const STANDALONE=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const PWA={ev:null,apk:false,checked:false,sw:false};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e;if(ui.view==='livbnb')render()});
+addEventListener('appinstalled',()=>{PWA.ev=null;if(ui.view==='livbnb'){render();toast('LivBNB Tracker est installé : ouvrez-le depuis l’écran d’accueil.')}});
+function pwaSync(){
+  const on=ui.view==='livbnb'&&LOCAL&&window.top===window;let l=document.querySelector('link[rel=manifest]');
+  if(on&&!l){l=document.createElement('link');l.rel='manifest';l.href='livbnb.webmanifest';document.head.appendChild(l);let t=document.querySelector('meta[name=theme-color]');if(!t){t=document.createElement('meta');t.name='theme-color';document.head.appendChild(t)}t.content='#232a36';if(!document.querySelector('link[rel=apple-touch-icon]')){const i=document.createElement('link');i.rel='apple-touch-icon';i.href='icons/apple-touch-icon.png';document.head.appendChild(i)}}
+  if(!on&&l)l.remove();
+  if(on&&!PWA.sw&&'serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){PWA.sw=true;navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  if(on&&!PWA.checked){PWA.checked=true;fetch('downloads/livbnb.apk',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')){PWA.apk=true;render()}}).catch(()=>{})}
+}
+function lvGet(){
+  if(NATIVE()){let h='';try{h=new URL(window.LivBNBNative.server()).host}catch(e){}return`<div class="lvget"><p>${IC('phone')}Application Android LivBNB${h?' · serveur <b>'+esc(h)+'</b>':''}</p><button class="lvlink" data-act="lvsetup">Changer de serveur</button></div>`}
+  if(STANDALONE())return'';
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const b=[];if(PWA.ev)b.push(`<button class="lvbtn" data-act="lvinstall">${IC('down')}Installer l’application sur ce téléphone</button>`);
+  if(PWA.apk)b.push(`<a class="lvbtn" href="downloads/livbnb.apk" download>${IC('down')}Télécharger l’application Android (APK)</a>`);
+  return b.length?`<div class="lvget">${b.join('')}</div>`:ios&&LOCAL?'<p class="lvhint">Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil » pour installer LivBNB.</p>':'';
+}
+const LVN={ask:0,last:''};
+function lvNative(){
+  if(!NATIVE()||mode==='boot')return;const N=window.LivBNBNative,a=lvMe();
+  try{const want=!!(a&&a.online&&a.status!=='suspendu'),on=!!N.isTracking();
+    if(want&&!on&&Date.now()-LVN.ask>20000){LVN.ask=Date.now();N.startTracking(a.name)}
+    if(!want&&on)N.stopTracking();
+    const m=a&&lvMission(a);
+    if(m&&m.liv.st==='proposee'&&LVN.last!==m.id+':'+m.liv.offeredAt){LVN.last=m.id+':'+m.liv.offeredAt;const sh=shopById(m.shopId);N.notify('Nouvelle mission LivBNB',m.num+' · '+(sh?sh.name:'Boutique')+' → '+((m.customer||{}).commune||'client'))}
+  }catch(e){}
+}
+function lvGpsLine(a){
+  if(gpsOn(a))return`<p class="lvgps on">${IC('pin')}Position GPS du téléphone${a.acc?' · précision ± '+Math.round(+a.acc)+' m':''}</p>`;
+  if(!NATIVE())return'';let g='';try{g=window.LivBNBNative.gpsState()}catch(e){}
+  return`<p class="lvgps">${IC('pin')}<span>${g==='denied'?'Localisation refusée : sans elle, le client ne voit pas votre trajet. <button class="lvlink" data-act="lvaskloc">Autoriser la localisation</button>':g==='off'?'Localisation désactivée sur le téléphone. <button class="lvlink" data-act="lvlocset">Activer la localisation</button>':a.online?'Recherche du signal GPS…':'Passez en ligne pour partager votre position.'}</span></p>`;
+}
 function lvMission(a){return S.orders.filter(o=>o.liv&&o.liv.agentId===a.id&&ACTIVE_LIV.includes(o.liv.st)&&o.status!=='annulee').sort((x,y)=>(y.liv.offeredAt||0)-(x.liv.offeredAt||0))[0]}
 function vLiv(){
   const a=lvMe(),now=Date.now();let scr='';
   if(!a||a.status==='suspendu'){const L=S.agents.filter(x=>x.status!=='suspendu');scr=`<div class="lvlog"><div class="lvbrand"><span class="lvlogo">${IC('truck')}</span><b>LivBNB Tracker</b><span>Application des livreurs Boutique nde Biso</span></div>
 <label class="lvf">Livreur<select id="lv-ag" data-bind="lv.agentId">${opts([['','Choisissez votre nom'],...L.map(x=>[x.id,x.name+' · '+agOwner(x)])],ui.lv.agentId)}</select></label>
 <label class="lvf">Code à 4 chiffres<input id="lv-pin" data-bind="lv.pin" inputmode="numeric" maxlength="4" value="${esc(ui.lv.pin)}" autocomplete="one-time-code"></label>
-<button class="lvbtn pri" data-act="lvlogin">Se connecter</button><p class="lvhint">Le code de chaque livreur est affiché dans la Console (Livreurs et livraisons) ou dans l’Espace boutique (Livreurs). ${LOCAL?'':'Livreurs de démonstration : 1234.'}</p></div>`}
+<button class="lvbtn pri" data-act="lvlogin">Se connecter</button><p class="lvhint">Le code de chaque livreur est affiché dans la Console (Livreurs et livraisons) ou dans l’Espace boutique (Livreurs). ${LOCAL?'':'Livreurs de démonstration : 1234.'}</p>${lvGet()}</div>`}
   else{const m=lvMission(a),hist=S.orders.filter(o=>o.liv&&o.liv.agentId===a.id&&o.liv.st==='validee').sort((x,y)=>(y.liv.validatedAt||0)-(x.liv.validatedAt||0));
     let body='';
     if(ui.lv.tab==='hist')body=`<h3 class="lvh3">Mes livraisons validées</h3>${hist.length?`<ul class="lvhist">${hist.map(o=>{const s=shopById(o.shopId);return`<li><b>${esc(o.num)}</b><span>${esc(s?s.name:'')} → ${esc((o.customer||{}).commune)}</span><small class="num">${fdt(o.liv.validatedAt||o.created)} · ${money(o.total)}</small></li>`}).join('')}</ul>`:'<p class="lvmut">Aucune livraison validée pour l’instant.</p>'}`;
-    else if(!m)body=`<div class="lvidle">${IC(a.online?'pin':'bell')}<b>${a.online?'En attente d’une mission':'Vous êtes hors ligne'}</b><p>${a.online?'Restez en ligne : BNB vous propose les livraisons dont le client est le plus proche de vous. Position : '+esc(a.pos?'dernière livraison':a.commune)+'.':'Passez en ligne pour recevoir des missions.'}</p></div>`;
+    else if(!m)body=`<div class="lvidle">${IC(a.online?'pin':'bell')}<b>${a.online?'En attente d’une mission':'Vous êtes hors ligne'}</b><p>${a.online?'Restez en ligne : BNB vous propose les livraisons dont le client est le plus proche de vous.'+(gpsOn(a)?'':' Position : '+esc(a.pos?'dernière livraison':a.commune)+'.'):'Passez en ligne pour recevoir des missions.'}</p>${lvGpsLine(a)}</div>${lvGet()}`;
     else{const L=m.liv,s=shopById(m.shopId),cu=m.customer||{},x=livState(m,now),cash=m.pay==='livraison';
       const head=`<div class="lvmh"><b>${esc(m.num)}</b><span>${cash?'À encaisser : <b class="num">'+money(m.total)+'</b> en espèces':'Déjà payé via Vippi · <span class="num">'+money(m.total)+'</span>'}</span></div>
 <ol class="lvroute"><li><span>Boutique</span><b>${esc(s?s.name:'')}</b><small>${esc(s?s.commune:'')} · Tél. ${esc(s?s.phone:'')}</small></li><li><span>Client</span><b>${esc(cu.name)}</b><small>${esc(cu.commune)}${cu.addr?' · '+esc(cu.addr):''}</small></li></ol>`;
@@ -2230,12 +2284,12 @@ ${L.st==='acceptee'?`${ready?'':'<p class="lvwarn">La boutique n’a pas encore 
 ${L.st==='enroute'?`<a class="lvbtn wide" href="tel:+${digits(cu.phone)}">${IC('phone')}Appeler le client</a><button class="lvbtn pri wide" disabled>Valider la livraison</button><p class="lvmut">Le client doit d’abord confirmer la réception depuis son suivi de commande.</p>`:''}
 ${L.st==='recue'?`<p class="lvok">${IC('okc')}Le client a confirmé la réception.</p>${cash?`<label class="lvchk"><input type="checkbox" id="lv-cash" data-bind="lv.cash"${ui.lv.cash?' checked':''}> J’ai encaissé ${money(m.total)} en espèces</label>`:''}<button class="lvbtn pri wide" data-act="lvvalid" data-id="${esc(m.id)}">${IC('check')}Valider la livraison</button><p class="lvmut">Votre validation permet à BNB de confirmer la transaction et de libérer le paiement de la boutique.</p>`:''}</div>`}}
     scr=`<div class="lvtop"><span class="lvav">${esc(a.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><span class="lvwho"><b>${esc(a.name)}</b><small>${esc(VEH[a.vehicle]?VEH[a.vehicle][0]:'')} · ${esc(agOwner(a))}</small></span><button class="lvtog${a.online?' on':''}" data-act="lvonline" role="switch" aria-checked="${!!a.online}"${m?' disabled':''}><i></i>${a.online?'En ligne':'Hors ligne'}</button></div>
-<div class="lvbody" data-keep="lvbody">${body}</div>
+<div class="lvbody" data-keep="lvbody">${m&&ui.lv.tab!=='hist'?lvGpsLine(a):''}${body}</div>
 <nav class="lvtabs"><button data-act="lvtab" data-k="mission" aria-current="${ui.lv.tab!=='hist'}">${IC('truck')}Mission</button><button data-act="lvtab" data-k="hist" aria-current="${ui.lv.tab==='hist'}">${IC('file')}Historique</button><button data-act="lvlogout">${IC('home')}Quitter</button></nav>`}
   const cur=a&&lvMission(a);
   return`<div class="lvpage"><div class="lvside"><button class="dmlogo" data-act="go" data-v="market">${LOGO}<span>Boutique nde Biso</span></button><h1>LivBNB Tracker</h1><p>L’application Android des livreurs BNB, reliée à la plateforme. Cet aperçu montre ce que voit le livreur sur son téléphone.</p>
 <ol class="lvsteps"><li><b>Paiement et livraison demandée</b><span>Le module de suivi propose la mission au livreur en ligne le plus proche du client.</span></li><li><b>Le livreur accepte</b><span>Il se rend à la boutique, puis touche « Je prends la main pour livraison ».</span></li><li><b>Suivi en direct</b><span>Le client voit le livreur avancer jusqu’à son adresse.</span></li><li><b>Double confirmation</b><span>Le client confirme la réception, le livreur valide : BNB confirme la transaction.</span></li></ol>
-${cur&&['enroute','recue','acceptee'].includes(cur.liv.st)?`<button class="cwsec" data-act="lvclient" data-id="${esc(cur.id)}">Voir le suivi côté client</button>`:''}<p class="lvnote">Aperçu web : le déplacement est simulé (démo accélérée ×${SIMX}) sur un plan schématique. L’application Android réelle utilisera le GPS du téléphone.</p></div>
+${cur&&['enroute','recue','acceptee'].includes(cur.liv.st)?`<button class="cwsec" data-act="lvclient" data-id="${esc(cur.id)}">Voir le suivi côté client</button>`:''}<p class="lvnote">Aperçu web : sans le GPS d’un téléphone, le déplacement est simulé (démo accélérée ×${SIMX}) sur un plan schématique. Avec l’application Android LivBNB, le client suit la vraie position du livreur.</p></div>
 <div class="lvphone"><div class="lvscreen">${scr}</div></div></div>`;
 }
 function gateOK(sp){if(!LOCAL)return true;const m=ui.me||{};return sp==='console'?m.kind==='admin':(m.kind==='shop'||m.kind==='admin')}
@@ -3150,12 +3204,12 @@ let rq=0;
 function render(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw()})}
 const OFFBUSY=new Set();
 function tickLiv(){
-  const now=Date.now();
+  const now=Date.now();lvNative();
   document.querySelectorAll('[data-trk]').forEach(el=>{const o=S.orders.find(x=>x.id===el.dataset.trk);if(!o||!o.liv)return;const x=livState(o,now),who=el.dataset.who;
     const st=el.querySelector('.trk-st');if(st){if(who==='offer'){const left=Math.max(0,Math.ceil((OFFER_MS-(now-o.liv.offeredAt))/1000));st.textContent='Répondez dans '+left+' s, sinon la mission passe au livreur suivant.'}else{const t=livTxt(o,who==='agent'?'agent':who);if(st.textContent!==t)st.textContent=t}}
     const [ax,ay]=mxy(x.pos);el.querySelectorAll('[data-trkm],[data-trkh]').forEach(c=>{c.setAttribute('cx',ax);c.setAttribute('cy',ay)});
     const bar=el.querySelector('.trk-bar i');if(bar)bar.style.width=Math.round((x.leg===1?x.k/2:x.leg>=2?.5+x.k/2:0)*100)+'%';
-    const eta=el.querySelector('.trk-eta');if(eta&&['acceptee','enroute'].includes(o.liv.st))eta.textContent=(x.leg===1?'Vers la boutique : ':'Vers '+((o.customer||{}).commune||'le client')+' : ')+etaTxt(x.eta)+(who==='agent'?'':' · démo accélérée ×'+SIMX)});
+    const eta=el.querySelector('.trk-eta');if(eta&&['acceptee','enroute'].includes(o.liv.st))eta.textContent=(x.leg===1?'Vers la boutique : ':'Vers '+((o.customer||{}).commune||'le client')+' : ')+etaTxt(x.eta)+(who==='agent'||x.gps?'':' · démo accélérée ×'+SIMX)});
   document.querySelectorAll('.kmap [data-trkm]').forEach(c=>{if(c.closest('[data-trk]'))return;const o=S.orders.find(x=>x.id===c.dataset.trkm);if(!o||!o.liv)return;const[ax,ay]=mxy(livState(o,now).pos);c.setAttribute('cx',ax);c.setAttribute('cy',ay)});
   if(mode==='boot'||ui.ro)return;
   S.orders.filter(o=>o.liv&&o.liv.st==='proposee'&&now-(o.liv.offeredAt||0)>OFFER_MS&&o.status!=='annulee'&&!OFFBUSY.has(o.id+o.liv.offeredAt)).slice(0,2).forEach(o=>{OFFBUSY.add(o.id+o.liv.offeredAt);dispatch(o,[o.liv.agentId])});
@@ -3166,7 +3220,7 @@ function draw(){
   try{if(ae&&typeof ae.selectionStart==='number')sel=[ae.selectionStart,ae.selectionEnd]}catch(e){}
   const keep={};document.querySelectorAll('[data-keep]').forEach(el=>keep[el.dataset.keep]=el.scrollTop);
   const n=cartCount(),bump=n>lastCount,openD=ui.drawer&&!lastD,mk=ui.modal?ui.modal.k+(ui.modal.id||''):'',openM=!!mk&&mk!==lastM;
-  lastCount=n;lastD=ui.drawer;lastM=mk;TC.clear();const gated=(ui.view==='pro'||ui.view==='console')&&!gateOK(ui.view);document.body.classList.toggle('bo',(ui.view==='pro'||ui.view==='console')&&!gated);document.body.classList.toggle('dmv',ui.view==='demo'||ui.view==='creer'||ui.view==='livbnb'||gated);document.body.classList.toggle('lvv',ui.view==='livbnb');
+  lastCount=n;lastD=ui.drawer;lastM=mk;TC.clear();const gated=(ui.view==='pro'||ui.view==='console')&&!gateOK(ui.view);document.body.classList.toggle('bo',(ui.view==='pro'||ui.view==='console')&&!gated);document.body.classList.toggle('dmv',ui.view==='demo'||ui.view==='creer'||ui.view==='livbnb'||gated);document.body.classList.toggle('lvv',ui.view==='livbnb');document.body.classList.toggle('lvapp',ui.view==='livbnb'&&(NATIVE()||STANDALONE()));pwaSync();
   const ck=ui.chat?(ui.chat.list?'list':ui.chat.shopId):'';openC=!!ck&&ck!==lastC;lastC=ck;
   topEl.innerHTML=vTop(bump);
   bnav.innerHTML=vBnav(bump);
@@ -3341,6 +3395,10 @@ const ACT={
   livrecv:async d=>{const o=S.orders.find(x=>x.id===d.id);if(!o||!o.liv||o.liv.st!=='enroute')return;const no=clone(o),now=Date.now();no.liv=Object.assign({},o.liv,{st:'recue',rcvAt:now,log:[...(o.liv.log||[]),{t:now,e:'Réception confirmée par le client'}]});if(await put('orders',no))toast('Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction.')},
   lvclient:d=>{const o=S.orders.find(x=>x.id===d.id);if(!o)return;ui.track=(o.customer||{}).phone||'';ui.modal={k:'track'};render()},
   lvlogin:async()=>{const a=agentById(ui.lv.agentId);if(!a)return toast('Choisissez votre nom.');if(a.status==='suspendu')return toast('Ce compte livreur est suspendu. Contactez BNB.');if(LOCAL){try{await BNB_LOCAL.agentLogin(a.id,String(ui.lv.pin).trim())}catch(e){return toast(e.message||'Connexion refusée.')}}else if(String(ui.lv.pin).trim()!==String(a.code))return toast('Code incorrect.');try{localStorage.setItem('bnb.agent',a.id)}catch(e){}ui.lv.pin='';ui.lv.tab='mission';ui.lv.in=a.id;render()},
+  lvinstall:async()=>{if(!PWA.ev)return toast('Ouvrez le menu du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».');const e=PWA.ev;PWA.ev=null;try{e.prompt();await e.userChoice}catch(_){}render()},
+  lvsetup:()=>{try{window.LivBNBNative.openSetup()}catch(e){}},
+  lvaskloc:()=>{LVN.ask=0;try{window.LivBNBNative.askLocation()}catch(e){}},
+  lvlocset:()=>{try{window.LivBNBNative.openLocationSettings()}catch(e){}},
   lvlogout:()=>{if(LOCAL)BNB_LOCAL.agentLogout().catch(()=>{});ui.lv={agentId:'',pin:'',tab:'mission',cash:false,in:''};try{localStorage.removeItem('bnb.agent')}catch(e){}render()},
   lvtab:d=>{ui.lv.tab=d.k;render()},
   lvonline:async()=>{const a=lvMe();if(!a)return;const na=clone(a);na.online=!a.online;if(await put('agents',na))toast(na.online?'Vous êtes en ligne : vous recevrez les missions proches.':'Vous êtes hors ligne.')},

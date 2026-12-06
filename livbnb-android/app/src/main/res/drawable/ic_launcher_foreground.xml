@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camion de livraison LivBNB, dans la zone sûre de l'icône adaptative -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="2.5"
+        android:scaleY="2.5"
+        android:translateX="25.25"
+        android:translateY="22.1">
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M2,6h12v10H2zM14,10h4l3,3v3h-7M6.5,19.5a2,2 0,1 0,0 -4a2,2 0,0 0,0 4zM17.5,19.5a2,2 0,1 0,0 -4a2,2 0,0 0,0 4z"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="1.9" />
+    </group>
+</vector>

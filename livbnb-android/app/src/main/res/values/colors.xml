@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bnb_orange">#CF430F</color>
+    <color name="bnb_dark">#232A36</color>
+    <color name="bnb_light">#F4F5F7</color>
+    <color name="bnb_text">#1D2430</color>
+    <color name="bnb_muted">#6B7280</color>
+    <color name="white">#FFFFFF</color>
+</resources>

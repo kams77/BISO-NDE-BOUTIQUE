@@ -1,0 +1,7 @@
+Déposez ici le fichier de l'application Android LivBNB, renommé livbnb.apk.
+
+L'écran de connexion de LivBNB Tracker affichera alors le bouton
+« Télécharger l'application Android (APK) » pour les livreurs.
+
+Où trouver l'APK : sur GitHub, onglet Actions, workflow « LivBNB Android »,
+dernière exécution réussie, fichier « livbnb-apk » (voir livbnb-android/README.md).

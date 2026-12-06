@@ -23,6 +23,24 @@ def money_field(**kw):
     return models.DecimalField(max_digits=12, decimal_places=2, **kw)
 
 
+def split_serials(text):
+    """Numéros de série ou IMEI saisis séparés par des virgules, des espaces ou des retours à la ligne."""
+    import re
+    out = []
+    for x in re.split(r'[\s,;]+', text or ''):
+        x = x.strip().upper()[:80]
+        if x and x not in out:
+            out.append(x)
+    return out
+
+
+def add_months(d, n):
+    y, m = divmod(d.month - 1 + n, 12)
+    y, m = d.year + y, m + 1
+    import calendar
+    return d.replace(year=y, month=m, day=min(d.day, calendar.monthrange(y, m)[1]))
+
+
 # ---------------------------------------------------------------- plateforme
 
 class PlatformConfig(models.Model):
@@ -157,6 +175,26 @@ class Shop(models.Model):
     def is_depot(self):
         return self.type == 'depot'
 
+    @property
+    def segments(self):
+        """Rayons de l'établissement (un dépôt prend ceux des boutiques de son compte)."""
+        if not self.is_depot:
+            return [C.TYPE_SEG.get(self.type, 'mode')]
+        segs = []
+        for t in self.account.shops.exclude(type='depot').values_list('type', flat=True):
+            sg = C.TYPE_SEG.get(t, 'mode')
+            if sg not in segs:
+                segs.append(sg)
+        return segs or ['mode']
+
+    @property
+    def segment(self):
+        return self.segments[0]
+
+    @property
+    def is_electro(self):
+        return 'electro' in self.segments
+
     def state(self):
         if self.status == 'attente':
             return {'k': 'attente', 'l': 'En attente de validation', 'c': 'warn'}
@@ -269,6 +307,14 @@ class Product(models.Model):
     blocked = models.BooleanField(default=False)
     block_reason = models.CharField(max_length=160, blank=True)
     created = models.DateTimeField(default=timezone.now)
+    # électroménager et électronique
+    brand = models.CharField('Marque', max_length=60, blank=True)
+    model = models.CharField('Modèle', max_length=80, blank=True)
+    condition = models.CharField('État', max_length=14, choices=C.CONDITIONS, default='neuf')
+    warranty_months = models.PositiveSmallIntegerField('Garantie (mois)', default=0)
+    serial_tracked = models.BooleanField('Suivi par numéro de série / IMEI', default=False)
+    bulky = models.BooleanField('Encombrant : livré en voiture', default=False)
+    specs = models.JSONField('Caractéristiques', default=list, blank=True, help_text='[[libellé, valeur], …]')
 
     class Meta:
         ordering = ['-created']
@@ -279,6 +325,22 @@ class Product(models.Model):
     @property
     def is_hw(self):
         return self.kind in C.HW_KINDS
+
+    @property
+    def segment(self):
+        return C.CAT_SEG.get(self.cat) or C.TYPE_SEG.get(self.shop.type, 'mode')
+
+    @property
+    def is_el(self):
+        return self.kind in C.EL_KINDS or C.CAT_SEG.get(self.cat) == 'electro'
+
+    @property
+    def specs_text(self):
+        return '\n'.join(f'{a} : {b}' if b else str(a) for a, b in (self.specs or []))
+
+    @property
+    def brand_model(self):
+        return ' '.join(x for x in (self.brand, self.model) if x)
 
     def stock(self):
         return sum(v.qty for v in self.variants.all())
@@ -429,6 +491,10 @@ class Order(models.Model):
     def in_escrow(self):
         return self.paid and self.status not in ('livree', 'annulee')
 
+    @property
+    def bulky(self):
+        return any(it.product and it.product.bulky for it in self.items.all())
+
     def log(self, text):
         self.liv_log = (self.liv_log or []) + [{'t': timezone.now().isoformat(), 'e': text}]
 
@@ -441,10 +507,15 @@ class OrderItem(models.Model):
     color = models.CharField(max_length=60, blank=True)
     qty = models.PositiveIntegerField()
     unit_price = money_field()
+    serials = models.TextField('Numéros de série / IMEI', blank=True)
 
     @property
     def line_total(self):
         return self.unit_price * self.qty
+
+    @property
+    def serial_list(self):
+        return split_serials(self.serials)
 
 
 # ---------------------------------------------------------------- caisse
@@ -475,10 +546,15 @@ class SaleItem(models.Model):
     color = models.CharField(max_length=60, blank=True)
     qty = models.PositiveIntegerField()
     unit_price = money_field()
+    serials = models.TextField('Numéros de série / IMEI', blank=True)
 
     @property
     def line_total(self):
         return self.unit_price * self.qty
+
+    @property
+    def serial_list(self):
+        return split_serials(self.serials)
 
 
 # ---------------------------------------------------------------- portefeuille Vippi (copie du relevé)
@@ -629,3 +705,86 @@ class LegacyDoc(models.Model):
 
 def days_ago(n):
     return timezone.now() - timedelta(days=n)
+
+
+# ---------------------------------------------------------------- garanties et service après-vente
+
+class Warranty(models.Model):
+    """Garantie d'un appareil vendu (caisse ou commande livrée), retrouvée par son numéro de série ou le téléphone du client."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='warranties')
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
+    name = models.CharField(max_length=200)
+    variant = models.CharField(max_length=110, blank=True)
+    serial = models.CharField('Numéro de série / IMEI', max_length=80, blank=True, db_index=True)
+    client = models.CharField(max_length=160, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    sale = models.ForeignKey(Sale, null=True, blank=True, on_delete=models.SET_NULL, related_name='warranties')
+    order = models.ForeignKey(Order, null=True, blank=True, on_delete=models.SET_NULL, related_name='warranties')
+    start = models.DateField(default=timezone.localdate)
+    months = models.PositiveSmallIntegerField(default=12)
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-start', '-created']
+
+    def __str__(self):
+        return f'{self.name} {self.serial}'.strip()
+
+    @property
+    def end(self):
+        return add_months(self.start, self.months)
+
+    def active(self, today=None):
+        return (today or timezone.localdate()) <= self.end
+
+    @property
+    def is_active(self):
+        return self.active()
+
+    @property
+    def days_left(self):
+        return (self.end - timezone.localdate()).days
+
+    @property
+    def source(self):
+        if self.order_id:
+            return f'Commande {self.order.num}'
+        if self.sale_id:
+            return 'Ticket ' + self.sale_id[-6:].upper()
+        return 'Saisie manuelle'
+
+
+class Repair(models.Model):
+    """Prise en charge au service après-vente : appareil déposé par le client, réparé, échangé ou refusé."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    num = models.CharField(max_length=30, unique=True)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='repairs')
+    warranty = models.ForeignKey(Warranty, null=True, blank=True, on_delete=models.SET_NULL, related_name='repairs')
+    name = models.CharField('Appareil', max_length=200)
+    serial = models.CharField(max_length=80, blank=True)
+    client = models.CharField(max_length=160)
+    phone = models.CharField(max_length=40)
+    problem = models.TextField('Panne décrite par le client')
+    under_warranty = models.BooleanField(default=False)
+    quote = money_field(help_text='Devis accepté par le client (hors garantie)')
+    status = models.CharField(max_length=12, choices=C.SAV_STATUS, default='recu')
+    note = models.CharField('Dernière note', max_length=300, blank=True)
+    hist = models.JSONField(default=list, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    updated = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created']
+
+    def __str__(self):
+        return self.num
+
+    @property
+    def is_open(self):
+        return self.status in C.SAV_OPEN
+
+    @property
+    def next_steps(self):
+        names = dict(C.SAV_STATUS)
+        return [(k, names[k]) for k in C.SAV_NEXT.get(self.status, ())]

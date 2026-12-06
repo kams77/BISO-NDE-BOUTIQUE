@@ -162,3 +162,41 @@ def jsonattr(v):
 @register.filter
 def times100(v):
     return int(round(float(v or 0) * 100))
+
+
+@register.filter
+def navseg(f, fallback=''):
+    """Rayon actif dans la barre des catégories : choisi, déduit de la catégorie, ou celui de l'article affiché."""
+    f = f or {}
+    return f.get('seg') or C.CAT_SEG.get(f.get('cat') or '') or fallback or ''
+
+
+@register.filter
+def condname(v):
+    return dict(C.CONDITIONS).get(v, '')
+
+
+@register.filter
+def savname(v):
+    return dict(C.SAV_STATUS).get(v, v)
+
+
+@register.filter
+def savc(v):
+    return C.SAV_CLASS.get(v, '')
+
+
+@register.filter
+def snitems(o):
+    """Lignes d'une commande dont l'appareil a une garantie ou un numéro de série à noter."""
+    return [it for it in o.items.all() if it.product and (it.product.serial_tracked or it.product.warranty_months)]
+
+
+@register.filter
+def isofdt(v):
+    """Date enregistrée en texte ISO dans un historique (JSON) → « 6 déc., 14:32 »."""
+    from datetime import datetime
+    try:
+        return _fdt(datetime.fromisoformat(str(v)))
+    except (TypeError, ValueError):
+        return ''

@@ -53,5 +53,18 @@ class WalletAdmin(admin.ModelAdmin):
     readonly_fields = ('fp',)
 
 
+@admin.register(M.Warranty)
+class WarrantyAdmin(admin.ModelAdmin):
+    list_display = ('name', 'serial', 'shop', 'client', 'phone', 'start', 'months')
+    search_fields = ('serial', 'phone', 'client', 'name')
+
+
+@admin.register(M.Repair)
+class RepairAdmin(admin.ModelAdmin):
+    list_display = ('num', 'name', 'shop', 'client', 'status', 'under_warranty', 'created')
+    list_filter = ('status', 'under_warranty')
+    search_fields = ('num', 'serial', 'phone', 'client')
+
+
 for m in (M.PlatformConfig, M.Plan, M.Account, M.TeamMember, M.Agent, M.Sale, M.Transfer, M.LoyaltyMember, M.AuditLog, M.ValidationStep, M.LegacyDoc):
     admin.site.register(m)

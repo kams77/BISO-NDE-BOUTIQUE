@@ -3,7 +3,7 @@
 <section class="mk-hero"><div class="mk-in"><div class="mk-stage"><i class="mk-wax" aria-hidden="true"></i>
 <div class="mk-stxt"><p class="mk-kick">{% icon 'shield' %}{% plural shops|length 'établissement vérifié' 'établissements vérifiés' %} à Kinshasa</p>
 <h1>Achetez en confiance dans les boutiques de Kin.</h1>
-<p class="lede">Mode et quincaillerie : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money via Vippi, votre argent reste chez Vippi jusqu’à la livraison.</p>
+<p class="lede">Mode, quincaillerie et électro : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money via Vippi, votre argent reste chez Vippi jusqu’à la livraison.</p>
 <div class="mk-ctas"><a class="mk-btn pri" href="{% url 'bnb:catalogue' %}">Voir les articles</a><a class="mk-btn ghost" href="{% url 'bnb:track' %}">{% icon 'truck' %}Suivre une commande</a></div>
 <div class="hstats"><span><b>{{ n_products }}</b>articles en ligne</span><span><b>{{ shops|length }}</b>établissements</span><span><b>{{ n_communes }}</b>communes</span></div></div>
 <div class="mk-pick" role="group" aria-label="À la une">{% for p in pick %}<a class="mk-pk" href="{% url 'bnb:product' p.id %}" aria-label="Voir {{ p.name }}">{% art p 'h' %}<span><b>{{ p.name }}</b><span><em class="num">{{ p.min_price|money }}</em>{{ p.shop.name }}</span></span></a>{% endfor %}</div></div></div></section>

@@ -25,7 +25,7 @@ def market_products(shop_ids):
 
 
 def seg_of(p):
-    return 'quinc' if p.shop.type == 'quincaillerie' else 'mode'
+    return p.segment
 
 
 def card_info(p):
@@ -41,7 +41,7 @@ def card_info(p):
 
 def filters(request):
     g = request.GET
-    return {k: g.get(k, '').strip() for k in ('q', 'seg', 'cat', 'commune', 'size', 'max', 'sort', 'shop')}
+    return {k: g.get(k, '').strip() for k in ('q', 'seg', 'cat', 'commune', 'size', 'max', 'sort', 'shop', 'brand', 'cond')}
 
 
 def home(request):
@@ -58,8 +58,10 @@ def home(request):
         if p and p not in pick:
             pick.append(p)
     rows = []
-    for seg, name, sub in (('mode', 'Mode', 'femme, homme, enfant, wax'), ('quinc', 'Quincaillerie', 'matériaux, outillage, plomberie')):
+    for seg, name, sub in C.SEGMENTS:
         n = sum(1 for p in allp if seg_of(p) == seg)
+        if not n:
+            continue
         tiles = []
         for s2, k, label in C.MKNAV:
             if s2 != seg:
@@ -99,7 +101,11 @@ def catalogue(request):
             continue
         if f['max'] and p.price > to_int(f['max'], 10 ** 9):
             continue
-        if q and q not in norm(' '.join([p.name, p.desc, p.shop.name, p.cat, ' '.join(v.color for v in vs)])):
+        if f['brand'] and norm(p.brand) != norm(f['brand']):
+            continue
+        if f['cond'] and p.condition != f['cond']:
+            continue
+        if q and q not in norm(' '.join([p.name, p.desc, p.shop.name, p.cat, p.brand, p.model, ' '.join(v.color for v in vs)])):
             continue
         out.append(p)
     if f['sort'] == 'asc':
@@ -108,10 +114,13 @@ def catalogue(request):
         out.sort(key=lambda p: p.min_price(), reverse=True)
     else:
         out.sort(key=lambda p: p.created, reverse=True)
-    sizes = sorted({v.size for p in allp for v in p.variants.all() if v.qty > 0 and v.size})
+    pool = [p for p in allp if not f['seg'] or seg_of(p) == f['seg']]
+    sizes = sorted({v.size for p in pool for v in p.variants.all() if v.qty > 0 and v.size})
+    brands = sorted({p.brand.strip() for p in pool if p.brand.strip()}, key=norm)
     cat_name = dict((k, n) for k, n, *_ in C.ALLCATS).get(f['cat'], '')
     return render(request, 'bnb/market/catalogue.html', {
-        'f': f, 'items': [card_info(p) for p in out[:120]], 'count': len(out), 'sizes': sizes,
+        'f': f, 'items': [card_info(p) for p in out[:120]], 'count': len(out), 'sizes': sizes, 'brands': brands, 'conditions': C.CONDITIONS,
+        'segments': C.SEGMENTS, 'seg_name': C.SEG_NAME.get(f['seg'], ''),
         'communes': sorted({s.commune for s in shops}), 'cat_name': cat_name, 'shops': shops,
         'shop': next((s for s in shops if s.id == f['shop']), None),
     })
@@ -125,7 +134,7 @@ def product(request, pid):
     others = market_products([p.shop_id]).exclude(pk=p.pk)[:8]
     return render(request, 'bnb/market/product.html', {
         'p': p, 'variants': vs, 'photos': list(p.photos.all()), 'info': card_info(p), 'others': [card_info(x) for x in others],
-        'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'f': {},
+        'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'f': {}, 'nav_seg': p.segment,
     })
 
 

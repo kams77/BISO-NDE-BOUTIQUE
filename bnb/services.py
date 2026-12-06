@@ -11,8 +11,8 @@ from django.utils import timezone
 from . import constants as C
 from . import geo, vippi
 from .models import (Account, Agent, AuditLog, LoyaltyEvent, LoyaltyMember, Order, OrderItem, Plan, PlatformConfig,
-                     Product, Sale, SaleItem, Shop, TeamMember, Transfer, TransferLine, User, ValidationStep, Variant,
-                     WalletEntry)
+                     Product, Repair, Sale, SaleItem, Shop, TeamMember, Transfer, TransferLine, User, ValidationStep, Variant,
+                     WalletEntry, Warranty, split_serials)
 from .utils import digits, fmt_money, phone9, plural, r2
 
 
@@ -202,6 +202,8 @@ def dispatch(o, skip=()):
     busy = busy_agent_ids(o)
     tried = set(o.tried or []) | set(skip)
     cands = Agent.objects.filter(status='actif', online=True).filter(Q(owner='bnb') | Q(account_id=o.shop.account_id))
+    if o.bulky:
+        cands = cands.filter(vehicle='voiture')  # frigo, machine à laver, groupe… : livreur en voiture uniquement
     d = geo.dest_ll(o)
     best, best_km = None, None
     for a in cands:
@@ -217,7 +219,7 @@ def dispatch(o, skip=()):
     else:
         o.liv, o.agent, o.offered_at = 'aucun', None, None
         o.tried = list(tried)
-        o.log('Aucun livreur disponible')
+        o.log('Aucun livreur en voiture disponible (article encombrant)' if o.bulky else 'Aucun livreur disponible')
     o.save()
     return o
 
@@ -269,9 +271,11 @@ def order_step(o, new, user=None, by_system=False):
 
 
 def _settle(o):
-    """Livraison confirmée : Vippi verse la part de la boutique et la commission de BNB ; points de fidélité."""
+    """Livraison confirmée : Vippi verse la part de la boutique et la commission de BNB ; points de fidélité ; garanties."""
     o.commission = r2(o.total * o.rate / 100)
     o.delivered_at = now()
+    for it in o.items.select_related('product'):
+        _open_warranties(o.shop, it, it.serial_list, o.customer_name, o.customer_phone, order=o)
     if o.paid:
         add_entry(o.shop, 'reversement', f'Versé par Vippi après livraison · {o.num}', o.total - o.commission, ref=o.id)
     else:
@@ -396,7 +400,8 @@ def ly_apply(acct, phone, name='', gain=0, use=0, adj=0, ref='', note='', shop=N
 
 # ---------------------------------------------------------------- caisse
 
-def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None):
+def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None, serials=None):
+    serials = serials or {}
     if pay not in dict(C.POS_PAY):
         raise BnbError('Choisissez le moyen de paiement.')
     want = {}
@@ -417,7 +422,10 @@ def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None)
             if q > v.qty:
                 raise BnbError(f'Stock insuffisant : {v.product.name} ({v.label}).')
             u = v.product.unit_price(v, q)
-            rows.append((v, q, u))
+            sn = split_serials(serials.get(vid, ''))
+            if v.product.serial_tracked:
+                check_serials(shop, v.product, sn, q)
+            rows.append((v, q, u, sn[:q]))
             gross += u * q
         gross = r2(gross)
         ly = acct.loyalty_on() and len(phone9(phone)) >= 9
@@ -430,12 +438,168 @@ def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None)
         gain = int(math.floor(total * acct.ly_per)) if ly else 0
         sale = Sale.objects.create(shop=shop, pay=pay, total=total, gross=gross, discount=disc, client=client.strip()[:160],
                                    phone=phone.strip()[:40] if ly else '', ly_gain=gain, ly_used=used, seller=user)
-        for v, q, u in rows:
-            SaleItem.objects.create(sale=sale, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u)
+        for v, q, u, sn in rows:
+            it = SaleItem.objects.create(sale=sale, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u,
+                                         serials='\n'.join(sn))
             Variant.objects.filter(pk=v.pk).update(qty=F('qty') - q)
+            _open_warranties(shop, it, sn, client, phone, sale=sale)
         if ly:
             ly_apply(acct, phone, client, gain=gain, use=used, ref='Ticket ' + sale.id[-6:].upper(), shop=shop)
     return sale
+
+
+# ---------------------------------------------------------------- garanties et SAV (électroménager, électronique)
+
+def serial_owner(acct, serial, exclude=None):
+    """Garantie déjà ouverte sur ce numéro dans le compte (un appareil ne se vend qu'une fois)."""
+    qs = Warranty.objects.filter(shop__account=acct, serial__iexact=serial)
+    if exclude is not None:
+        qs = qs.exclude(pk=exclude.pk)
+    return qs.select_related('shop').first()
+
+
+def check_serials(shop, product, sn, qty):
+    if len(sn) < qty:
+        raise BnbError(f'Saisissez le numéro de série (IMEI) de chaque appareil : {product.name}, {plural(qty, "numéro")} attendu{"s" if qty > 1 else ""}.')
+    if len(sn) > qty:
+        raise BnbError(f'{product.name} : {len(sn)} numéros saisis pour {plural(qty, "appareil")}.')
+    for x in sn:
+        w = serial_owner(shop.account, x)
+        if w:
+            raise BnbError(f'Le numéro {x} est déjà vendu ({w.name}, {w.source.lower()}, {w.shop.name}). Vérifiez l’appareil.')
+
+
+def _open_warranties(shop, item, sn, client, phone, sale=None, order=None):
+    p = item.product
+    if not p or not p.warranty_months:
+        return
+    variant = ' · '.join(x for x in (item.size, item.color) if x and x not in ('Unique', '—'))
+    for i in range(item.qty):
+        Warranty.objects.create(shop=shop, product=p, name=p.name, variant=variant[:110], serial=sn[i] if i < len(sn) else '',
+                                client=(client or '').strip()[:160], phone=(phone or '').strip()[:40], sale=sale, order=order,
+                                months=p.warranty_months, start=timezone.localdate())
+
+
+def order_serials(o, data):
+    """La boutique note les numéros de série des appareils avant la remise au client ou au livreur."""
+    if o.status in ('livree', 'annulee'):
+        raise BnbError('Commande close : complétez les numéros dans Garanties et SAV.')
+    acct = o.shop.account
+    seen = []
+    with transaction.atomic():
+        for it in o.items.select_related('product'):
+            if not (it.product and (it.product.serial_tracked or it.product.warranty_months)):
+                continue
+            sn = split_serials(data.get(f'sn_{it.pk}', ''))
+            if len(sn) > it.qty:
+                raise BnbError(f'{it.name} : {len(sn)} numéros saisis pour {plural(it.qty, "appareil")}.')
+            for x in sn:
+                w = serial_owner(acct, x)
+                if w or x in seen:
+                    raise BnbError(f'Le numéro {x} est déjà utilisé' + (f' ({w.name}, {w.source.lower()}).' if w else ' dans cette commande.'))
+                seen.append(x)
+            it.serials = '\n'.join(sn)
+            it.save(update_fields=['serials'])
+    return o
+
+
+def missing_serials(o):
+    """Appareils suivis par numéro de série dont le numéro n'est pas encore noté."""
+    return sum(max(0, it.qty - len(it.serial_list)) for it in o.items.all() if it.product and it.product.serial_tracked)
+
+
+def warranty_set_serial(w, serial, user=None):
+    sn = split_serials(serial)
+    if len(sn) != 1:
+        raise BnbError('Saisissez un seul numéro de série ou IMEI.')
+    other = serial_owner(w.shop.account, sn[0], exclude=w)
+    if other:
+        raise BnbError(f'Le numéro {sn[0]} est déjà enregistré ({other.name}, {other.source.lower()}).')
+    w.serial = sn[0]
+    w.save(update_fields=['serial'])
+    return w
+
+
+def find_warranties(acct, q):
+    q = (q or '').strip()
+    qs = Warranty.objects.filter(shop__account=acct).select_related('shop', 'order', 'sale')
+    if not q:
+        return qs
+    d = phone9(q)
+    cond = Q(serial__icontains=q.upper()) | Q(client__icontains=q) | Q(name__icontains=q)
+    if len(d) >= 6:
+        cond |= Q(phone__contains=d[-6:])
+    return qs.filter(cond)
+
+
+def _repair_num():
+    last = Repair.objects.order_by('-num').values_list('num', flat=True).first()
+    n = int(last.split('-')[1]) + 1 if last and '-' in last and last.split('-')[1].isdigit() else 1001
+    return f'SAV-{n}'
+
+
+def _rlog(r, status, user, note=''):
+    r.hist = (r.hist or []) + [{'s': status, 't': now().isoformat(), 'by': actor_label(user), 'n': note[:300]}]
+
+
+def repair_open(shop, data, user=None, warranty=None):
+    """Le client dépose son appareil : sous garantie (retrouvée par numéro ou téléphone) ou hors garantie avec devis."""
+    problem = (data.get('problem') or '').strip()
+    if len(problem) < 4:
+        raise BnbError('Décrivez la panne indiquée par le client.')
+    if warranty is not None:
+        if warranty.shop.account_id != shop.account_id:
+            raise BnbError('Garantie introuvable.')
+        name, serial = warranty.name + (f' ({warranty.variant})' if warranty.variant else ''), warranty.serial
+        client = (data.get('client') or warranty.client or '').strip()
+        phone = (data.get('phone') or warranty.phone or '').strip()
+        under = warranty.is_active
+    else:
+        name = (data.get('name') or '').strip()
+        sn = split_serials(data.get('serial', ''))
+        serial = sn[0] if sn else ''
+        client, phone = (data.get('client') or '').strip(), (data.get('phone') or '').strip()
+        under = False
+        if not name:
+            raise BnbError('Indiquez l’appareil déposé.')
+    if not client or len(digits(phone)) < 9:
+        raise BnbError('Indiquez le nom et le téléphone du client.')
+    from .utils import dec
+    quote = Decimal('0') if under else max(Decimal('0'), dec(data.get('quote'), Decimal('0')))
+    with transaction.atomic():
+        r = Repair(num=_repair_num(), shop=shop, warranty=warranty, name=name[:200], serial=serial, client=client[:160], phone=phone[:40],
+                   problem=problem[:2000], under_warranty=under, quote=quote)
+        _rlog(r, 'recu', user, 'Sous garantie' if under else (f'Hors garantie · devis {fmt_money(quote)}' if quote else 'Hors garantie'))
+        r.save()
+    return r
+
+
+def repair_step(r, new, note='', user=None, new_serial=''):
+    if new not in C.SAV_NEXT.get(r.status, ()):
+        raise BnbError('Cette étape n’est plus possible pour cette prise en charge.')
+    note = (note or '').strip()
+    sn = split_serials(new_serial)
+    if new == 'refuse' and len(note) < 3:
+        raise BnbError('Indiquez dans la note pourquoi la prise en charge est refusée.')
+    if new == 'echange':
+        if len(sn) != 1:
+            raise BnbError('Indiquez le numéro de série (IMEI) de l’appareil neuf remis au client.')
+        other = serial_owner(r.shop.account, sn[0], exclude=r.warranty)
+        if other:
+            raise BnbError(f'Le numéro {sn[0]} est déjà vendu ({other.name}, {other.source.lower()}).')
+    with transaction.atomic():
+        r = Repair.objects.select_for_update().get(pk=r.pk)
+        if new not in C.SAV_NEXT.get(r.status, ()):
+            raise BnbError('Cette étape n’est plus possible pour cette prise en charge.')
+        if new == 'echange':
+            note = (f'Appareil neuf n° {sn[0]}. ' + note).strip()
+            if r.warranty_id:
+                # l'appareil remis au client reprend la garantie restante sous son propre numéro
+                Warranty.objects.filter(pk=r.warranty_id).update(serial=sn[0])
+        r.status, r.note, r.updated = new, note[:300], now()
+        _rlog(r, new, user, r.note)
+        r.save()
+    return r
 
 
 # ---------------------------------------------------------------- transferts de stock
@@ -504,7 +668,8 @@ def transfer_receive(t, received, user=None):
                                                price=(src.price if src else (line.price or 0)), unit=src.unit if src else '',
                                                desc=src.desc if src else '', published=not dst.is_depot,
                                                gros_min=src.gros_min if src else None, gros_price=src.gros_price if src else None,
-                                               gros_pct=src.gros_pct if src else None, min_stock=src.min_stock if src else 1)
+                                               gros_pct=src.gros_pct if src else None, min_stock=src.min_stock if src else 1,
+                                               **({f: getattr(src, f) for f in ('brand', 'model', 'condition', 'warranty_months', 'serial_tracked', 'bulky', 'specs')} if src else {}))
                     if src:
                         for ph in src.photos.all():
                             p.photos.create(image=ph.image.name, position=ph.position)

@@ -8,5 +8,6 @@ def bnb(request):
     return {
         'cfg': PlatformConfig.cached(),
         'mknav': C.MKNAV,
+        'segments': C.SEGMENTS,
         'cart_count': sum(int(q) for q in cart.values()) if isinstance(cart, dict) else 0,
     }

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS bnb_accounts (
   data JSON NOT NULL,
   version INT NOT NULL DEFAULT 1,
   updated_at DATETIME(3) NULL,
+  INDEX idx_accounts_phone (phone),
   INDEX idx_accounts_created (created)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS bnb_shops (
   version INT NOT NULL DEFAULT 1,
   updated_at DATETIME(3) NULL,
   INDEX idx_shops_account_id (account_id),
+  INDEX idx_shops_phone (phone),
   INDEX idx_shops_status (status),
   INDEX idx_shops_created (created)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -117,7 +119,8 @@ CREATE TABLE IF NOT EXISTS bnb_team (
   data JSON NOT NULL,
   version INT NOT NULL DEFAULT 1,
   updated_at DATETIME(3) NULL,
-  INDEX idx_team_shop_id (shop_id)
+  INDEX idx_team_shop_id (shop_id),
+  INDEX idx_team_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS bnb_boosts (
@@ -151,6 +154,7 @@ CREATE TABLE IF NOT EXISTS bnb_agents (
   data JSON NOT NULL,
   version INT NOT NULL DEFAULT 1,
   updated_at DATETIME(3) NULL,
+  INDEX idx_agents_phone (phone),
   INDEX idx_agents_account_id (account_id),
   INDEX idx_agents_status (status),
   INDEX idx_agents_created (created)
@@ -292,6 +296,7 @@ CREATE TABLE IF NOT EXISTS bnb_demos (
   data JSON NOT NULL,
   version INT NOT NULL DEFAULT 1,
   updated_at DATETIME(3) NULL,
+  INDEX idx_demos_phone (phone),
   INDEX idx_demos_status (status),
   INDEX idx_demos_created (created)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -314,7 +319,45 @@ CREATE TABLE IF NOT EXISTS bnb_admins (
   phone VARCHAR(40) NULL,
   data JSON NOT NULL,
   version INT NOT NULL DEFAULT 1,
-  updated_at DATETIME(3) NULL
+  updated_at DATETIME(3) NULL,
+  INDEX idx_admins_phone (phone)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bnb_transfers (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  account_id VARCHAR(64) NULL,
+  shop_id VARCHAR(64) NULL,
+  to_shop_id VARCHAR(64) NULL,
+  num VARCHAR(30) NULL,
+  status VARCHAR(20) NULL,
+  created BIGINT NULL,
+  received_at BIGINT NULL,
+  data JSON NOT NULL,
+  version INT NOT NULL DEFAULT 1,
+  updated_at DATETIME(3) NULL,
+  INDEX idx_transfers_account_id (account_id),
+  INDEX idx_transfers_shop_id (shop_id),
+  INDEX idx_transfers_to_shop_id (to_shop_id),
+  INDEX idx_transfers_num (num),
+  INDEX idx_transfers_status (status),
+  INDEX idx_transfers_created (created)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bnb_loyalty (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  acct VARCHAR(64) NULL,
+  phone VARCHAR(40) NULL,
+  name VARCHAR(160) NULL,
+  points INT NULL,
+  visits INT NULL,
+  created BIGINT NULL,
+  last_at BIGINT NULL,
+  data JSON NOT NULL,
+  version INT NOT NULL DEFAULT 1,
+  updated_at DATETIME(3) NULL,
+  INDEX idx_loyalty_acct (acct),
+  INDEX idx_loyalty_phone (phone),
+  INDEX idx_loyalty_created (created)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS bnb_changes (
@@ -349,6 +392,12 @@ CREATE OR REPLACE VIEW bnb_v_caisse_par_jour AS SELECT DATE(FROM_UNIXTIME(v.crea
 
 CREATE OR REPLACE VIEW bnb_v_soldes AS SELECT s.id AS shop_id, s.name AS boutique, COALESCE(SUM(w.amount),0) AS solde FROM bnb_shops s LEFT JOIN bnb_wallet w ON w.shop_id=s.id GROUP BY s.id, s.name;
 
-CREATE OR REPLACE VIEW bnb_v_boosts AS SELECT b.id, s.name AS boutique, b.target AS cible, pr.name AS article, b.status AS statut, b.price AS prix, FROM_UNIXTIME(b.start_at/1000) AS debut, FROM_UNIXTIME(b.end_at/1000) AS fin, FROM_UNIXTIME(b.created/1000) AS demande_le FROM bnb_boosts b LEFT JOIN bnb_shops s ON s.id=b.shop_id LEFT JOIN bnb_products pr ON pr.id=b.product_id;
+CREATE OR REPLACE VIEW bnb_v_boosts AS SELECT b.id, s.name AS boutique, b.target AS cible, pr.name AS article, b.status AS statut, FROM_UNIXTIME(b.start_at/1000) AS debut, FROM_UNIXTIME(b.end_at/1000) AS fin, FROM_UNIXTIME(b.created/1000) AS demande_le FROM bnb_boosts b LEFT JOIN bnb_shops s ON s.id=b.shop_id LEFT JOIN bnb_products pr ON pr.id=b.product_id;
+
+CREATE OR REPLACE VIEW bnb_v_transferts AS SELECT t.num, f.name AS depuis, d.name AS vers, t.status AS statut, JSON_LENGTH(t.data, '$.lines') AS lignes, FROM_UNIXTIME(t.created/1000) AS envoye_le, FROM_UNIXTIME(t.received_at/1000) AS recu_le FROM bnb_transfers t LEFT JOIN bnb_shops f ON f.id=t.shop_id LEFT JOIN bnb_shops d ON d.id=t.to_shop_id;
+
+CREATE OR REPLACE VIEW bnb_v_fidelite AS SELECT COALESCE(c.name, l.acct) AS compte, l.name AS client, l.phone AS telephone, l.points, l.visits AS visites, FROM_UNIXTIME(l.last_at/1000) AS dernier_passage FROM bnb_loyalty l LEFT JOIN bnb_accounts c ON c.id=l.acct;
+
+CREATE OR REPLACE VIEW bnb_v_validations AS SELECT s.name AS boutique, s.type, s.status AS statut, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.val.mod.by')) AS moderation, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.val.fin.by')) AS finance, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.val.adm.by')) AS administration, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.rejectReason')) AS motif_refus, FROM_UNIXTIME(s.created/1000) AS inscrite_le FROM bnb_shops s WHERE s.status IN ('attente','refusee') OR JSON_EXTRACT(s.data, '$.val') IS NOT NULL;
 
 CREATE OR REPLACE VIEW bnb_v_livraisons AS SELECT o.num, s.name AS boutique, o.customer_commune AS commune_client, o.liv_status AS etat, a.name AS livreur, a.phone AS tel_livreur, FROM_UNIXTIME(o.created/1000) AS cree_le FROM bnb_orders o LEFT JOIN bnb_shops s ON s.id=o.shop_id LEFT JOIN bnb_agents a ON a.id=o.agent_id WHERE o.liv_status IS NOT NULL;

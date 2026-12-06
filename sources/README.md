@@ -12,4 +12,4 @@ node build-local.js   # index.html → ../index.html (version locale PHP/MySQL)
 ```
 
 - `src.html` fonctionne seul : sans serveur, l’application démarre avec les données de démonstration en mémoire. Avec `bnb-local.js` (version locale), elle lit et enregistre dans MySQL via `api/`.
-- Le schéma MySQL est défini dans `../api/lib.php` (constante `BNB_COLS`) : pour indexer un nouveau champ, ajoutez-le là, puis réinstallez ou ajoutez la colonne à la main.
+- Le schéma MySQL est défini dans `../api/lib.php` (constante `BNB_COLS`) : pour indexer un nouveau champ ou ajouter une collection, ajoutez-la là et augmentez `BNB_SCHEMA_VERSION` ; l’API crée les nouvelles tables et vues au premier chargement. Une colonne ajoutée à une table existante se crée à la main (`ALTER TABLE`).

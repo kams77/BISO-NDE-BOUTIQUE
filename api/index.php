@@ -92,6 +92,10 @@ function agent_ok(string $ag, string $col, string $id, ?array $old, ?array $new,
   if ($col === 'orders') return $old && (($old['liv']['agentId'] ?? '') === $ag);
   if ($col === 'wallet') return !$old;                                  // règlement de la commande validée
   if ($col === 'recov') return (bool)$old;
+  if ($col === 'loyalty') {                                             // points gagnés par le client à la livraison, jamais retirés
+    $d = (int)($new['points'] ?? 0) - (int)($old['points'] ?? 0);
+    return $d >= 0 && $d <= 100000 && $d === (int)($new['earned'] ?? 0) - (int)($old['earned'] ?? 0) && (int)($new['spent'] ?? 0) === (int)($old['spent'] ?? 0) && (!$old || ($old['acct'] ?? '') === ($new['acct'] ?? ''));
+  }
   return false;
 }
 function owns_shop(PDO $p, array $u, ?string $sid): bool {
@@ -101,6 +105,55 @@ function owns_shop(PDO $p, array $u, ?string $sid): bool {
   $s = bnb_get($p, 'shops', $sid);
   return $s && ($s['accountId'] ?? '') === $u['account_id'];
 }
+/* Validation des boutiques en trois étapes : la modération, puis la finance, puis le super-admin.
+   Chaque rôle ne signe que son étape, et une même personne ne peut pas signer deux étapes. */
+const BNB_VSTEPS = ['mod' => 'moderation', 'fin' => 'finance', 'adm' => 'super'];
+const BNB_VCHK = ['contenu' => 'mod', 'forfait' => 'fin', 'vippi' => 'fin', 'momo' => 'fin', 'revue' => 'adm'];
+function same_json($a, $b): bool { return json_encode($a) === json_encode($b); }
+function admin_shop_ok(array $u, ?array $old, ?array &$new, bool $del): bool {
+  if ($del || !$old || !$new) return ($u['role'] ?? '') === 'super' || ($new && ($new['status'] ?? '') === 'attente');
+  $role = (string)($u['role'] ?? '');
+  $ov = is_array($old['val'] ?? null) ? $old['val'] : []; $nv = is_array($new['val'] ?? null) ? $new['val'] : [];
+  $os = (string)($old['status'] ?? ''); $ns = (string)($new['status'] ?? '');
+  if ($os === 'refusee' && $ns === 'attente') return in_array($role, ['super', 'moderation'], true) && !$nv;   // réexamen : on repart de l'étape 1
+  $changed = [];
+  foreach (BNB_VSTEPS as $k => $r) if (!same_json($ov[$k] ?? null, $nv[$k] ?? null)) $changed[] = $k;
+  if ($changed) {
+    if ($os !== 'attente' || count($changed) > 1) return false;
+    $k = $changed[0];
+    if (BNB_VSTEPS[$k] !== $role || isset($ov[$k]) || !is_array($nv[$k] ?? null)) return false;
+    foreach (BNB_VSTEPS as $k2 => $r2) { if ($k2 === $k) break; if (empty($ov[$k2]['ok'])) return false; }
+    foreach ($ov as $rec) if (is_array($rec) && (int)($rec['uid'] ?? 0) === (int)$u['id']) return false;
+    if (!empty($nv[$k]['ok'])) { if ($ns !== ($k === 'adm' ? 'active' : 'attente')) return false; }
+    elseif ($ns !== 'refusee') return false;
+    $new['val'][$k]['uid'] = (int)$u['id'];
+    $new['val'][$k]['role'] = $role;
+  } elseif ($os !== $ns && ($os === 'attente' || $ns === 'attente' || ($ns === 'active' && $os !== 'suspendue'))) return false;
+  if ($os === 'attente') {
+    if (!same_json($old['kyc'] ?? null, $new['kyc'] ?? null) && $role !== 'moderation') return false;
+    $oc = (array)($old['vchk'] ?? []); $nc = (array)($new['vchk'] ?? []);
+    foreach (array_unique(array_merge(array_keys($oc), array_keys($nc))) as $c) if (($oc[$c] ?? null) !== ($nc[$c] ?? null) && (BNB_VSTEPS[BNB_VCHK[$c] ?? ''] ?? '') !== $role) return false;
+  }
+  return true;
+}
+function owner_shop_ok(?array $old, ?array $new): bool {
+  if (!$new) return false;
+  if (!$old) return ($new['status'] ?? '') === 'attente' && empty($new['val']) && empty($new['vchk']);
+  foreach (['status', 'val', 'vchk', 'kyc', 'rejectReason', 'rejectStep'] as $f) if (!same_json($old[$f] ?? null, $new[$f] ?? null)) return false;
+  return true;
+}
+function boost_quota_ok(PDO $p, array $new): bool {
+  $s = bnb_get($p, 'shops', (string)($new['shopId'] ?? '')); if (!$s) return false;
+  $acc = !empty($s['accountId']) ? bnb_get($p, 'accounts', (string)$s['accountId']) : null;
+  $plans = (bnb_get($p, 'config', 'platform') ?? [])['plans'] ?? [];
+  $k = (string)(($acc ? ($acc['plan'] ?? '') : ($s['plan'] ?? '')) ?: 'essentiel'); if (!isset($plans[$k])) $k = 'essentiel';
+  $quota = isset($plans[$k]['boosts']) ? (int)$plans[$k]['boosts'] : (['essentiel' => 1, 'pro' => 4, 'entreprise' => 15][$k] ?? 0);
+  $aid = (string)($s['accountId'] ?? ''); $sid = (string)$new['shopId'];   // bnb_get ne renvoie pas l'identifiant dans le document
+  $ids = $acc ? array_column(array_filter(bnb_all($p, 'shops'), fn($x) => ($x['accountId'] ?? '') === $aid), 'id') : [$sid];
+  $since = (time() - 30 * 86400) * 1000; $used = 0;
+  foreach (bnb_all($p, 'boosts') as $b) if (in_array($b['shopId'] ?? '', $ids, true) && !in_array($b['status'] ?? '', ['refuse', 'annule'], true) && (int)($b['created'] ?? 0) > $since) $used++;
+  return $used < $quota;
+}
 function staff_ok(PDO $p, array $u, string $col, string $id, ?array $old, ?array $new, bool $del): bool {
   if ($u['kind'] === 'admin') return true;
   if ($u['kind'] !== 'shop') return false;
@@ -108,12 +161,24 @@ function staff_ok(PDO $p, array $u, string $col, string $id, ?array $old, ?array
   $owned = fn($d) => (!empty($u['account_id']) && ($d['accountId'] ?? '') === $u['account_id']) || $id === ($u['shop_id'] ?? '');
   switch ($col) {
     case 'accounts': return $id === ($u['account_id'] ?? '') || (!$old && !$del);
-    case 'shops': return $old ? $owned($old) : ($new && $owned($new));
+    case 'shops': return ($old ? $owned($old) : ($new && $owned($new))) && owner_shop_ok($old, $new);
     case 'agents': foreach (array_filter([$old, $new]) as $d) if (($d['owner'] ?? '') !== 'acct' || ($d['accountId'] ?? '') !== ($u['account_id'] ?? '')) return false; return true;
     case 'audit': return !$old && !$del;
+    case 'transfers':                                                  // envoyé par l'établissement d'origine, réceptionné par celui de destination (même compte)
+      if ($del) return false;
+      foreach (array_filter([$old, $new]) as $d) {
+        $a = bnb_get($p, 'shops', (string)($d['shopId'] ?? '')); $b = bnb_get($p, 'shops', (string)($d['toShopId'] ?? ''));
+        if (!$a || !$b || ($a['accountId'] ?? '') === '' || ($a['accountId'] ?? '') !== ($b['accountId'] ?? '')) return false;
+        if (!owns_shop($p, $u, (string)$d['shopId']) && !owns_shop($p, $u, (string)$d['toShopId'])) return false;
+      }
+      return true;
+    case 'loyalty':                                                    // programme de fidélité du compte
+      if ($del) return false;
+      foreach (array_filter([$old, $new]) as $d) { $k = (string)($d['acct'] ?? ''); if ($k === '' || !($k === ($u['account_id'] ?? '') || $k === 's_' . ($u['shop_id'] ?? ''))) return false; }
+      return true;
     case 'boosts':                                                     // la boutique demande ou annule ; BNB lance, refuse, clôture
       if ($del) return false;
-      if (!$old) return ($new['status'] ?? '') === 'demande' && owns_shop($p, $u, $new['shopId'] ?? null);
+      if (!$old) return ($new['status'] ?? '') === 'demande' && owns_shop($p, $u, $new['shopId'] ?? null) && boost_quota_ok($p, $new);
       return ($old['status'] ?? '') === 'demande' && ($new['status'] ?? '') === 'annule' && owns_shop($p, $u, $old['shopId'] ?? null) && only_changed($old, $new, ['status', 'closedAt']);
   }
   foreach (array_filter([$old, $new]) as $d) if (!owns_shop($p, $u, $d['shopId'] ?? null)) return false;
@@ -167,6 +232,8 @@ switch ($a) {
     try {
       $old = bnb_get($p, $col, $id);
       if ($col === 'agents' && $old && !$del && !is_staff() && !isset($new['code'])) $new['code'] = $old['code'] ?? null;   // le code n'est jamais envoyé aux non-équipes
+      $su = staff();
+      if ($col === 'shops' && $su && $su['kind'] === 'admin' && !admin_shop_ok($su, $old, $new, $del)) { $p->rollBack(); err(403, 'permission-denied', 'Validation refusée : chaque étape est signée par son rôle (modération, puis finance, puis super-admin), et par trois personnes différentes.'); }
       if (!can_write($p, $col, $id, $old, $new, $del)) { $p->rollBack(); err(403, 'permission-denied', 'Action non autorisée pour ce compte.'); }
       $seq = $del ? bnb_delete($p, $col, $id) : bnb_put($p, $col, $id, $new);
       $u = staff();
@@ -229,6 +296,25 @@ switch ($a) {
     if (!password_verify((string)($in['old'] ?? ''), (string)$st->fetchColumn())) err(401, 'bad_credentials', 'Mot de passe actuel incorrect.');
     if (strlen((string)($in['new'] ?? '')) < 8) err(400, 'weak_password', 'Le nouveau mot de passe doit contenir au moins 8 caractères.');
     $p->prepare('UPDATE ' . bnb_t('users') . ' SET pass_hash=? WHERE id=?')->execute([password_hash((string)$in['new'], PASSWORD_DEFAULT), $u['id']]);
+    out(['ok' => true]);
+  }
+  case 'staff_create': {                                                   // le super-admin ouvre l'accès Console d'un membre de l'équipe
+    if (!$isPost) err(405, 'method');
+    $u = staff(); if (!$u || $u['kind'] !== 'admin' || $u['role'] !== 'super') err(403, 'permission-denied', 'Seul le super-admin crée les accès à la Console.');
+    $ad = bnb_get($p, 'admins', (string)($in['adminId'] ?? '')); if (!$ad) err(400, 'invalid-argument', 'Membre introuvable.');
+    $key = bnb_login_key((string)($in['login'] ?? '')); $pw = (string)($in['password'] ?? '');
+    if (strlen($key) < 6) err(400, 'bad_login', 'Téléphone ou e-mail invalide.');
+    if (strlen($pw) < 8) err(400, 'weak_password', 'Le mot de passe provisoire doit contenir au moins 8 caractères.');
+    $st = $p->prepare('SELECT COUNT(*) FROM ' . bnb_t('users') . ' WHERE login=?'); $st->execute([$key]);
+    if ((int)$st->fetchColumn() > 0) err(409, 'exists', 'Ce téléphone a déjà un accès.');
+    bnb_user_create($p, ['login' => $key, 'name' => (string)($ad['name'] ?? 'Équipe BNB'), 'password' => $pw, 'kind' => 'admin', 'role' => (string)($ad['role'] ?? 'support'), 'admin_id' => (string)$in['adminId']]);
+    out(['ok' => true, 'login' => $key]);
+  }
+  case 'staff_disable': {
+    if (!$isPost) err(405, 'method');
+    $u = staff(); if (!$u || $u['kind'] !== 'admin' || $u['role'] !== 'super') err(403, 'permission-denied', 'Seul le super-admin retire les accès à la Console.');
+    $aid = (string)($in['adminId'] ?? ''); if ($aid === '' || $aid === (string)($u['admin_id'] ?? '')) err(400, 'invalid-argument', 'Vous ne pouvez pas retirer votre propre accès.');
+    $p->prepare('UPDATE ' . bnb_t('users') . ' SET active=0 WHERE kind=? AND admin_id=?')->execute(['admin', $aid]);
     out(['ok' => true]);
   }
   case 'upload': {

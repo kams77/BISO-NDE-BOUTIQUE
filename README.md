@@ -38,7 +38,7 @@ Avec WAMP ou Laragon, c’est la même chose dans `www\`. Sur Linux ou Mac sans 
 
 - **Base vide (données réelles)** : aucune boutique ni article. Vous créez vos vraies boutiques avec « Créer ma boutique », vous les validez dans la Console (Validations), puis vous ajoutez articles et livreurs.
 - **Importer un export BNB** : reprend les données de la version en ligne. Dans la Console en ligne, connectez-vous en super-admin, allez dans **Forfaits et réglages**, puis **Exporter toutes les données (JSON)**. Choisissez ensuite ce fichier dans l’installation. Si l’import d’un gros fichier échoue, augmentez `upload_max_filesize` et `post_max_size` dans `php.ini`.
-- **Données de démonstration** : 10 boutiques, 47 articles, des commandes et des livreurs fictifs, pour essayer toutes les fonctions.
+- **Données de démonstration** : 10 boutiques, un dépôt, 51 articles, des commandes, des transferts de stock, des membres du programme de fidélité et des livreurs fictifs, pour essayer toutes les fonctions.
 
 Pour l’import et la démonstration, chaque propriétaire de compte et chaque membre de l’équipe BNB reçoit un accès avec le **mot de passe provisoire** choisi à l’installation. Son identifiant est le téléphone enregistré. Chacun peut ensuite changer son mot de passe (bouton « Mot de passe » dans le menu de gauche).
 
@@ -53,13 +53,53 @@ Pour l’import et la démonstration, chaque propriétaire de compte et chaque m
 
 Un propriétaire qui crée sa boutique avec « Créer ma boutique » choisit son mot de passe à la dernière étape. Il est connecté tout de suite.
 
+### L’équipe BNB et la validation des boutiques
+
+Une nouvelle boutique (ou un nouveau dépôt) passe par **trois validations, par trois personnes différentes, dans cet ordre** :
+
+1. **Modération** : les cinq documents (RCCM, identification nationale, NIF, pièce d’identité, téléphone) et le contenu de la boutique.
+2. **Finance** : le forfait et son prix, le compte Vippi de la boutique, le numéro Mobile Money du titulaire.
+3. **Super-admin** : relecture des deux avis, puis activation. Le premier mois offert démarre à ce moment.
+
+Chaque étape peut refuser l’inscription avec un motif ; le propriétaire voit l’avancement et le motif dans son espace. L’API vérifie elle-même ces règles : un membre ne peut signer que l’étape de son rôle, après les étapes précédentes, et une même personne ne peut pas signer deux étapes. Chaque décision est inscrite au journal d’audit (vue `bnb_v_validations` dans MySQL).
+
+Il faut donc au moins un membre **Modération**, un membre **Finance** et un **Super-admin**. Le super-admin les ajoute dans la Console, module **Équipe BNB** : nom, rôle, téléphone (l’identifiant) et un mot de passe provisoire. Le membre se connecte ensuite à `#console` et change son mot de passe. « Retirer » coupe son accès.
+
 **Tester avec un téléphone** : ouvrez `http://ADRESSE-IP-DU-PC/bnb-local/` depuis un téléphone connecté au même Wi-Fi. Autorisez Apache dans le pare-feu Windows si la page ne s’ouvre pas.
 
 ## Photos, liens partagés et boosts
 
 - **Photos des articles** : le propriétaire les envoie depuis l’éditeur d’article (téléphone ou ordinateur), 6 au plus par article. Elles sont réduites dans le navigateur (1 280 pixels au plus), puis enregistrées dans `uploads/<établissement>/`. Une photo est obligatoire pour publier un article sur le Market. Le dossier `uploads/` doit être accessible en écriture par Apache.
 - **Liens à partager** : chaque boutique a sa vitrine (`…/#b/<établissement>`) et chaque article sa page (`…/#a/<article>`). Les boutons « Partager » proposent WhatsApp, Facebook, X, Telegram, la copie du lien et une image prête pour Instagram, TikTok ou les statuts. Quand le site sera hébergé, indiquez son adresse dans la Console (Forfaits et réglages → Adresse publique du site) : les liens partagés l’utiliseront.
-- **Boosts** : une boutique paie une formule depuis son portefeuille (module Partage et boost). L’équipe BNB lance le boost dans la Console : elle publie et sponsorise l’article sur les pages BNB des réseaux choisis, et l’article apparaît dans la rubrique « Sponsorisé » du Market jusqu’à la fin du boost. Si l’équipe refuse la demande, ou si la boutique l’annule avant le lancement, la boutique est remboursée. Les formules se règlent dans la Console.
+- **Boosts** : ils sont **inclus dans le forfait**, sans paiement (1 par période de 30 jours en Essentiel, 4 en Pro, 15 en Entreprise ; quotas réglables dans la Console). La boutique envoie sa demande depuis le module Partage et boost ; l’équipe BNB lance le boost dans la Console : elle publie l’article sur les pages BNB des réseaux choisis, et l’article apparaît dans la rubrique « Sponsorisé » du Market jusqu’à la fin du boost. Une demande refusée ou annulée ne compte pas dans le quota. L’API refuse une demande au-delà du quota.
+
+## Argent : le portefeuille Vippi
+
+BNB **ne garde aucun argent**. Le portefeuille de chaque boutique est un portefeuille externe chez l’agrégateur **Vippi** ; BNB affiche le solde et les mouvements que Vippi lui transmet :
+
+- le client paie en Mobile Money via Vippi, qui **garde l’argent jusqu’à la livraison** ;
+- à la livraison, Vippi verse la part de la boutique sur son portefeuille et **la commission de BNB** sur le compte BNB ;
+- sans livraison dans le délai réglé (14 jours par défaut), Vippi rembourse le client ;
+- les retraits vers Mobile Money sont exécutés par Vippi, sans validation de BNB ;
+- pour un litige tranché en faveur du client, Vippi rembourse le client sur décision de BNB ; la somme est reprise sur les ventes suivantes de la boutique.
+
+Les **seuls revenus de BNB** sont les **commissions sur les ventes en ligne** et les **frais d’abonnement**. Dans cette version, Vippi est simulé : aucun argent réel ne circule.
+
+## Transferts de stock et dépôt
+
+Un compte qui a plusieurs établissements (forfait Pro ou Entreprise) peut ajouter un **dépôt** : « Mes établissements » → « Ajouter un établissement » → type **Dépôt / entrepôt**. Le dépôt n’apparaît pas sur le Market et n’a ni caisse ni commandes ; il garde le stock central et ses fournisseurs.
+
+Module **Transferts de stock** : l’établissement d’origine choisit la destination et les articles (taille et couleur), puis envoie. Le stock quitte l’origine à l’envoi. L’établissement de destination voit le transfert arriver, corrige si besoin les quantités reçues (l’écart est noté), puis réceptionne : le stock entre chez lui. Un article absent de la destination y est créé avec le même nom, les mêmes photos et le même prix. Tant qu’un transfert n’est pas réceptionné, l’origine peut l’annuler et son stock revient. Les transferts fonctionnent aussi entre deux boutiques du même compte (table `bnb_transfers`, vue `bnb_v_transferts`).
+
+## Fidélité
+
+Module **Fidélité** (forfaits Pro et Entreprise), commun à tous les établissements du compte. Le propriétaire règle les points gagnés par dollar et la réduction (par défaut : 1 point par dollar, 100 points = 5 $). Le client est reconnu par son téléphone :
+
+- **en caisse**, le caissier saisit le téléphone du client : le ticket lui rapporte des points, et il peut utiliser ses points en réduction sur le ticket ;
+- **sur le Market**, la commande livrée rapporte des points (option activable) ;
+- le client voit ses points dans « Suivre une commande », avec son numéro.
+
+Le module liste les membres, leur historique, et permet d’inscrire un client ou d’ajuster un solde avec un motif (table `bnb_loyalty`, vue `bnb_v_fidelite`).
 
 Les photos de la version en ligne ne sont pas incluses dans l’export JSON : renvoyez-les depuis l’éditeur d’article après l’import.
 
@@ -83,9 +123,12 @@ Vues prêtes pour les rapports (phpMyAdmin, Excel, Power BI…) :
 | `bnb_v_commandes` | Toutes les commandes avec la boutique, le client, la livraison et le livreur |
 | `bnb_v_ventes_par_jour` | Ventes livrées du Market par jour et par boutique |
 | `bnb_v_caisse_par_jour` | Tickets de caisse par jour et par boutique |
-| `bnb_v_soldes` | Solde du portefeuille de chaque boutique |
+| `bnb_v_soldes` | Solde du portefeuille Vippi de chaque boutique (copie du relevé Vippi) |
 | `bnb_v_livraisons` | Livraisons LivBNB et leur état |
 | `bnb_v_boosts` | Boosts demandés, en cours et terminés |
+| `bnb_v_validations` | Boutiques en cours de validation : qui a signé la modération, la finance et l’activation |
+| `bnb_v_transferts` | Transferts de stock entre établissements, avec leur état |
+| `bnb_v_fidelite` | Membres du programme de fidélité et leurs points |
 
 Exemples de requêtes :
 
@@ -131,11 +174,13 @@ Cette version sert aux **tests en local**. Ce qui est en place :
 - seule l’équipe BNB modifie les réglages de la plateforme ;
 - un visiteur non connecté ne peut que passer commande, écrire aux boutiques, laisser un avis vérifié, signaler et faire une réclamation. Il peut aussi baisser le stock à la commande, mais pas modifier un prix ;
 - les codes des livreurs sont vérifiés par le serveur et ne sont envoyés qu’aux équipes connectées.
+- la validation des boutiques est contrôlée par le serveur : chaque rôle signe sa seule étape, trois personnes différentes, et un propriétaire ne peut ni changer le statut de sa boutique ni toucher à sa validation ;
+- les quotas de boosts, les transferts (entre établissements d’un même compte seulement) et les points de fidélité (compte du propriétaire seulement ; un livreur peut seulement ajouter les points d’une commande livrée) sont vérifiés par le serveur.
 
 Ce qu’il reste à faire avant une mise en ligne :
 
 - **Lecture des données** : elle reste ouverte. Les numéros des clients et les messages sont lisibles par l’API. Il faut la restreindre par rôle.
-- **Calculs sensibles** : la création des commandes, la mise à jour du stock et le règlement des livraisons sont calculés par le navigateur. Il faut les déplacer côté serveur.
+- **Calculs sensibles** : la création des commandes, la mise à jour du stock (ventes et transferts), le calcul des points de fidélité et le règlement des livraisons sont calculés par le navigateur. Il faut les déplacer côté serveur.
 - **Connexion des membres d’équipe** : seuls les propriétaires et l’équipe BNB ont un accès. Les vendeurs et les caissiers n’ont pas encore le leur.
 - **Services réels** : HTTPS, envoi de SMS (codes, mots de passe oubliés), connexion réelle à l’agrégateur Vippi, application Android LivBNB avec GPS.
 

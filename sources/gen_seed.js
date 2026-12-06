@@ -27,7 +27,7 @@ const shops = [
 
 // Comptes : un forfait par compte, un ou plusieurs établissements (Essentiel 1, Pro 3, Entreprise 15).
 const accounts = [
-  { id: 'c1', name: 'Groupe Elamba', owner: 'Chantal M.', phone: '+243 81 555 0101', plan: 'pro', paidUntil: t(-25), created: t(120) },
+  { id: 'c1', name: 'Groupe Elamba', owner: 'Chantal M.', phone: '+243 81 555 0101', plan: 'pro', paidUntil: t(-25), created: t(120), loyalty: { on: true, per: 1, block: 100, val: 5, market: true } },
   { id: 'c2', name: 'Kin Wax Atelier', owner: 'Mama Josée', phone: '+243 82 555 0202', plan: 'essentiel', paidUntil: t(3), created: t(95) },
   { id: 'c3', name: 'Sapologie Group', owner: 'Hervé S.', phone: '+243 99 555 0303', plan: 'entreprise', paidUntil: t(-28), created: t(80) },
   { id: 'c4', name: 'Dépôt Matonge Mode', owner: 'Papa Didier', phone: '+243 84 555 0404', plan: 'pro', paidUntil: t(-29), created: t(60) },
@@ -40,6 +40,7 @@ shops.forEach(s => { s.accountId = ACC[s.id]; delete s.plan; delete s.paidUntil;
 shops.push(
   { id: 's8', accountId: 'c1', name: 'Elamba Homme', type: 'detail', commune: 'Lingwala', phone: '+243 81 555 0808', color: '#0e7c86', desc: 'Chemises, chinos et polos pour homme, du bureau au mariage.', status: 'active', listed: true, created: t(50), kyc: K(1,1,1,1,1) },
   { id: 's9', accountId: 'c1', name: 'Quincaillerie Elamba', type: 'quincaillerie', commune: 'Ngaliema', phone: '+243 81 555 0909', color: '#c2410c', desc: 'Ciment, peinture et plomberie pour les chantiers de Ngaliema.', status: 'active', listed: true, created: t(30), kyc: K(1,1,1,1,1) },
+  { id: 's11', accountId: 'c3', name: 'Dépôt Sapologie Limete', type: 'depot', commune: 'Limete', phone: '+243 99 555 1111', color: '#334155', desc: 'Stock central des boutiques Sapologie : réceptions fournisseurs et transferts vers Kintambo et Gombe.', status: 'active', listed: false, created: t(40), kyc: K(1,1,1,1,1) },
   { id: 's10', accountId: 'c3', name: 'Sapologie Sur Mesure', type: 'atelier', commune: 'Gombe', phone: '+243 99 555 1010', color: '#5b2a86', desc: 'Costumes et gilets coupés à vos mesures par les tailleurs de Sapologie.', status: 'active', listed: true, created: t(45), kyc: K(1,1,1,1,1) }
 );
 
@@ -77,7 +78,12 @@ const products = [
   P('p27', 's10', 'Costume trois pièces sur mesure', 'homme', 'costume', '#3b2a5a', false, 240, V(['Sur mesure'], 'Aubergine', [3]), 'Deux essayages, livré en trois semaines.'),
   P('p29', 's4', 'Pagne Super wax 6 yards', 'pagne', 'pagne', '#1d4ed8', true, 31, V(['6 yards'], 'Bleu roi', [9]), 'Coupon de 6 yards, prix de dépôt.'),
   P('p30', 's1', 'Pagne Super wax 6 yards', 'pagne', 'pagne', '#0b6e4f', true, 38, V(['6 yards'], 'Vert', [4]), 'Coupon de 6 yards, motif éventail.'),
-  P('p28', 's10', 'Gilet brodé', 'homme', 'costume', '#7a1f3d', false, 70, V(['48', '50', '52'], 'Bordeaux', [2, 2, 1]), 'Broderie dorée faite à la main, dos satiné.')
+  P('p28', 's10', 'Gilet brodé', 'homme', 'costume', '#7a1f3d', false, 70, V(['48', '50', '52'], 'Bordeaux', [2, 2, 1]), 'Broderie dorée faite à la main, dos satiné.'),
+  // dépôt Sapologie : stock central, pas publié sur le Market
+  P('p41', 's11', 'Costume trois pièces', 'homme', 'costume', '#2c3170', false, 180, V(['48', '50', '52'], 'Bleu nuit', [6, 6, 5]), 'Laine froide, gilet assorti, revers en pointe.', { published: false }),
+  P('p42', 's11', 'Chemise popeline', 'homme', 'chemise', '#f2c6d3', false, 40, V(['39', '40', '41', '42'], 'Rose', [10, 8, 10, 8]), 'Popeline de coton, col italien.', { published: false }),
+  P('p43', 's11', 'Pantalon à pinces', 'homme', 'pantalon', '#c9b79c', false, 55, V(['40', '42', '44'], 'Beige', [8, 6, 6]), 'Taille haute, double pince.', { published: false }),
+  P('p44', 's11', 'Mocassins cuir', 'chaussures', 'chaussure', '#5a2e1a', false, 120, V(['41', '42', '43', '44'], 'Marron', [4, 3, 5, 3]), 'Cuir patiné à la main, semelle cousue.', { published: false })
 ];
 
 
@@ -221,7 +227,9 @@ const team = [
   T('t16', 's9', 'Chantal M.', 'proprietaire', '+243 81 555 0101'),
   T('t17', 's9', 'Patrick L.', 'gerant', '+243 81 555 0919'),
   T('t18', 's10', 'Hervé S.', 'proprietaire', '+243 99 555 0303'),
-  T('t19', 's10', 'Mamie K.', 'caissier', '+243 99 555 1011')
+  T('t19', 's10', 'Mamie K.', 'caissier', '+243 99 555 1011'),
+  T('t20', 's11', 'Hervé S.', 'proprietaire', '+243 99 555 0303'),
+  T('t21', 's11', 'Cédric B.', 'gerant', '+243 99 555 0313')
 ];
 
 const measures = [
@@ -256,6 +264,21 @@ const audit = [
   A('j11', 29, 'moderation', 'Christian M. · Modération', 'Boutique validée', 'Quincaillerie Elamba', 'Troisième établissement du compte Groupe Elamba'),
   A('j12', 44, 'moderation', 'Christian M. · Modération', 'Boutique validée', 'Sapologie Sur Mesure', 'Deuxième établissement du compte Sapologie Group'),
   A('j9', 4, 'support', 'Sandra K. · Support client', 'Litige traité', 'BNB-1005', 'Client remboursé par BNB : $30, récupération sur les ventes de T-shirt brodé Kin')
+];
+// transferts de stock entre le dépôt Sapologie et ses boutiques
+const TL = (pid, s, c, q, qr) => { const p = products.find(x => x.id === pid); const l = { pid, vi: p.variants.findIndex(v => v.s === s), name: p.name, ref: '', kind: p.kind, s, c, v: { s, c }, q }; if (qr != null) l.qr = qr; return l; };
+const transfers = [
+  { id: 'tr1', accountId: 'c3', shopId: 's11', toShopId: 's3', num: 'TR-0001', lines: [TL('p42', '40', 'Rose', 4, 3), TL('p43', '42', 'Beige', 2, 2)], status: 'recu', note: '', created: t(6, 1), sentBy: 'Cédric B.', receivedAt: t(6, 4), receivedBy: 'Aline T.' },
+  { id: 'tr2', accountId: 'c3', shopId: 's11', toShopId: 's3', num: 'TR-0002', lines: [TL('p41', '50', 'Bleu nuit', 2), TL('p44', '42', 'Marron', 2)], status: 'envoye', note: 'Pour la vitrine des fêtes.', created: t(0.2), sentBy: 'Cédric B.' }
+];
+// programme de fidélité du Groupe Elamba (1 point par dollar, 100 points = 5 $)
+const LY = (phone, name, created, hist) => { const m = { id: 'ly_c1_' + phone.replace(/\D/g, '').slice(-9), acct: 'c1', phone, name, points: 0, earned: 0, spent: 0, visits: 0, created: t(created), hist: [] };
+  hist.forEach(([d, g, u, ref, sid]) => { m.points += g - u; m.earned += g; m.spent += u; m.visits++; m.t = t(d); m.hist.unshift({ t: t(d), g, u, a: 0, ref, note: '', sid }); }); return m; };
+const loyalty = [
+  LY('+243 89 555 1205', 'Daniel N.', 70, [[60, 45, 0, 'Ticket 8K2Q1A', 's1'], [41, 65, 0, 'Ticket 3HD7PZ', 's8'], [22, 38, 100, 'Ticket 9TQ4LM', 's1'], [9, 52, 0, 'Ticket 1XA8RE', 's1']]),
+  LY('+243 81 555 1201', 'Grâce M.', 55, [[50, 120, 0, 'Ticket 4FJ2KD', 's1'], [18, 90, 0, 'Ticket 7PL3QS', 's1'], [3, 32, 200, 'Ticket 2WM9ZT', 's8']]),
+  LY('+243 85 555 1214', 'Mme Bokele', 35, [[30, 230, 0, 'Ticket 6BN1VC', 's9'], [12, 115, 0, 'Ticket 5GH7YU', 's9']]),
+  LY('+243 97 555 1209', 'Nadine T.', 15, [[14, 28, 0, 'Ticket 0QW3ER', 's1']])
 ];
 const recov = [
   { id: 'r1', shopId: 's1', disputeId: 'd3', orderId: 'o05', num: 'BNB-1005', created: t(4), refund: 30, comRefund: 2.4, amount: 27.6, recovered: 0, pids: ['p06'], items: ['T-shirt brodé Kin'], status: 'en_cours', steps: [] }
@@ -321,7 +344,7 @@ pastLiv('o02', 'ag1', 'Héritier Mbuyi');
   o.created = NOW - 40 * MIN; o.hist = [{ s: 'nouvelle', t: NOW - 40 * MIN }, { s: 'confirmee', t: NOW - 25 * MIN }];
   o.liv = { st: 'proposee', agentId: 'ag2', offeredAt: NOW - 10000, tried: ['ag2'], km: 1.6, log: [{ t: NOW - 10000, e: 'Proposée à Christelle Kanku (1,6 km du client)' }] };
   orders.push(o); }
-const seed = { seedNow: NOW, config, agents, demos, reviews, msgs, reports, accounts, shops, products, orders, sales, wallet, team, measures, admins, disputes, audit, suppliers, achats, devis, recov };
+const seed = { seedNow: NOW, transfers, loyalty, config, agents, demos, reviews, msgs, reports, accounts, shops, products, orders, sales, wallet, team, measures, admins, disputes, audit, suppliers, achats, devis, recov };
 fs.writeFileSync(__dirname + '/seed.json', JSON.stringify(seed));
 const bal = {};
 wallet.forEach(w => bal[w.shopId] = r2((bal[w.shopId] || 0) + w.amount));

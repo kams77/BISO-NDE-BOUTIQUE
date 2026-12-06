@@ -163,6 +163,8 @@
     agentLogout: async function () { var j = await call('agent_logout', {}); setMe(j.me); return j.me; },
     register: async function (o) { var j = await call('register', o); await load(); setMe(j.me); return j.me; },
     passwd: async function (oldPw, newPw) { return call('passwd', { old: oldPw, new: newPw }); },
+    staffCreate: async function (o) { return call('staff_create', o); },
+    staffDisable: async function (adminId) { return call('staff_disable', { adminId: adminId }); },
     /* photo d'article : envoyée au serveur, enregistrée dans uploads/<boutique>/ */
     upload: async function (blob, shopId) {
       var fd = new FormData(), r, j = null;

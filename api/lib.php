@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const BNB_PREFIX = 'bnb_';
-const BNB_SCHEMA_VERSION = '2';   /* à augmenter quand une table ou une vue change : l'API met la base à jour toute seule */
+const BNB_SCHEMA_VERSION = '3';   /* à augmenter quand une table ou une vue change : l'API met la base à jour toute seule */
 
 /* Collections de l'application : colonnes indexées extraites du document JSON.
    [colonne SQL => [chemin dans le document, type SQL]] */
@@ -30,6 +30,8 @@ const BNB_COLS = [
   'demos'     => ['name' => ['name', 'VARCHAR(160)'], 'phone' => ['phone', 'VARCHAR(40)'], 'status' => ['status', 'VARCHAR(20)'], 'created' => ['created', 'BIGINT']],
   'audit'     => ['action' => ['action', 'VARCHAR(120)'], 'role' => ['role', 'VARCHAR(20)'], 't' => ['t', 'BIGINT']],
   'admins'    => ['name' => ['name', 'VARCHAR(160)'], 'role' => ['role', 'VARCHAR(20)'], 'phone' => ['phone', 'VARCHAR(40)']],
+  'transfers' => ['account_id' => ['accountId', 'VARCHAR(64)'], 'shop_id' => ['shopId', 'VARCHAR(64)'], 'to_shop_id' => ['toShopId', 'VARCHAR(64)'], 'num' => ['num', 'VARCHAR(30)'], 'status' => ['status', 'VARCHAR(20)'], 'created' => ['created', 'BIGINT'], 'received_at' => ['receivedAt', 'BIGINT']],
+  'loyalty'   => ['acct' => ['acct', 'VARCHAR(64)'], 'phone' => ['phone', 'VARCHAR(40)'], 'name' => ['name', 'VARCHAR(160)'], 'points' => ['points', 'INT'], 'visits' => ['visits', 'INT'], 'created' => ['created', 'BIGINT'], 'last_at' => ['t', 'BIGINT']],
 ];
 
 function bnb_root(): string { return dirname(__DIR__); }
@@ -76,7 +78,7 @@ function bnb_schema(string $driver = 'mysql'): array {
     $lines[] = "  data $json NOT NULL";
     $lines[] = "  version INT NOT NULL DEFAULT 1";
     $lines[] = "  updated_at " . ($my ? 'DATETIME(3)' : 'TEXT') . " NULL";
-    $idx = array_values(array_filter(array_keys($cols), fn($c) => in_array($c, ['shop_id', 'account_id', 'status', 'created', 'num', 'customer_phone', 'agent_id', 'thread', 'order_id', 't'], true)));
+    $idx = array_values(array_filter(array_keys($cols), fn($c) => in_array($c, ['shop_id', 'account_id', 'status', 'created', 'num', 'customer_phone', 'agent_id', 'thread', 'order_id', 't', 'to_shop_id', 'acct', 'phone'], true)));
     if ($my) foreach ($idx as $c) $lines[] = "  INDEX idx_{$col}_{$c} ($c)";
     $sql[] = "CREATE TABLE IF NOT EXISTS $t (\n" . implode(",\n", $lines) . "\n)$tail";
     if (!$my) foreach ($idx as $c) $sql[] = "CREATE INDEX IF NOT EXISTS idx_{$col}_{$c} ON $t ($c)";
@@ -90,7 +92,10 @@ function bnb_schema(string $driver = 'mysql'): array {
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_ventes_par_jour AS SELECT DATE(FROM_UNIXTIME(o.created/1000)) AS jour, s.name AS boutique, COUNT(*) AS commandes, SUM(o.total) AS montant FROM {$p}orders o LEFT JOIN {$p}shops s ON s.id=o.shop_id WHERE o.status='livree' GROUP BY DATE(FROM_UNIXTIME(o.created/1000)), s.name";
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_caisse_par_jour AS SELECT DATE(FROM_UNIXTIME(v.created/1000)) AS jour, s.name AS boutique, COUNT(*) AS tickets, SUM(v.total) AS montant FROM {$p}sales v LEFT JOIN {$p}shops s ON s.id=v.shop_id GROUP BY DATE(FROM_UNIXTIME(v.created/1000)), s.name";
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_soldes AS SELECT s.id AS shop_id, s.name AS boutique, COALESCE(SUM(w.amount),0) AS solde FROM {$p}shops s LEFT JOIN {$p}wallet w ON w.shop_id=s.id GROUP BY s.id, s.name";
-    $sql[] = "CREATE OR REPLACE VIEW {$p}v_boosts AS SELECT b.id, s.name AS boutique, b.target AS cible, pr.name AS article, b.status AS statut, b.price AS prix, FROM_UNIXTIME(b.start_at/1000) AS debut, FROM_UNIXTIME(b.end_at/1000) AS fin, FROM_UNIXTIME(b.created/1000) AS demande_le FROM {$p}boosts b LEFT JOIN {$p}shops s ON s.id=b.shop_id LEFT JOIN {$p}products pr ON pr.id=b.product_id";
+    $sql[] = "CREATE OR REPLACE VIEW {$p}v_boosts AS SELECT b.id, s.name AS boutique, b.target AS cible, pr.name AS article, b.status AS statut, FROM_UNIXTIME(b.start_at/1000) AS debut, FROM_UNIXTIME(b.end_at/1000) AS fin, FROM_UNIXTIME(b.created/1000) AS demande_le FROM {$p}boosts b LEFT JOIN {$p}shops s ON s.id=b.shop_id LEFT JOIN {$p}products pr ON pr.id=b.product_id";
+    $sql[] = "CREATE OR REPLACE VIEW {$p}v_transferts AS SELECT t.num, f.name AS depuis, d.name AS vers, t.status AS statut, JSON_LENGTH(t.data, '$.lines') AS lignes, FROM_UNIXTIME(t.created/1000) AS envoye_le, FROM_UNIXTIME(t.received_at/1000) AS recu_le FROM {$p}transfers t LEFT JOIN {$p}shops f ON f.id=t.shop_id LEFT JOIN {$p}shops d ON d.id=t.to_shop_id";
+    $sql[] = "CREATE OR REPLACE VIEW {$p}v_fidelite AS SELECT COALESCE(c.name, l.acct) AS compte, l.name AS client, l.phone AS telephone, l.points, l.visits AS visites, FROM_UNIXTIME(l.last_at/1000) AS dernier_passage FROM {$p}loyalty l LEFT JOIN {$p}accounts c ON c.id=l.acct";
+    $sql[] = "CREATE OR REPLACE VIEW {$p}v_validations AS SELECT s.name AS boutique, s.type, s.status AS statut, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.val.mod.by')) AS moderation, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.val.fin.by')) AS finance, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.val.adm.by')) AS administration, JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.rejectReason')) AS motif_refus, FROM_UNIXTIME(s.created/1000) AS inscrite_le FROM {$p}shops s WHERE s.status IN ('attente','refusee') OR JSON_EXTRACT(s.data, '$.val') IS NOT NULL";
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_livraisons AS SELECT o.num, s.name AS boutique, o.customer_commune AS commune_client, o.liv_status AS etat, a.name AS livreur, a.phone AS tel_livreur, FROM_UNIXTIME(o.created/1000) AS cree_le FROM {$p}orders o LEFT JOIN {$p}shops s ON s.id=o.shop_id LEFT JOIN {$p}agents a ON a.id=o.agent_id WHERE o.liv_status IS NOT NULL";
   }
   return $sql;

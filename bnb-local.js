@@ -162,6 +162,17 @@
     agentLogin: async function (agentId, code) { var j = await call('agent_login', { agentId: agentId, code: code }); setMe(j.me); return j.me; },
     agentLogout: async function () { var j = await call('agent_logout', {}); setMe(j.me); return j.me; },
     register: async function (o) { var j = await call('register', o); await load(); setMe(j.me); return j.me; },
-    passwd: async function (oldPw, newPw) { return call('passwd', { old: oldPw, new: newPw }); }
+    passwd: async function (oldPw, newPw) { return call('passwd', { old: oldPw, new: newPw }); },
+    /* photo d'article : envoyée au serveur, enregistrée dans uploads/<boutique>/ */
+    upload: async function (blob, shopId) {
+      var fd = new FormData(), r, j = null;
+      fd.append('shopId', shopId);
+      fd.append('file', blob, 'photo.' + (blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg'));
+      try { r = await fetch(API + '?a=upload', { method: 'POST', credentials: 'same-origin', headers: { 'X-BNB': '1' }, body: fd }); }
+      catch (e) { throw BnbError('unavailable', 'Le serveur BNB ne répond pas.'); }
+      try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw BnbError((j && j.error) || 'upload_failed', (j && j.message) || 'Envoi de la photo impossible.', r.status);
+      return { id: j.id, url: j.url };
+    }
   };
 })();

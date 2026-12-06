@@ -123,7 +123,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     /* 5. configuration et verrou */
     $php = "<?php\n/* Boutique nde Biso : connexion MySQL (créé par l'installation). */\nreturn " . var_export($cfg, true) . ";\n";
     $wrote = @file_put_contents($root . '/config.php', $php) !== false;
-    if ($wrote) @file_put_contents($lock, date('c'));
+    if ($wrote) { @file_put_contents($lock, date('c')); @file_put_contents($root . '/schema.version', BNB_SCHEMA_VERSION); }
 
     $rows = implode('', array_map(fn($m) => '<tr><td><code>' . h($m['login']) . '</code></td><td>' . h($m['name']) . '</td><td>' . h($m['what']) . '</td><td>' . h($m['pw']) . '</td></tr>', $made));
     page('Installation terminée', '<h1>Installation terminée</h1><p class="lede">' . h($n) . ' enregistrements importés dans la base <code>' . h($testDsn ? 'test' : $v['name']) . '</code>.</p>'

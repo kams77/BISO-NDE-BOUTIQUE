@@ -13,7 +13,7 @@ Cette version tourne sur votre ordinateur, avec vos vraies données enregistrée
 | `install/index.php` | Installation guidée (tables, données de départ, premiers accès) |
 | `install/schema.sql` | Schéma MySQL complet, pour information ou création manuelle |
 | `install/demo.json` | Données de démonstration (facultatives) |
-| `sources/` | Code source de l’application et scripts pour reconstruire cette version |
+| `uploads/` | Photos des articles envoyées par les boutiques (un dossier par établissement) |
 
 ## Prérequis
 
@@ -23,7 +23,7 @@ Cette version tourne sur votre ordinateur, avec vos vraies données enregistrée
 
 ## Installation avec XAMPP (Windows)
 
-1. Copiez le dossier du projet dans `C:\xampp\htdocs\` et renommez-le `bnb-local` (si vous l’avez téléchargé depuis GitHub, il s’appelle `BISO-NDE-BOUTIQUE` ou `biso-nde-boutique`).
+1. Copiez le dossier `bnb-local` dans `C:\xampp\htdocs\` (vous pouvez le renommer `bnb`).
 2. Ouvrez le panneau XAMPP et démarrez **Apache** et **MySQL**.
 3. Dans le navigateur, ouvrez `http://localhost/bnb-local/`. L’installation s’ouvre automatiquement.
 4. Remplissez le formulaire :
@@ -55,6 +55,14 @@ Un propriétaire qui crée sa boutique avec « Créer ma boutique » choisit son
 
 **Tester avec un téléphone** : ouvrez `http://ADRESSE-IP-DU-PC/bnb-local/` depuis un téléphone connecté au même Wi-Fi. Autorisez Apache dans le pare-feu Windows si la page ne s’ouvre pas.
 
+## Photos, liens partagés et boosts
+
+- **Photos des articles** : le propriétaire les envoie depuis l’éditeur d’article (téléphone ou ordinateur), 6 au plus par article. Elles sont réduites dans le navigateur (1 280 pixels au plus), puis enregistrées dans `uploads/<établissement>/`. Une photo est obligatoire pour publier un article sur le Market. Le dossier `uploads/` doit être accessible en écriture par Apache.
+- **Liens à partager** : chaque boutique a sa vitrine (`…/#b/<établissement>`) et chaque article sa page (`…/#a/<article>`). Les boutons « Partager » proposent WhatsApp, Facebook, X, Telegram, la copie du lien et une image prête pour Instagram, TikTok ou les statuts. Quand le site sera hébergé, indiquez son adresse dans la Console (Forfaits et réglages → Adresse publique du site) : les liens partagés l’utiliseront.
+- **Boosts** : une boutique paie une formule depuis son portefeuille (module Partage et boost). L’équipe BNB lance le boost dans la Console : elle publie et sponsorise l’article sur les pages BNB des réseaux choisis, et l’article apparaît dans la rubrique « Sponsorisé » du Market jusqu’à la fin du boost. Si l’équipe refuse la demande, ou si la boutique l’annule avant le lancement, la boutique est remboursée. Les formules se règlent dans la Console.
+
+Les photos de la version en ligne ne sont pas incluses dans l’export JSON : renvoyez-les depuis l’éditeur d’article après l’import.
+
 ## Gestion des données dans MySQL
 
 Chaque collection de l’application a sa table, préfixée `bnb_` : `bnb_shops`, `bnb_products`, `bnb_orders`, `bnb_agents`, `bnb_wallet`, etc. Chaque ligne contient :
@@ -77,6 +85,7 @@ Vues prêtes pour les rapports (phpMyAdmin, Excel, Power BI…) :
 | `bnb_v_caisse_par_jour` | Tickets de caisse par jour et par boutique |
 | `bnb_v_soldes` | Solde du portefeuille de chaque boutique |
 | `bnb_v_livraisons` | Livraisons LivBNB et leur état |
+| `bnb_v_boosts` | Boosts demandés, en cours et terminés |
 
 Exemples de requêtes :
 
@@ -103,7 +112,11 @@ mysqldump -u root bnb > sauvegarde-bnb.sql
 mysql -u root bnb < sauvegarde-bnb.sql
 ```
 
-L’export JSON de la Console (Forfaits et réglages) est une autre sauvegarde, réimportable avec l’installation.
+Sauvegardez aussi le dossier `uploads/` (photos des articles). L’export JSON de la Console (Forfaits et réglages) est une autre sauvegarde, réimportable avec l’installation (sans les photos).
+
+### Mises à jour
+
+Remplacez les fichiers par ceux de la nouvelle version en gardant `config.php`, `install.lock` et `uploads/`. Au premier chargement, l’API ajoute toute seule les nouvelles tables et vues à votre base.
 
 ### Réinstaller
 

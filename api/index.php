@@ -24,6 +24,7 @@ if ($isPost && ($_SERVER['HTTP_X_BNB'] ?? '') !== '1') err(400, 'bad_request', '
 $in = $isPost ? (json_decode(file_get_contents('php://input') ?: 'null', true) ?? []) : [];
 
 try { $p = bnb_pdo(); } catch (Throwable $e) { err(503, 'db_unavailable', 'Base MySQL injoignable : vérifiez que MySQL est démarré et le fichier config.php.'); }
+bnb_upgrade($p);
 
 /* ---------- session ---------- */
 function me(): array {
@@ -110,6 +111,10 @@ function staff_ok(PDO $p, array $u, string $col, string $id, ?array $old, ?array
     case 'shops': return $old ? $owned($old) : ($new && $owned($new));
     case 'agents': foreach (array_filter([$old, $new]) as $d) if (($d['owner'] ?? '') !== 'acct' || ($d['accountId'] ?? '') !== ($u['account_id'] ?? '')) return false; return true;
     case 'audit': return !$old && !$del;
+    case 'boosts':                                                     // la boutique demande ou annule ; BNB lance, refuse, clôture
+      if ($del) return false;
+      if (!$old) return ($new['status'] ?? '') === 'demande' && owns_shop($p, $u, $new['shopId'] ?? null);
+      return ($old['status'] ?? '') === 'demande' && ($new['status'] ?? '') === 'annule' && owns_shop($p, $u, $old['shopId'] ?? null) && only_changed($old, $new, ['status', 'closedAt']);
   }
   foreach (array_filter([$old, $new]) as $d) if (!owns_shop($p, $u, $d['shopId'] ?? null)) return false;
   return true;
@@ -225,6 +230,24 @@ switch ($a) {
     if (strlen((string)($in['new'] ?? '')) < 8) err(400, 'weak_password', 'Le nouveau mot de passe doit contenir au moins 8 caractères.');
     $p->prepare('UPDATE ' . bnb_t('users') . ' SET pass_hash=? WHERE id=?')->execute([password_hash((string)$in['new'], PASSWORD_DEFAULT), $u['id']]);
     out(['ok' => true]);
+  }
+  case 'upload': {
+    if (!$isPost) err(405, 'method');
+    $u = staff(); if (!$u) err(401, 'login_required', 'Connectez-vous à votre espace boutique pour envoyer des photos.');
+    $sid = (string)($_POST['shopId'] ?? '');
+    if (!bnb_valid_id($sid) || !bnb_get($p, 'shops', $sid)) err(400, 'invalid-argument', 'Boutique introuvable.');
+    if ($u['kind'] !== 'admin' && !owns_shop($p, $u, $sid)) err(403, 'permission-denied', 'Vous ne pouvez envoyer des photos que pour vos établissements.');
+    $f = $_FILES['file'] ?? null;
+    if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) err(400, 'upload_failed', ($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE ? 'Photo trop lourde pour le serveur (upload_max_filesize).' : 'Envoi de la photo impossible.');
+    if ($f['size'] > 8 * 1024 * 1024) err(413, 'too-large', 'Photo trop lourde (8 Mo au plus).');
+    $info = @getimagesize($f['tmp_name']);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$info['mime'] ?? ''] ?? null;
+    if (!$ext) err(415, 'bad_type', 'Format non pris en charge : choisissez une image JPG, PNG ou WebP.');
+    $dir = bnb_root() . '/uploads/' . $sid;
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true)) err(500, 'server', 'Impossible de créer le dossier uploads : vérifiez les droits d’écriture.');
+    $name = bin2hex(random_bytes(8)) . '.' . $ext;
+    if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) err(500, 'server', 'Impossible d’enregistrer la photo.');
+    out(['id' => $sid . '/' . $name, 'url' => 'uploads/' . $sid . '/' . $name]);
   }
   default: err(404, 'unknown', 'Action inconnue.');
 }

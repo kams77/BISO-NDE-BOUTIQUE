@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 const BNB_PREFIX = 'bnb_';
+const BNB_SCHEMA_VERSION = '2';   /* à augmenter quand une table ou une vue change : l'API met la base à jour toute seule */
 
 /* Collections de l'application : colonnes indexées extraites du document JSON.
    [colonne SQL => [chemin dans le document, type SQL]] */
@@ -15,6 +16,7 @@ const BNB_COLS = [
   'sales'     => ['shop_id' => ['shopId', 'VARCHAR(64)'], 'total' => ['total', 'DECIMAL(12,2)'], 'pay' => ['pay', 'VARCHAR(20)'], 'created' => ['created', 'BIGINT']],
   'wallet'    => ['shop_id' => ['shopId', 'VARCHAR(64)'], 'type' => ['type', 'VARCHAR(30)'], 'amount' => ['amount', 'DECIMAL(12,2)'], 'ref' => ['ref', 'VARCHAR(80)'], 'created' => ['created', 'BIGINT']],
   'team'      => ['shop_id' => ['shopId', 'VARCHAR(64)'], 'name' => ['name', 'VARCHAR(160)'], 'role' => ['role', 'VARCHAR(30)'], 'phone' => ['phone', 'VARCHAR(40)']],
+  'boosts'    => ['shop_id' => ['shopId', 'VARCHAR(64)'], 'target' => ['target', 'VARCHAR(10)'], 'product_id' => ['pid', 'VARCHAR(64)'], 'status' => ['status', 'VARCHAR(20)'], 'price' => ['price', 'DECIMAL(12,2)'], 'start_at' => ['start', 'BIGINT'], 'end_at' => ['end', 'BIGINT'], 'created' => ['created', 'BIGINT']],
   'agents'    => ['name' => ['name', 'VARCHAR(160)'], 'phone' => ['phone', 'VARCHAR(40)'], 'owner' => ['owner', 'VARCHAR(10)'], 'account_id' => ['accountId', 'VARCHAR(64)'], 'commune' => ['commune', 'VARCHAR(60)'], 'status' => ['status', 'VARCHAR(20)'], 'online' => ['online', 'TINYINT'], 'created' => ['created', 'BIGINT']],
   'msgs'      => ['shop_id' => ['shopId', 'VARCHAR(64)'], 'thread' => ['thread', 'VARCHAR(100)'], 'sender' => ['from', 'VARCHAR(10)'], 'created' => ['created', 'BIGINT']],
   'reviews'   => ['shop_id' => ['shopId', 'VARCHAR(64)'], 'order_id' => ['orderId', 'VARCHAR(64)'], 'stars' => ['stars', 'TINYINT'], 'created' => ['created', 'BIGINT']],
@@ -88,6 +90,7 @@ function bnb_schema(string $driver = 'mysql'): array {
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_ventes_par_jour AS SELECT DATE(FROM_UNIXTIME(o.created/1000)) AS jour, s.name AS boutique, COUNT(*) AS commandes, SUM(o.total) AS montant FROM {$p}orders o LEFT JOIN {$p}shops s ON s.id=o.shop_id WHERE o.status='livree' GROUP BY DATE(FROM_UNIXTIME(o.created/1000)), s.name";
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_caisse_par_jour AS SELECT DATE(FROM_UNIXTIME(v.created/1000)) AS jour, s.name AS boutique, COUNT(*) AS tickets, SUM(v.total) AS montant FROM {$p}sales v LEFT JOIN {$p}shops s ON s.id=v.shop_id GROUP BY DATE(FROM_UNIXTIME(v.created/1000)), s.name";
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_soldes AS SELECT s.id AS shop_id, s.name AS boutique, COALESCE(SUM(w.amount),0) AS solde FROM {$p}shops s LEFT JOIN {$p}wallet w ON w.shop_id=s.id GROUP BY s.id, s.name";
+    $sql[] = "CREATE OR REPLACE VIEW {$p}v_boosts AS SELECT b.id, s.name AS boutique, b.target AS cible, pr.name AS article, b.status AS statut, b.price AS prix, FROM_UNIXTIME(b.start_at/1000) AS debut, FROM_UNIXTIME(b.end_at/1000) AS fin, FROM_UNIXTIME(b.created/1000) AS demande_le FROM {$p}boosts b LEFT JOIN {$p}shops s ON s.id=b.shop_id LEFT JOIN {$p}products pr ON pr.id=b.product_id";
     $sql[] = "CREATE OR REPLACE VIEW {$p}v_livraisons AS SELECT o.num, s.name AS boutique, o.customer_commune AS commune_client, o.liv_status AS etat, a.name AS livreur, a.phone AS tel_livreur, FROM_UNIXTIME(o.created/1000) AS cree_le FROM {$p}orders o LEFT JOIN {$p}shops s ON s.id=o.shop_id LEFT JOIN {$p}agents a ON a.id=o.agent_id WHERE o.liv_status IS NOT NULL";
   }
   return $sql;
@@ -175,7 +178,7 @@ function bnb_user_create(PDO $p, array $u): int {
 
 /* Décale les dates des données de démonstration pour qu'elles soient récentes. */
 function bnb_shift_doc(array $o, int $sh): array {
-  foreach (['created', 'paidUntil', 'due', 't', 'closedAt', 'receivedAt', 'validUntil', 'replyAt', 'updated'] as $k) if (isset($o[$k]) && is_numeric($o[$k])) $o[$k] += $sh;
+  foreach (['created', 'paidUntil', 'due', 't', 'closedAt', 'receivedAt', 'validUntil', 'replyAt', 'updated', 'start', 'end'] as $k) if (isset($o[$k]) && is_numeric($o[$k])) $o[$k] += $sh;
   if (!empty($o['hist']) && is_array($o['hist'])) foreach ($o['hist'] as &$h) if (isset($h['t'])) $h['t'] += $sh;
   unset($h);
   if (!empty($o['liv']) && is_array($o['liv'])) {
@@ -184,4 +187,12 @@ function bnb_shift_doc(array $o, int $sh): array {
     unset($h);
   }
   return $o;
+}
+
+/* Met à jour une base déjà installée (nouvelles tables, nouvelles vues) une seule fois par version du schéma. */
+function bnb_upgrade(PDO $p): void {
+  $mark = bnb_root() . '/schema.version';
+  if (is_file($mark) && trim((string)@file_get_contents($mark)) === BNB_SCHEMA_VERSION) return;
+  foreach (bnb_schema(bnb_driver($p)) as $q) { try { $p->exec($q); } catch (Throwable $e) { error_log('[BNB schéma] ' . $e->getMessage()); } }
+  @file_put_contents($mark, BNB_SCHEMA_VERSION);
 }

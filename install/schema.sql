@@ -120,6 +120,24 @@ CREATE TABLE IF NOT EXISTS bnb_team (
   INDEX idx_team_shop_id (shop_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS bnb_boosts (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  shop_id VARCHAR(64) NULL,
+  target VARCHAR(10) NULL,
+  product_id VARCHAR(64) NULL,
+  status VARCHAR(20) NULL,
+  price DECIMAL(12,2) NULL,
+  start_at BIGINT NULL,
+  end_at BIGINT NULL,
+  created BIGINT NULL,
+  data JSON NOT NULL,
+  version INT NOT NULL DEFAULT 1,
+  updated_at DATETIME(3) NULL,
+  INDEX idx_boosts_shop_id (shop_id),
+  INDEX idx_boosts_status (status),
+  INDEX idx_boosts_created (created)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS bnb_agents (
   id VARCHAR(64) NOT NULL PRIMARY KEY,
   name VARCHAR(160) NULL,
@@ -330,5 +348,7 @@ CREATE OR REPLACE VIEW bnb_v_ventes_par_jour AS SELECT DATE(FROM_UNIXTIME(o.crea
 CREATE OR REPLACE VIEW bnb_v_caisse_par_jour AS SELECT DATE(FROM_UNIXTIME(v.created/1000)) AS jour, s.name AS boutique, COUNT(*) AS tickets, SUM(v.total) AS montant FROM bnb_sales v LEFT JOIN bnb_shops s ON s.id=v.shop_id GROUP BY DATE(FROM_UNIXTIME(v.created/1000)), s.name;
 
 CREATE OR REPLACE VIEW bnb_v_soldes AS SELECT s.id AS shop_id, s.name AS boutique, COALESCE(SUM(w.amount),0) AS solde FROM bnb_shops s LEFT JOIN bnb_wallet w ON w.shop_id=s.id GROUP BY s.id, s.name;
+
+CREATE OR REPLACE VIEW bnb_v_boosts AS SELECT b.id, s.name AS boutique, b.target AS cible, pr.name AS article, b.status AS statut, b.price AS prix, FROM_UNIXTIME(b.start_at/1000) AS debut, FROM_UNIXTIME(b.end_at/1000) AS fin, FROM_UNIXTIME(b.created/1000) AS demande_le FROM bnb_boosts b LEFT JOIN bnb_shops s ON s.id=b.shop_id LEFT JOIN bnb_products pr ON pr.id=b.product_id;
 
 CREATE OR REPLACE VIEW bnb_v_livraisons AS SELECT o.num, s.name AS boutique, o.customer_commune AS commune_client, o.liv_status AS etat, a.name AS livreur, a.phone AS tel_livreur, FROM_UNIXTIME(o.created/1000) AS cree_le FROM bnb_orders o LEFT JOIN bnb_shops s ON s.id=o.shop_id LEFT JOIN bnb_agents a ON a.id=o.agent_id WHERE o.liv_status IS NOT NULL;

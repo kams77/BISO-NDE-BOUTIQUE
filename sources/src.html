@@ -1295,6 +1295,64 @@ h1,h2{font-weight:700}
 .sb-me small{font-size:12px;color:#9ca3af}
 .sb-me button{border:0;background:rgba(255,255,255,.08);color:#e5e7eb;border-radius:8px;padding:7px 10px;font:600 13px var(--body);text-align:left}
 .sb-me button:hover{background:rgba(255,255,255,.14)}
+
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.art.isph{display:block;overflow:hidden;background:var(--panel)}
+.art.isph img{display:block;width:100%;height:100%;object-fit:cover}
+.phm{display:grid;gap:10px;align-content:start}
+.phbig{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.phbig img{width:100%;height:100%;object-fit:cover;display:block}
+.phnone{height:100%;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;color:var(--mut);padding:16px}
+.phnone .ic{width:40px;height:40px;opacity:.6}
+.phnone b{color:var(--ink);font-size:15px}
+.phnone span{font-size:13px}
+.phgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pht,.phadd{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.pht img{width:100%;height:100%;object-fit:cover;display:block}
+.pht.main{box-shadow:0 0 0 2px var(--cob)}
+.pht.busy{display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.phtag{position:absolute;left:4px;bottom:4px;background:var(--cob);color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px}
+.phx{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:999px;border:0;background:rgba(17,24,39,.72);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
+.phx.l{right:auto;left:4px}
+.phx .ic{width:14px;height:14px}
+.phadd{display:grid;place-content:center;justify-items:center;gap:4px;border-style:dashed;border-width:1.5px;color:var(--blue);font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;padding:4px}
+.phadd .ic{width:20px;height:20px}
+.phadd:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.phadd:hover{background:var(--blue-bg)}
+.gal{display:grid;gap:8px}
+.galt{display:flex;gap:8px;overflow-x:auto}
+.galb{flex:none;width:62px;height:62px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--panel)}
+.galb img{width:100%;height:100%;object-fit:cover;display:block}
+.galb.on{border-color:var(--cob)}
+.phsrc{margin-top:8px}
+.nophoto{color:var(--warn,#b45309)}
+
+.shlink{display:flex;gap:8px;margin:14px 0 12px}
+.shlink input{flex:1;min-width:0;font-size:14px}
+.shnets{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.shn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;color:var(--ink);background:var(--surf);text-decoration:none}
+.shn .ic{width:17px;height:17px}
+.shn:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.sh-whatsapp .ic{color:#15803d}.sh-facebook .ic{color:#1d4ed8}.sh-telegram .ic{color:#0284c7}
+.shvis{display:grid;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.shrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.shbtns{display:flex;gap:6px;flex-wrap:wrap}
+.shp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.shp .art{width:52px;height:52px;border-radius:10px}
+.shp>span{display:grid;line-height:1.3}
+.bopacks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.bopk{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surf);color:var(--ink)}
+.bopk b{font-size:14.5px}.bopk span{font-size:18px;font-weight:700}.bopk small{color:var(--mut)}
+.bopk.on{border-color:var(--cob);box-shadow:inset 0 0 0 1px var(--cob);background:var(--blue-bg)}
+.boc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.boc .art{width:64px;height:64px;border-radius:10px}
+.boc p{margin:0 0 4px}
+.pill.spons,.spt{color:#9a3412}
+.pill.spons{background:#ffedd5}
+.mk-spons{background:linear-gradient(180deg,color-mix(in srgb,var(--cob) 7%,transparent),transparent)}
+.mk-spons .card::after{content:"Sponsorisé";position:absolute;left:10px;top:10px;background:rgba(17,24,39,.78);color:#fff;font:600 11.5px var(--body);border-radius:6px;padding:2px 8px}
+.mk-spons .card{position:relative}
+.spgrid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1343,6 +1401,7 @@ const MODULES=[
  {id:'surmesure',n:'Sur mesure',ic:'scissors',types:['atelier'],d:'Commandes de couture avec mensurations, acompte et date d’essayage.'},
  {id:'portefeuille',n:'Portefeuille Vippi',ic:'wallet',d:'Solde, paiements bloqués jusqu’à la livraison, retraits vers Mobile Money et registre vérifiable.'},
  {id:'equipe',n:'Équipe',ic:'team',d:'Utilisateurs de la boutique et leurs rôles.'},
+ {id:'boost',n:'Partage et boost',ic:'send',d:'Liens de votre boutique et de vos articles, visuels pour les réseaux sociaux, boosts.'},
  {id:'livreurs',n:'Livreurs',ic:'truck',d:'Vos livreurs LivBNB, leurs missions et l’application LivBNB Tracker.'},
  {id:'rapports',n:'Rapports',ic:'chart',plan:'pro',d:'Ventes sur 14 jours, meilleurs articles, moyens de paiement.'},
  {id:'forfait',n:'Mon forfait',ic:'crown',d:'Abonnement, limites et changement de forfait.'},
@@ -1353,7 +1412,7 @@ const MODULES=[
  {id:'transferts',n:'Transferts de stock',ic:'truck',plan:'pro',phase:3,d:'Déplacer du stock d’un établissement à l’autre du même compte.'},
  {id:'fidelite',n:'Fidélité',ic:'star',plan:'pro',phase:2,d:'Points de fidélité et bons de réduction pour vos clients.'}
 ];
-const GROUPS=[['Pilotage',['tableau','commandes','caisse','devis','clients']],['Catalogue',['articles','appro','gros','surmesure']],['Relation client',['messages','avis']],['Gestion',['etabs','portefeuille','livreurs','equipe','rapports','forfait','parametres']],['Bientôt',['transferts','fidelite']]];
+const GROUPS=[['Pilotage',['tableau','commandes','caisse','devis','clients']],['Catalogue',['articles','appro','gros','surmesure']],['Relation client',['messages','avis']],['Gestion',['etabs','portefeuille','boost','livreurs','equipe','rapports','forfait','parametres']],['Bientôt',['transferts','fidelite']]];
 
 const AROLES={super:{n:'Super-admin',d:'Accès complet à la plateforme'},finance:{n:'Finance',d:'Revenus, portefeuille BNB, abonnements, commandes'},moderation:{n:'Modération',d:'Boutiques, validations, articles'},support:{n:'Support client',d:'Commandes, litiges, boutiques'}};
 const AMODS=[
@@ -1365,6 +1424,7 @@ const AMODS=[
  {id:'demos',n:'Demandes de démo',ic:'phone',g:'Boutiques',r:['super','moderation','support']},
  {id:'commandes',n:'Commandes',ic:'box',g:'Commerce',r:['super','finance','support']},
  {id:'livraisons',n:'Livreurs et livraisons',ic:'truck',g:'Commerce',r:['super','support']},
+ {id:'boosts',n:'Boosts',ic:'send',g:'Commerce',r:['super','support','finance']},
  {id:'litiges',n:'Litiges',ic:'alert',g:'Commerce',r:['super','support']},
  {id:'articles',n:'Modération des articles',ic:'tag',g:'Commerce',r:['super','moderation']},
  {id:'bnbpay',n:'Portefeuille BNB',ic:'wallet',g:'Argent',r:['super','finance']},
@@ -1463,11 +1523,11 @@ const BREASONS=['Contrefaçon','Prix abusif','Description trompeuse','Article in
 const RREASONS=['Contrefaçon','Prix ou description trompeurs','Photos non conformes','Article interdit','Demande de paiement hors BNB','Autre'];
 const REJREASONS=['Documents incomplets','Documents illisibles','Activité non conforme','Doublon d’une boutique existante'];
 const DRES={rembourse:'Client remboursé par BNB',rejete:'Réclamation non retenue'};
-const COLS=['agents','demos','reviews','msgs','reports','accounts','shops','products','orders','sales','wallet','team','measures','disputes','audit','admins','suppliers','achats','devis','recov'];
-const S={config:null,agents:[],demos:[],reviews:[],msgs:[],reports:[],accounts:[],shops:[],products:[],orders:[],sales:[],wallet:[],team:[],measures:[],disputes:[],audit:[],admins:[],suppliers:[],achats:[],devis:[],recov:[]};
+const COLS=['boosts','agents','demos','reviews','msgs','reports','accounts','shops','products','orders','sales','wallet','team','measures','disputes','audit','admins','suppliers','achats','devis','recov'];
+const S={config:null,boosts:[],agents:[],demos:[],reviews:[],msgs:[],reports:[],accounts:[],shops:[],products:[],orders:[],sales:[],wallet:[],team:[],measures:[],disputes:[],audit:[],admins:[],suppliers:[],achats:[],devis:[],recov:[]};
 let db=null,mode='boot';
 const blankF=()=>({q:'',cat:'',size:'',commune:'',max:'',sort:'new',shop:'',seg:''});
-const ui={view:'market',me:null,login:{id:'',pw:''},pw:{old:'',nw:'',nw2:''},cw:null,lv:{agentId:'',pin:'',tab:'mission',cash:false,in:''},ag:null,agf:{name:'',phone:'',commune:'Gombe',vehicle:'moto',owner:'bnb',acct:''},dm:{name:'',email:'',country:'CD',phone:'',type:'detail',size:'1',ok:false},dmDone:'',dmf:'',side:false,gq:'',oq:'',oper:'',opay:'',oopen:'',aq:'',acat:'',ast:'',aview:'cat',acol:{},theme:'',pid:'',pvFor:'',chat:null,cmsg:'',buyer:null,bf:{name:'',phone:''},mth:'',mrep:'',rv:null,rvrep:{},rep:null,chatEnd:false,shopId:'s1',mod:'tableau',cart:[],drawer:false,modal:null,toast:'',f:blankF(),co:{name:'',phone:'',commune:'Gombe',addr:'',pay:'livraison',op:'M-Pesa'},pv:{vi:-1,q:1},track:'',ostat:'',posQ:'',ticket:[],posPay:'especes',posClient:'',pe:null,pw:{amt:'20',op:'M-Pesa'},tm:{name:'',role:'caissier',phone:''},gros:{},ms:null,reg:null,set:null,cfg:null,placed:null,ro:false,loading:true,slow:false,busy:false,receipt:null,wd:{amt:'',op:'M-Pesa',phone:'',sid:''},fraud:null,arole:'super',amod:'apercu',af:{q:'',st:'',type:'',plan:''},ao:{q:'',st:'',shop:'',pay:''},aa:{q:'',f:''},aj:{q:'',role:''},adis:'ouvert',dnote:{},rej:{},sf:null,blk:null,disp:null,adm:{name:'',role:'support',phone:''},dsel:{},dv:null,sup:{name:'',phone:'',commune:'Limete',delay:'3'}};
+const ui={view:'market',me:null,bo:{target:'shop',pack:'w1',nets:['facebook','instagram'],note:''},login:{id:'',pw:''},pw:{old:'',nw:'',nw2:''},cw:null,lv:{agentId:'',pin:'',tab:'mission',cash:false,in:''},ag:null,agf:{name:'',phone:'',commune:'Gombe',vehicle:'moto',owner:'bnb',acct:''},dm:{name:'',email:'',country:'CD',phone:'',type:'detail',size:'1',ok:false},dmDone:'',dmf:'',side:false,gq:'',oq:'',oper:'',opay:'',oopen:'',aq:'',acat:'',ast:'',aview:'cat',acol:{},theme:'',pid:'',pvFor:'',chat:null,cmsg:'',buyer:null,bf:{name:'',phone:''},mth:'',mrep:'',rv:null,rvrep:{},rep:null,chatEnd:false,shopId:'s1',mod:'tableau',cart:[],drawer:false,modal:null,toast:'',f:blankF(),co:{name:'',phone:'',commune:'Gombe',addr:'',pay:'livraison',op:'M-Pesa'},pv:{vi:-1,q:1},track:'',ostat:'',posQ:'',ticket:[],posPay:'especes',posClient:'',pe:null,pw:{amt:'20',op:'M-Pesa'},tm:{name:'',role:'caissier',phone:''},gros:{},ms:null,reg:null,set:null,cfg:null,placed:null,ro:false,loading:true,slow:false,busy:false,receipt:null,wd:{amt:'',op:'M-Pesa',phone:'',sid:''},fraud:null,arole:'super',amod:'apercu',af:{q:'',st:'',type:'',plan:''},ao:{q:'',st:'',shop:'',pay:''},aa:{q:'',f:''},aj:{q:'',role:''},adis:'ouvert',dnote:{},rej:{},sf:null,blk:null,disp:null,adm:{name:'',role:'support',phone:''},dsel:{},dv:null,sup:{name:'',phone:'',commune:'Limete',delay:'3'}};
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'#888888';
@@ -1588,10 +1648,10 @@ const lateEscrow=()=>escrowOf().filter(o=>o.created+stc().escrowDays*DAY<Date.no
 const pendW=()=>S.wallet.filter(w=>w.type==='retrait'&&w.status==='en_attente');
 const delT=o=>{const h=(o.hist||[]).find(x=>x.s==='livree');return h?h.t:o.created};
 const comDel=()=>S.orders.filter(o=>o.status==='livree');
-function revIn(a,b){const c=r2(sum(comDel().filter(o=>{const t=delT(o);return t>=a&&t<b}),o=>o.commission)-sum(S.recov.filter(r=>r.created>=a&&r.created<b),r=>r.comRefund)),sb=Math.abs(sum(S.wallet.filter(w=>w.type==='abonnement'&&w.created>=a&&w.created<b),w=>w.amount));return{c,s:sb,t:r2(c+sb)}}
+function revIn(a,b){const c=r2(sum(comDel().filter(o=>{const t=delT(o);return t>=a&&t<b}),o=>o.commission)-sum(S.recov.filter(r=>r.created>=a&&r.created<b),r=>r.comRefund)),sb=Math.abs(sum(S.wallet.filter(w=>w.type==='abonnement'&&w.created>=a&&w.created<b),w=>w.amount)),bb=r2(sum(S.boosts.filter(x=>['en_cours','termine'].includes(x.status)&&(x.start||x.created)>=a&&(x.start||x.created)<b),x=>+x.price||0));return{c,s:sb,b:bb,t:r2(c+sb+bb)}}
 const me=()=>{if(LOCAL&&ui.me&&ui.me.kind==='admin')return ui.me.name+' · '+(AROLES[ui.me.role]||{n:''}).n;const a=S.admins.find(x=>x.role===ui.arole);return(a?a.name+' · ':'')+AROLES[ui.arole].n};
 async function audit(action,target,detail){return put('audit',{id:uid('j'),t:Date.now(),role:ui.arole,actor:me(),action,target:String(target||''),detail:String(detail||'')})}
-let dl=null;
+let dl=null,assets=null;
 const LOCAL=!!window.BNB_LOCAL;
 
 /* ---------- registre : empreintes, comptes Stellar (Console) et références Vippi (boutiques) ---------- */
@@ -1661,8 +1721,78 @@ const HWD={
 };
 const HSY={ciment:176,barre:170,tole:166,peinture:174,cable:174,tuyau:168,marteau:176,perceuse:182,vis:176,cadenas:174,brouette:174,casque:150};
 const isHW=p=>!!HWD[p&&p.kind];
+const NETS={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',whatsapp:'Chaîne WhatsApp BNB'};
+const DEFPACKS=[{id:'d3',n:'Découverte',days:3,price:5},{id:'w1',n:'Semaine',days:7,price:10},{id:'w2',n:'Quinzaine',days:14,price:18}];
+const bpacks=()=>{const b=cfg().boost;return b&&Array.isArray(b.packs)&&b.packs.length?b.packs:DEFPACKS};
+const BOST={demande:['warn','En attente de lancement'],en_cours:['ok','En cours'],termine:['','Terminé'],refuse:['bad','Refusé, remboursé'],annule:['','Annulé, remboursé']};
+const boostLive=b=>b.status==='en_cours'&&Date.now()<(b.end||0);
+const boostSt=b=>b.status==='en_cours'&&!boostLive(b)?['','Terminé (à clôturer)']:BOST[b.status]||['',b.status];
+const liveBoosts=()=>S.boosts.filter(boostLive);
+const baseUrl=()=>{const u=String(cfg().publicUrl||'').trim();return/^https?:\/\//i.test(u)?u.replace(/#.*$/,''):location.href.replace(/#.*$/,'')};
+const shopUrl=x=>baseUrl()+'#b/'+encodeURIComponent(x.id);
+const prodUrl=p=>baseUrl()+'#a/'+encodeURIComponent(p.id);
+function shareData(t,id){const isP=t==='prod',p=isP?prodById(id):null,x=isP?(p&&shopById(p.shopId)):shopById(id);if(!x||(isP&&!p))return null;
+  const url=isP?prodUrl(p):shopUrl(x);
+  return{isP,p,x,url,title:isP?p.name+' chez '+x.name:x.name+' sur Boutique nde Biso',text:isP?p.name+' à '+money(pmin(p))+' chez '+x.name+' ('+x.commune+'). Commandez en ligne, payez à la livraison ou par Mobile Money :':'Découvrez '+x.name+' ('+typeName(x.type).toLowerCase()+', '+x.commune+') sur Boutique nde Biso :'}}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(new Error('image'));im.src=src})}
+function wrapTxt(g,t,maxW,maxL){const W=String(t).split(/\s+/),L=[];let cur='';for(const w of W){const n=cur?cur+' '+w:w;if(g.measureText(n).width>maxW&&cur){L.push(cur);cur=w}else cur=n}if(cur)L.push(cur);if(L.length>maxL){L.length=maxL;L[maxL-1]=L[maxL-1].replace(/\s*\S*$/,'')+'…'}return L}
+async function shareVisual(d,fmt){
+  const W=1080,H=fmt==='st'?1920:1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),F='Poppins,Figtree,system-ui,sans-serif';
+  g.fillStyle='#f4f5f7';g.fillRect(0,0,W,H);g.fillStyle='#232a36';g.fillRect(0,0,W,120);g.fillStyle='#d9480f';g.fillRect(0,120,W,10);
+  g.fillStyle='#d9480f';g.beginPath();g.roundRect?g.roundRect(48,30,60,60,16):g.rect(48,30,60,60);g.fill();g.fillStyle='#fff';g.font='700 22px '+F;g.textAlign='center';g.fillText('BNB',78,68);
+  g.textAlign='left';g.font='700 34px '+F;g.fillText('Boutique nde Biso',128,72);
+  const ph=d.isP?photosOf(d.p)[0]:null,top=170,box=fmt==='st'?900:560,bx=(W-box)/2;
+  g.fillStyle='#fff';g.fillRect(bx-10,top-10,box+20,box+20);
+  let drawn=false;if(ph){try{const im=await loadImg(phUrl(ph)),k=Math.max(box/im.width,box/im.height),iw=im.width*k,ih=im.height*k;g.save();g.beginPath();g.rect(bx,top,box,box);g.clip();g.drawImage(im,bx+(box-iw)/2,top+(box-ih)/2,iw,ih);g.restore();drawn=true}catch(e){}}
+  if(!drawn){g.fillStyle=hex(d.x.color);g.fillRect(bx,top,box,box);g.fillStyle=fgOn(d.x.color);g.font='700 '+Math.round(box*.42)+'px '+F;g.textAlign='center';g.fillText((d.x.name||'B').trim().charAt(0).toUpperCase(),W/2,top+box*.64);g.textAlign='left'}
+  let y=top+box+(fmt==='st'?90:70);g.fillStyle='#1d2430';g.font='700 '+(fmt==='st'?64:52)+'px '+F;
+  for(const l of wrapTxt(g,d.isP?d.p.name:d.x.name,W-120,2)){g.fillText(l,60,y);y+=fmt==='st'?76:62}
+  if(d.isP){const pr=money(pmin(d.p)),py=y+(fmt==='st'?20:10);g.fillStyle='#d9480f';g.font='700 '+(fmt==='st'?72:56)+'px '+F;g.fillText(pr,60,py);const pw=g.measureText(pr).width;if(+cfg().rate){g.fillStyle='#5d6676';g.font='500 30px '+F;g.fillText('≈ '+Math.round(pmin(d.p)*(+cfg().rate)).toLocaleString('fr-FR')+' FC',60+pw+18,py)}y+=fmt==='st'?110:80}
+  g.fillStyle='#3f4654';g.font='600 32px '+F;g.fillText((d.isP?d.x.name+' · ':typeName(d.x.type)+' · ')+d.x.commune,60,y);
+  g.fillStyle='#232a36';g.fillRect(0,H-150,W,150);g.fillStyle='#fff';g.font='700 34px '+F;g.fillText(d.isP?'Commandez sur Boutique nde Biso':'Visitez la boutique sur Boutique nde Biso',60,H-92);
+  g.fillStyle='#ffb48f';g.font='500 26px '+F;const u=d.url.replace(/^https?:\/\//,'');g.fillText(u.length>60?u.slice(0,58)+'…':u,60,H-48);
+  return new Promise(r=>cv.toBlob(r,'image/png'));
+}
+async function saveBlob(blob,fn){
+  if(dl){try{await dl.save({filename:fn,data:blob});return true}catch(e){if(e&&e.code==='declined')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}
+function vShare(){
+  const m=ui.modal,d=shareData(m.t,m.id);if(!d)return'<h2>Introuvable</h2><p class="mut">Cet élément n’existe plus.</p>';
+  const enc=encodeURIComponent,nets=[['whatsapp','WhatsApp','https://wa.me/?text='+enc(d.text+' '+d.url)],['facebook','Facebook','https://www.facebook.com/sharer/sharer.php?u='+enc(d.url)],['x','X','https://twitter.com/intent/tweet?text='+enc(d.text)+'&url='+enc(d.url)],['telegram','Telegram','https://t.me/share/url?url='+enc(d.url)+'&text='+enc(d.text)]];
+  const pub=/^https?:\/\//i.test(String(cfg().publicUrl||''));
+  return`<h2 style="padding-right:40px">Partager ${d.isP?'l’article':'la boutique'}</h2><p class="mut small">${esc(d.title)}</p>
+<div class="shlink"><input id="sh-url" readonly value="${esc(d.url)}" aria-label="Lien à partager" data-sel><button class="btn pri" data-act="shcopy">${IC('copy')}Copier le lien</button></div>
+<div class="shnets">${nets.map(([k,n,h])=>`<a class="shn sh-${k}" href="${esc(h)}" target="_blank" rel="noopener noreferrer">${IC('send')}<span>${n}</span></a>`).join('')}${navigator.share?`<button class="shn sh-more" data-act="shnative">${IC('chat')}<span>Autres applications</span></button>`:''}</div>
+<div class="shvis"><b>Visuel pour Instagram, TikTok et les statuts</b><p class="mut small">Une image avec ${d.isP?'la photo de l’article, son prix':'le nom de la boutique'} et le lien. Publiez-la depuis votre compte, puis boostez la publication si vous le souhaitez.</p><div class="acts"><button class="btn" data-act="shimg" data-f="sq">${IC('down')}Image carrée</button><button class="btn" data-act="shimg" data-f="st">${IC('down')}Image verticale (story, statut)</button></div></div>
+${pub?'':`<p class="small mut">Ce lien s’ouvre pour les personnes qui ont accès à cette adresse${LOCAL?' (même réseau Wi-Fi tant que le site n’est pas hébergé)':''}. Une fois le site hébergé, l’équipe BNB enregistre son adresse publique dans la Console (Forfaits et réglages).</p>`}`;
+}
+const PHMAX=6;
+const phUrl=ph=>!ph?'':typeof ph==='string'?ph:(ph.url||(ph.id?'/_blob/'+ph.id:''));
+const phOK=ph=>{const u=phUrl(ph);return!!u&&!(LOCAL&&u.startsWith('/_blob/'))&&/^(https:|\/_blob\/|uploads\/|data:image\/)/.test(u)};
+const photosOf=p=>p&&Array.isArray(p.photos)?p.photos.filter(phOK):[];
+async function shrink(file){
+  let img;
+  try{img=await createImageBitmap(file)}catch(e){img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('decode'));im.src=URL.createObjectURL(file)})}
+  const w=img.width||img.naturalWidth,h=img.height||img.naturalHeight;if(!w||!h)throw new Error('decode');
+  const k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+  let b=await new Promise(r=>cv.toBlob(r,'image/webp',.82));if(!b||b.type!=='image/webp')b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+  if(!b)throw new Error('encode');return b;
+}
+async function uploadPhoto(blob,s){
+  if(LOCAL)return BNB_LOCAL.upload(blob,s.id);
+  if(assets){const r=await assets.upload(blob);return{id:r.id,url:r.url}}
+  if(mode==='live')throw new Error('Envoi de photos indisponible pour ce compte.');
+  return{id:uid('m'),url:await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(blob)})};
+}
+function gallery(p,cls){
+  const P=photosOf(p);if(P.length<2)return art(p,cls);
+  const i=Math.min((ui.gi||{})[p.id]||0,P.length-1);
+  return`<div class="gal"><span class="art ${cls} isph"><img src="${esc(phUrl(P[i]))}" alt="${esc(p.name)}, photo ${i+1} sur ${P.length}"></span><div class="galt">${P.map((x,j)=>`<button class="galb${j===i?' on':''}" data-act="gal" data-id="${esc(p.id)}" data-i="${j}" aria-label="Photo ${j+1}"${j===i?' aria-current="true"':''}><img src="${esc(phUrl(x))}" alt=""></button>`).join('')}</div></div>`;
+}
 function art(p,cls){
   cls=cls||'';
+  const P0=photosOf(p);if(P0.length)return`<span class="art ${cls} isph"><img src="${esc(phUrl(P0[0]))}" alt="" loading="lazy" decoding="async"></span>`;
   if(HWD[p.kind]){const c=hex(p.color),id=String(p.id||'new').replace(/[^a-z0-9]/gi,'')+cls,d=mix(c,'#000000',.4);return`<svg class="art ${cls}" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="b${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c,'#eef2f8',.84)}"/><stop offset="1" stop-color="${mix(c,'#eef2f8',.84)}"/></linearGradient></defs><rect x="-40" y="-40" width="280" height="280" fill="url(#b${id})"/><ellipse cx="100" cy="${HSY[p.kind]||174}" rx="66" ry="7" fill="#000" opacity=".13"/>${HWD[p.kind](c,d)}</svg>`}const c=hex(p.color),k=SH[p.kind]?p.kind:'tshirt';
   const id=String(p.id||'new').replace(/[^a-z0-9]/gi,'')+cls;
   return`<svg class="art ${cls}" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="b${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c,'#ffffff',.84)}"/><stop offset="1" stop-color="${mix(c,'#ffffff',.84)}"/></linearGradient></defs><rect x="-40" y="-40" width="280" height="280" fill="url(#b${id})"/><ellipse cx="100" cy="${SHY[k]||184}" rx="62" ry="6" fill="#000" opacity=".12"/>${garment(p,id)}</svg>`;
@@ -1797,9 +1927,10 @@ function vMarket(){
 <div class="hstats"><span><b>${all.length}</b>articles en ligne</span><span><b>${vis.length}</b>établissements</span><span><b>${coms.length}</b>communes</span></div></div>
 <div class="mk-pick" role="group" aria-label="À la une">${pick.map((p,i)=>{const x=shopById(p.shopId);return`<button class="mk-pk" data-act="openA" data-id="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${art(p,'h'+i)}<span><b>${esc(p.name)}</b><span><em class="num">${varies(p)?'dès ':''}${money(pmin(p))}</em>${esc(x.name)}</span></span></button>`}).join('')}</div></div></div></section>
 <section class="trust" aria-label="Vos garanties sur BNB"><div class="trust-in">${[['shield','Boutiques vérifiées','Documents contrôlés par BNB avant la mise en ligne'],['wallet','Paiement protégé','Mobile Money via Vippi, bloqué jusqu’à la livraison'],['check','Remboursement garanti','BNB rembourse si la réclamation est fondée'],['star','Avis vérifiés','Seuls les clients livrés peuvent noter']].map(([i,t,d])=>`<div class="tru">${IC(i)}<span><b>${t}</b><span>${d}</span></span></div>`).join('')}<button class="link" data-act="charte">Lire la charte de confiance</button></div></section>
+${(()=>{const LB=liveBoosts(),SP=[...new Set(LB.filter(b=>b.target==='prod').map(b=>b.pid))].map(prodById).filter(p=>p&&all.includes(p)).slice(0,8);return SP.length?`<section class="mk-sec mk-spons"><div class="mk-in"><div class="mk-sh"><h2>Sponsorisé</h2><p>Articles mis en avant par leur boutique avec un boost BNB.</p></div><div class="grid spgrid">${SP.map(card).join('')}</div></div></section>`:''})()}
 <section class="mk-sec"><div class="mk-in"><div class="mk-sh"><h2>Acheter par rayon</h2></div>${row('mode','Mode','femme, homme, enfant, wax')}${row('quinc','Quincaillerie','matériaux, outillage, plomberie')}</div></section>
 <section class="mk-sec mk-alt"><div class="mk-in"><div class="mk-sh"><h2>Boutiques vérifiées<span>${vis.length}</span></h2><p>Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market.</p></div>
-<div class="shops mk-shops" aria-label="Établissements">${vis.map(x=>{const tr=trustOf(x),th=x.theme&&THEMES[x.theme];return`<button class="shopc mk-shop" data-act="fshop" data-id="${esc(x.id)}" aria-pressed="${f.shop===x.id}"><i class="mk-sband" style="background:${th?themeBg(x.theme):hex(x.color)}"></i>${dot(x,true)}<span class="sci"><b>${esc(x.name)}${tr.verified?`<span class="vtick" title="Établissement vérifié par BNB">${IC('check')}</span>`:''}</b><span class="mut small">${esc(typeName(x.type))} · ${esc(x.commune)}</span><span class="small cnt">${tr.stars!=null?`<span class="st1">★ ${fr1(tr.stars)}</span> (${plural(tr.nrev,'avis','avis')}) · `:''}${plural(all.filter(p=>p.shopId===x.id).length,'article')}</span></span></button>`}).join('')}</div></div></section>
+<div class="shops mk-shops" aria-label="Établissements">${vis.slice().sort((a,b)=>(liveBoosts().some(q=>q.target==='shop'&&q.shopId===b.id)?1:0)-(liveBoosts().some(q=>q.target==='shop'&&q.shopId===a.id)?1:0)).map(x=>{const tr=trustOf(x),th=x.theme&&THEMES[x.theme];return`<button class="shopc mk-shop" data-act="fshop" data-id="${esc(x.id)}" aria-pressed="${f.shop===x.id}"><i class="mk-sband" style="background:${th?themeBg(x.theme):hex(x.color)}"></i>${dot(x,true)}<span class="sci"><b>${esc(x.name)}${tr.verified?`<span class="vtick" title="Établissement vérifié par BNB">${IC('check')}</span>`:''}</b><span class="mut small">${esc(typeName(x.type))} · ${esc(x.commune)}${liveBoosts().some(q=>q.target==='shop'&&q.shopId===x.id)?' · <b class="spt">Sponsorisée</b>':''}</span><span class="small cnt">${tr.stars!=null?`<span class="st1">★ ${fr1(tr.stars)}</span> (${plural(tr.nrev,'avis','avis')}) · `:''}${plural(all.filter(p=>p.shopId===x.id).length,'article')}</span></span></button>`}).join('')}</div></div></section>
 <section class="mk-sec" id="arts"><div class="mk-in mk-cat"><aside class="mk-filt" aria-label="Filtres">
 <h3>Rayon</h3><div class="segs" role="group" aria-label="Rayon">${[['','Tout le Market',''],['mode','Mode','hanger'],['quinc','Quincaillerie','wrench']].map(([k,n,i])=>`<button class="seg" data-act="fseg" data-k="${k}" aria-pressed="${f.seg===k}">${i?IC(i):IC('store')}${n}<span class="num">${k?cnt(k):all.length}</span></button>`).join('')}</div>
 <h3>Catégorie</h3><div class="cats">${(f.seg==='quinc'?[['','Tout',''],...HCATS]:f.seg==='mode'?CATS:ALLCATS).map(([k,n,ik])=>`<button class="chip${ik?'':' plain'}" data-act="fcat" data-k="${k}" aria-pressed="${f.cat===k}">${ik?(IP[ik]?IC(ik):chipIcon(ik)):''}${n}</button>`).join('')}</div>
@@ -1809,7 +1940,7 @@ function vMarket(){
 ${any?'<button class="chip plain" data-act="freset">Effacer les filtres</button>':''}</aside>
 <div class="mk-res"><div class="mk-bar"><h2>${shop?'Articles de '+esc(shop.name):f.cat?esc((ALLCATS.find(c=>c[0]===f.cat)||['','Articles'])[1]):f.seg==='quinc'?'Quincaillerie':f.seg==='mode'?'Mode':'Tous les articles'}<span>${L.length}</span></h2><label class="mk-sort">Trier par<select id="f-sort" data-bind="f.sort">${opts([['new','Nouveautés'],['asc','Prix croissant'],['desc','Prix décroissant']],f.sort)}</select></label></div>
 ${chipsOn.length?`<div class="mk-on">${chipsOn.map(([k,t])=>`<button class="mk-onc" data-act="foff" data-k="${k}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
-${shop?`<div class="shopban${shop.theme&&THEMES[shop.theme]?' thm':''}" style="--sc:${hex(shop.color)}">${shop.theme&&THEMES[shop.theme]?`<i class="thband" style="background:${themeBg(shop.theme)}"></i>`:''}${dot(shop,true)}<p><b>${esc(shop.name)}</b> · ${esc(typeName(shop.type))} · ${esc(shop.commune)}<br><span class="mut">${esc(shop.desc)}</span><br><span class="small num">Tél. ${esc(shop.phone)}</span></p><button class="btn sm" data-act="fshop" data-id="${esc(shop.id)}">Voir toutes les boutiques</button></div>`:''}
+${shop?`<div class="shopban${shop.theme&&THEMES[shop.theme]?' thm':''}" style="--sc:${hex(shop.color)}">${shop.theme&&THEMES[shop.theme]?`<i class="thband" style="background:${themeBg(shop.theme)}"></i>`:''}${dot(shop,true)}<p><b>${esc(shop.name)}</b> · ${esc(typeName(shop.type))} · ${esc(shop.commune)}<br><span class="mut">${esc(shop.desc)}</span><br><span class="small num">Tél. ${esc(shop.phone)}</span></p><span class="shbtns"><button class="btn sm" data-act="share" data-t="shop" data-id="${esc(shop.id)}">${IC('send')}Partager</button><button class="btn sm" data-act="fshop" data-id="${esc(shop.id)}">Voir toutes les boutiques</button></span>${boostLive(S.boosts.find(b=>b.shopId===shop.id&&b.target==='shop'&&boostLive(b))||{})?'<span class="pill spons">Sponsorisée</span>':''}</div>`:''}
 ${L.length?`<div class="grid">${L.slice(0,N).map(card).join('')}</div>${L.length>N?`<div class="mk-more"><p>${Math.min(N,L.length)} articles affichés sur ${L.length}</p><button class="mk-btn" data-act="fmore">Afficher plus d’articles</button></div>`:''}`:emptyBox(vis.length?'Aucun article ne correspond. Essayez une autre taille ou effacez les filtres.':S.shops.length?'Aucune boutique n’est visible pour l’instant : elles attendent leur validation ou leur abonnement a expiré. Voir la Console.':'Aucune boutique n’est encore en ligne. Vous tenez une boutique ? Créez-la en 4 étapes avec le bouton « Créer ma boutique ».')}
 </div></div></section>
 <section class="mk-sell"><div class="mk-in"><div><h2>Vous tenez une boutique ou une quincaillerie à Kinshasa ?</h2><p>Caisse, stock, commandes du Market et portefeuille Vippi réunis dans un seul espace. Le premier mois est offert à partir de la validation par BNB.</p></div>
@@ -1831,7 +1962,7 @@ const inCart=(pid,vi)=>ui.cart.filter(l=>l.pid===pid&&l.vi===vi).reduce((a,l)=>a
 function vProduct(p,page){
   const s=shopById(p.shopId),pv=ui.pv,v=p.variants[pv.vi],u=unitPrice(p,pv.q,pv.vi),hw=isHW(p),un=unitOf(p),kg=r2((+p.weight||0)*pv.q);
   const specs=hw?[['Référence',p.ref],['Marque',p.brand],['Unité de vente',un],['Poids',p.weight?pct(p.weight)+' kg par '+un:'']].filter(r=>r[1]):[];
-  return`<div class="pm"><div>${art(p,'big')}</div><div class="pmi">
+  return`<div class="pm"><div>${gallery(p,'big')}${photosOf(p).length?'<p class="small mut phsrc">Photos publiées par la boutique</p>':''}</div><div class="pmi">
 <p class="shopl"><i style="background:${hex(s.color)}"></i><button class="link" data-act="fshop" data-id="${esc(s.id)}">${esc(s.name)}</button> · ${esc(s.commune)}</p>
 ${page?`<h1 class="aname">${esc(p.name)}</h1>`:`<h2 style="margin:0;padding-right:40px">${esc(p.name)}</h2>`}
 <p class="price num">${money(u)} <span class="mut">${hw?'par '+esc(un)+' · ':''}${money2(u)}</span></p>
@@ -1843,7 +1974,7 @@ ${specs.length?`<table class="spec"><tbody>${specs.map(r=>`<tr><td class="mut">$
 ${hw&&kg>=50?`<p class="small"><span class="pill warn">Commande lourde · environ ${pct(kg)} kg</span> La quincaillerie organise la livraison en camionnette.</p>`:''}
 <p class="mut small">Vendu et préparé par ${esc(s.name)}. Paiement ${payPhrase(s)}.${Array.isArray(s.zones)?' '+esc(zonesTxt(s))+'.':''}</p>${page?'':`<p><button class="link" data-act="openA" data-id="${esc(p.id)}">Voir la boutique, les autres offres et les avis</button></p>`}
 <div class="buy"><div class="qty"><button data-act="pvq" data-d="-1" aria-label="Moins">−</button><span>${pv.q}</span><button data-act="pvq" data-d="1" aria-label="Plus">+</button></div>${hw?`<span class="mut small">${esc(unitPl(un,pv.q))}</span>`:''}
-<button class="btn hot" data-act="addCart"${v?'':' disabled'}>${IC('bag')}Ajouter · <span class="num">${money(u*pv.q)}</span></button></div></div></div>`;
+<button class="btn hot" data-act="addCart"${v?'':' disabled'}>${IC('bag')}Ajouter · <span class="num">${money(u*pv.q)}</span></button></div>${page?`<div class="shrow"><button class="btn sm" data-act="share" data-t="prod" data-id="${esc(p.id)}">${IC('send')}Partager l’article</button></div>`:''}</div></div>`;
 }
 function cartLines(){return ui.cart.map((l,i)=>{const p=prodById(l.pid),v=p&&p.variants[l.vi];return v?{...l,i,p,v,u:unitPrice(p,l.q,l.vi)}:null}).filter(Boolean)}
 function groups(){const m=new Map();cartLines().forEach(l=>{if(!m.has(l.p.shopId))m.set(l.p.shopId,[]);m.get(l.p.shopId).push(l)});return[...m].map(([sid,lines])=>({s:shopById(sid),lines,total:r2(lines.reduce((a,l)=>a+l.u*l.q,0))}))}
@@ -1927,6 +2058,7 @@ function vArticle(){
 <div class="atwo">
 <section class="box seller${s.theme&&THEMES[s.theme]?' thm':''}" aria-labelledby="sel-h">${s.theme&&THEMES[s.theme]?`<i class="thband" style="background:${themeBg(s.theme)}"></i>`:''}<div class="selh">${dot(s,true)}<div><p class="mut small">Vendu par</p><h2 id="sel-h">${esc(s.name)}</h2><p class="selm">${verBadge(s)}<span class="mut small">${esc(typeName(s.type))} · ${esc(s.commune)}</span></p></div></div>
 <p>${esc(s.desc)}</p>
+<p class="shrow"><button class="btn sm" data-act="share" data-t="shop" data-id="${esc(s.id)}">${IC('send')}Partager la boutique</button><button class="btn sm" data-act="go" data-v="vitrine" data-id="${esc(s.id)}">Voir la vitrine</button></p>
 ${Array.isArray(s.zones)||Array.isArray(s.pays)||s.buyers?`<p class="small selcond">${IC('truck')}<span>${[zonesTxt(s),Array.isArray(s.pays)?'paiement : '+payOf(s).map(p=>PAYLOW[p]).join(', '):'',s.buyers==='pro'?'vend aux professionnels':s.buyers==='both'?'vend aux particuliers et aux professionnels':''].filter(Boolean).map(esc).join(' · ')}</span></p>`:''}
 <div class="facts">${fact('Note des clients',T.stars!=null?starsH(T.stars)+' '+fr1(T.stars)+' / 5':'Pas encore d’avis',T.nrev?plural(T.nrev,'avis vérifié','avis vérifiés'):'')}${fact('Commandes livrées',T.liv,T.orders?'sur '+plural(T.orders,'commande')+' reçue'+(T.orders>1?'s':''):'')}${fact('Litiges',T.disp?T.disp+' · '+pct(Math.round(T.disp/Math.max(1,T.orders)*100))+' %':'Aucun',T.refunded?T.refunded+' remboursé'+(T.refunded>1?'s':'')+' par BNB':'')}${fact('Confirme une commande en',T.conf!=null?'~'+dur(T.conf):'—','en moyenne')}${fact('Livre en',T.del!=null?'~'+dur(T.del):'—','en moyenne')}${fact('Répond aux messages en',T.resp!=null?'~'+dur(T.resp):'—',T.resp!=null?'en moyenne':'pas encore de messages')}${fact('Sur BNB depuis',monthYear(s.created))}${fact('Articles en ligne',n)}</div>
 <h3>Ce que BNB a vérifié</h3><ul class="kyc kyc2">${KYC.map(([k,l])=>`<li class="${(s.kyc||{})[k]?'on':''}">${IC((s.kyc||{})[k]?'check':'alert')}${l}${(s.kyc||{})[k]?'':' : en attente'}</li>`).join('')}</ul>
@@ -2227,7 +2359,7 @@ function vArtList(s,P){
   const F=P.filter(p=>(!q||norm(p.name+' '+(p.ref||'')+' '+(p.brand||'')).includes(q))&&(!ui.acat||p.cat===ui.acat)&&(!ui.ast||(ui.ast==='pub'?p.published&&!p.blocked:ui.ast==='hid'?!p.published&&!p.blocked:ui.ast==='low'?low(p):ui.ast==='blk'?!!p.blocked:true)));
   const catN=c=>(ALLCATS.find(x=>x[0]===c)||['',c])[1],cats=[...new Set(P.map(p=>p.cat))];
   const range=p=>{const V=(p.variants||[]).map(v=>vprice(p,v)),a=Math.min(...V),b=Math.max(...V);return a===b?money(a):money(a)+' – '+money(b)};
-  const row=p=>{const n=stock(p),lw=low(p),nv=(p.variants||[]).length;return`<tr><td class="thumb">${art(p,'mini')}</td><td data-l="Article" class="nmc"><button class="tlink nm" data-act="pedit" data-id="${esc(p.id)}">${esc(p.name)}</button><br><span class="mut small">${esc((p.variants||[]).slice(0,4).map(v=>v.s).join(' · '))}${nv>4?' …':''}</span><span class="ppop" aria-hidden="true">${art(p,'pp')}<b>${esc(p.name)}</b><span class="mut small">Réf. ${esc(p.ref||p.id.toUpperCase())}</span><span class="num hotc">${range(p)}</span><span class="small">Déclinaisons (${nv}) · stock ${n}</span></span></td><td data-l="Réf." class="small num mut">${esc(p.ref||p.id.toUpperCase())}</td><td data-l="Prix" class="num">${range(p)}${p.unit?' <span class="mut small">/ '+esc(p.unit)+'</span>':''}</td><td data-l="Stock"><span class="pill ${!n?'bad':lw?'warn':'ok'}">${n}</span></td><td data-l="Market">${p.blocked?`<span class="pill bad" title="${esc(p.blocked.reason)}">Retiré par BNB</span>`:`<span class="tgw"><button class="tg" role="switch" aria-checked="${!!p.published}" data-act="ppub" data-id="${esc(p.id)}" aria-label="Publier ${esc(p.name)} sur le Market"><i></i></button><span class="small ${p.published?'okc':'mut'}">${p.published?'Publié':'Masqué'}</span></span>`}</td><td data-l="Actions" class="r"><span class="racts">${p.published&&!p.blocked?`<button class="ia" data-act="openA" data-id="${esc(p.id)}" title="Voir sur le Market" aria-label="Voir ${esc(p.name)} sur le Market">${IC('eye')}</button>`:''}<button class="ia" data-act="pedit" data-id="${esc(p.id)}" title="Modifier" aria-label="Modifier ${esc(p.name)}">${IC('edit')}</button></span></td></tr>`};
+  const row=p=>{const n=stock(p),lw=low(p),nv=(p.variants||[]).length;return`<tr><td class="thumb">${art(p,'mini')}</td><td data-l="Article" class="nmc"><button class="tlink nm" data-act="pedit" data-id="${esc(p.id)}">${esc(p.name)}</button><br><span class="mut small">${esc((p.variants||[]).slice(0,4).map(v=>v.s).join(' · '))}${nv>4?' …':''}</span><span class="ppop" aria-hidden="true">${art(p,'pp')}<b>${esc(p.name)}</b><span class="mut small">Réf. ${esc(p.ref||p.id.toUpperCase())}</span><span class="num hotc">${range(p)}</span><span class="small">Déclinaisons (${nv}) · stock ${n}</span></span></td><td data-l="Réf." class="small num mut">${esc(p.ref||p.id.toUpperCase())}</td><td data-l="Prix" class="num">${range(p)}${p.unit?' <span class="mut small">/ '+esc(p.unit)+'</span>':''}</td><td data-l="Stock"><span class="pill ${!n?'bad':lw?'warn':'ok'}">${n}</span></td><td data-l="Market">${p.blocked?`<span class="pill bad" title="${esc(p.blocked.reason)}">Retiré par BNB</span>`:`<span class="tgw"><button class="tg" role="switch" aria-checked="${!!p.published}" data-act="ppub" data-id="${esc(p.id)}" aria-label="Publier ${esc(p.name)} sur le Market"><i></i></button><span class="small ${p.published?'okc':'mut'}">${p.published?'Publié':'Masqué'}</span></span>`}</td><td data-l="Actions" class="r"><span class="racts">${p.published&&!p.blocked?`<button class="ia" data-act="share" data-t="prod" data-id="${esc(p.id)}" title="Partager" aria-label="Partager ${esc(p.name)}">${IC('send')}</button>`:''}${p.published&&!p.blocked?`<button class="ia" data-act="openA" data-id="${esc(p.id)}" title="Voir sur le Market" aria-label="Voir ${esc(p.name)} sur le Market">${IC('eye')}</button>`:''}<button class="ia" data-act="pedit" data-id="${esc(p.id)}" title="Modifier" aria-label="Modifier ${esc(p.name)}">${IC('edit')}</button></span></td></tr>`};
   const head=`<thead><tr><th class="thumb">Image</th><th>Nom</th><th>Réf.</th><th>Prix</th><th>Stock</th><th>Market</th><th class="r">Actions</th></tr></thead>`;
   const groups=ui.aview==='list'?`<tbody>${F.map(row).join('')}</tbody>`:cats.filter(c=>F.some(p=>p.cat===c)).map(c=>{const L=F.filter(p=>p.cat===c),cl=ui.acol[c];return`<tbody class="ag"><tr class="gh"><td colspan="7"><button data-act="acol" data-k="${esc(c)}" aria-expanded="${!cl}">${IC('chev','chv')}${IC('folder')}<b>${esc(catN(c))}</b><span class="cnt">${plural(L.length,'article')}</span></button></td></tr>${cl?'':L.map(row).join('')}</tbody>`}).join('');
   return`<div class="ktiles">${[['cube','Articles',P.length],['okc','Publiés',P.filter(p=>p.published&&!p.blocked).length],['noc','Masqués ou retirés',P.filter(p=>!p.published||p.blocked).length],['alert','Stock bas',P.filter(low).length]].map(([i,l,n])=>`<div class="kt">${IC(i)}<span><b class="num">${n}</b><small>${l}</small></span></div>`).join('')}</div>
@@ -2238,13 +2370,16 @@ function vArtList(s,P){
 function vPedit(){
   const pe=ui.pe,s=cur(),hw=s&&s.type==='quincaillerie';
   const head=`<h2 style="padding-right:40px">${pe.isNew?'Nouvel article':'Modifier l’article'}</h2>`;
-  const pic=`<div>${art(pe,'big')}<p class="mut small" style="margin-top:8px">Aperçu de la vignette. La version finale accepte vos propres photos.</p></div>`;
-  const foot2=`<label class="chk"><input id="pe-pub" type="checkbox" data-bind="pe.published"${pe.published?' checked':''}> Publier sur BNB Market</label>
+  const ph=photosOf(pe),up=pe.upl||0,pubOK=ph.length>0;
+  const pic=`<div class="phm"><div class="phbig">${ph.length?`<img src="${esc(phUrl(ph[0]))}" alt="Photo principale de l’article">`:`<div class="phnone">${IC('cube')}<b>Ajoutez une photo de l’article</b><span>Une vraie photo, prise par vous</span></div>`}</div>
+<div class="phgrid">${ph.map((x,i)=>`<div class="pht${i?'':' main'}"><img src="${esc(phUrl(x))}" alt="Photo ${i+1}">${i?`<button class="phx l" data-act="phmain" data-i="${i}" aria-label="Utiliser la photo ${i+1} comme photo principale" title="Photo principale">${IC('star')}</button>`:'<span class="phtag">Principale</span>'}<button class="phx" data-act="phdel" data-i="${i}" aria-label="Retirer la photo ${i+1}">×</button></div>`).join('')}${Array.from({length:up}).map(()=>'<div class="pht busy"><span>Envoi…</span></div>').join('')}${ph.length+up<PHMAX?`<label class="phadd"><input type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple data-ch="phpick" class="vh" aria-label="Ajouter des photos de l’article">${IC('plus')}<span>${ph.length?'Ajouter':'Ajouter des photos'}</span></label>`:''}</div>
+<p class="mut small">Jusqu’à ${PHMAX} photos de l’article réel ; la première est la photo principale. Elles sont réduites automatiquement avant l’envoi.</p></div>`;
+  const foot2=`<label class="chk"><input id="pe-pub" type="checkbox" data-bind="pe.published"${pe.published&&pubOK?' checked':''}${pubOK?'':' disabled'}> Publier sur BNB Market</label>${pubOK?'':'<p class="small mut">Ajoutez au moins une photo pour publier l’article sur le Market. Sans photo, il reste vendable en caisse.</p>'}
 <div class="acts"><button class="btn pri" data-act="psave">Enregistrer</button><button class="btn" data-act="close">Annuler</button></div>`;
   if(!hw)return`${head}<div class="pm" style="margin-top:16px">${pic}<div class="form">
 <label class="f">Nom de l’article<input id="pe-name" data-bind="pe.name" value="${esc(pe.name)}"></label>
-<div class="grid2"><label class="f">Catégorie<select id="pe-cat" data-bind="pe.cat">${opts(CATS.slice(1),pe.cat)}</select></label><label class="f">Vignette<select id="pe-kind" data-bind="pe.kind">${opts(KINDS,pe.kind)}</select></label></div>
-<div class="grid2"><label class="f">Prix de vente en $<input id="pe-price" type="number" min="0" step="0.5" inputmode="decimal" data-bind="pe.price" value="${esc(pe.price)}"></label><label class="f">Couleur principale<input id="pe-color" type="color" data-bind="pe.color" data-live value="${hex(pe.color)}"></label></div>
+<div class="grid2"><label class="f">Catégorie<select id="pe-cat" data-bind="pe.cat">${opts(CATS.slice(1),pe.cat)}</select></label><label class="f">Type d’article<select id="pe-kind" data-bind="pe.kind">${opts(KINDS,pe.kind)}</select></label></div>
+<label class="f">Prix de vente en $<input id="pe-price" type="number" min="0" step="0.5" inputmode="decimal" data-bind="pe.price" value="${esc(pe.price)}"></label>
 <label class="chk"><input id="pe-wax" type="checkbox" data-bind="pe.wax"${pe.wax?' checked':''}> Motif wax</label>
 <label class="f">Description<textarea id="pe-desc" data-bind="pe.desc">${esc(pe.desc)}</textarea></label>
 <h3>Tailles, couleurs et quantités</h3>
@@ -2254,10 +2389,10 @@ ${foot2}</div></div>`;
   const sup=S.suppliers.filter(f=>f.shopId===s.id),V=pe.variants.filter(v=>+v.p>0&&v.k!==''&&v.k!=null&&+v.k>=0),mg=V.length?Math.round(V.reduce((a,v)=>a+(v.p-v.k)/v.p,0)/V.length*100):null;
   return`${head}<div class="pm" style="margin-top:16px">${pic}<div class="form">
 <label class="f">Nom de l’article<input id="pe-name" data-bind="pe.name" value="${esc(pe.name)}" placeholder="Ciment gris CPJ 42,5"></label>
-<div class="grid2"><label class="f">Rayon<select id="pe-cat" data-bind="pe.cat">${opts(HCATS,pe.cat)}</select></label><label class="f">Vignette<select id="pe-kind" data-bind="pe.kind">${opts(HKINDS,pe.kind)}</select></label></div>
+<div class="grid2"><label class="f">Rayon<select id="pe-cat" data-bind="pe.cat">${opts(HCATS,pe.cat)}</select></label><label class="f">Type d’article<select id="pe-kind" data-bind="pe.kind">${opts(HKINDS,pe.kind)}</select></label></div>
 <div class="grid3"><label class="f">Unité de vente<select id="pe-unit" data-bind="pe.unit">${opts(UNITS.map(u=>[u,u]),pe.unit)}</select></label><label class="f">Référence<input id="pe-ref" data-bind="pe.ref" value="${esc(pe.ref||'')}" placeholder="CIM-425"></label><label class="f">Marque<input id="pe-brand" data-bind="pe.brand" value="${esc(pe.brand||'')}"></label></div>
 <div class="grid3"><label class="f">Emplacement<input id="pe-loc" data-bind="pe.loc" value="${esc(pe.loc||'')}" placeholder="Rayon, allée…"></label><label class="f">Poids par unité (kg)<input id="pe-w" type="number" min="0" step="0.1" data-bind="pe.weight" value="${esc(pe.weight??'')}"></label><label class="f">Seuil d’alerte<input id="pe-min" type="number" min="0" data-bind="pe.min" value="${esc(pe.min??'')}"></label></div>
-<div class="grid2"><label class="f">Fournisseur<select id="pe-sup" data-bind="pe.supplierId">${opts([['','Aucun'],...sup.map(f=>[f.id,f.name])],pe.supplierId||'')}</select></label><label class="f">Couleur de la vignette<input id="pe-color" type="color" data-bind="pe.color" data-live value="${hex(pe.color)}"></label></div>
+<label class="f">Fournisseur<select id="pe-sup" data-bind="pe.supplierId">${opts([['','Aucun'],...sup.map(f=>[f.id,f.name])],pe.supplierId||'')}</select></label>
 <label class="f">Description<textarea id="pe-desc" data-bind="pe.desc">${esc(pe.desc)}</textarea></label>
 <h3>Spécifications, prix et stock</h3>
 <div class="vrow hwv head"><span>Spécification</span><span>Finition</span><span>Prix de vente $</span><span>Prix d’achat $</span><span>Stock</span><span></span></div>
@@ -2348,6 +2483,21 @@ function agentForm(ctx,s){
 ${ctx==='console'?`<label class="f">Rattaché à<select id="ag-own" data-bind="agf.acct">${opts([['','BNB (toutes les boutiques)'],...S.accounts.map(a=>[a.id,'Compte '+a.name])],f.acct)}</select></label>`:''}
 <button class="btn pri" data-act="agadd" data-c="${ctx}">${IC('plus')}Créer le livreur</button></div>`;
 }
+MOD.boost=s=>{
+  const P=S.products.filter(p=>p.shopId===s.id&&p.published&&!p.blocked),PP=P.filter(p=>photosOf(p).length),B=S.boosts.filter(b=>b.shopId===s.id).sort((a,b)=>b.created-a.created),bo=ui.bo,packs=bpacks(),pk=packs.find(x=>x.id===bo.pack)||packs[0],bal=balance(s.id),on=visible(s);
+  if(bo.target!=='shop'&&!PP.some(p=>p.id===bo.target))bo.target='shop';
+  return`<div class="oh"><div><h2>Partage et boost</h2><p class="mut small">Partagez le lien de votre boutique ou d’un article sur WhatsApp, Facebook ou TikTok, ou demandez à BNB de les promouvoir.</p></div></div>
+<div class="box"><h2>Le lien de votre boutique</h2><div class="shlink"><input id="bo-url" readonly value="${esc(shopUrl(s))}" aria-label="Lien de la boutique" data-sel><button class="btn pri" data-act="share" data-t="shop" data-id="${esc(s.id)}">${IC('send')}Partager</button></div>${on?'':'<p class="small" style="color:var(--warn,#b45309)">Votre boutique n’est pas encore visible sur le Market (validation BNB ou abonnement) : le lien affichera une vitrine vide.</p>'}</div>
+<div class="box"><h2>Partager un article</h2>${P.length?`<div class="rows">${P.slice(0,30).map(p=>`<div class="shp">${art(p,'shp')}<span><b>${esc(p.name)}</b><span class="mut small num">${money(pmin(p))}</span></span><button class="btn sm" data-act="share" data-t="prod" data-id="${esc(p.id)}">${IC('send')}Partager</button></div>`).join('')}</div>`:'<p class="mut">Publiez d’abord des articles (avec photo) sur le Market.</p>'}</div>
+<div class="box form"><h2 style="margin:0">Booster sur les réseaux sociaux</h2><p class="mut small">L’équipe BNB publie et sponsorise votre article ou votre boutique sur les pages BNB des réseaux choisis. Pendant toute la durée du boost, il apparaît aussi dans la rubrique « Sponsorisé » du Market. Le montant est prélevé sur votre portefeuille Vippi et remboursé si BNB refuse la demande.</p>
+<label class="f">Que voulez-vous booster ?<select id="bo-t" data-bind="bo.target">${opts([['shop','Ma boutique : '+s.name],...PP.map(p=>[p.id,'Article : '+p.name+' · '+money(pmin(p))])],bo.target)}</select></label>${P.length>PP.length?'<p class="small mut">Seuls les articles publiés avec une photo peuvent être boostés.</p>':''}
+<p class="small"><b>Réseaux</b></p><div class="mchips">${Object.entries(NETS).map(([k,n])=>`<label class="chk"><input type="checkbox" data-act="bonet" data-k="${k}"${bo.nets.includes(k)?' checked':''}> ${n}</label>`).join('')}</div>
+<p class="small"><b>Durée</b></p><div class="bopacks" role="radiogroup" aria-label="Durée du boost">${packs.map(x=>`<button class="bopk${x.id===pk.id?' on':''}" role="radio" aria-checked="${x.id===pk.id}" data-act="bopack" data-k="${esc(x.id)}"><b>${esc(x.n)}</b><span class="num">${money(x.price)}</span><small>${plural(x.days,'jour')}</small></button>`).join('')}</div>
+<label class="f">Message pour l’équipe BNB <span class="mut small">(facultatif : promotion, public visé…)</span><textarea id="bo-note" data-bind="bo.note">${esc(bo.note)}</textarea></label>
+<p class="small">Solde du portefeuille : <b class="num">${money(bal)}</b>${bal<pk.price?' · <span style="color:var(--bad)">insuffisant : rechargez votre portefeuille</span>':''}</p>
+<div class="acts"><button class="btn pri" data-act="boask"${!writable(s)||bal<pk.price||!bo.nets.length?' disabled':''}>Payer ${money(pk.price)} et envoyer la demande</button>${bal<pk.price?'<button class="btn" data-act="mod" data-m="portefeuille">Recharger le portefeuille</button>':''}</div></div>
+<div class="box"><h2>Vos boosts</h2>${B.length?`<div class="rows">${B.map(b=>{const st=boostSt(b),p=b.pid&&prodById(b.pid);return`<div class="ocard"><div class="oh"><b>${esc(b.target==='shop'?'Boutique':p?p.name:'Article supprimé')}</b><span class="pill ${st[0]}">${esc(st[1])}</span></div><p class="small mut">${esc(b.packName||'')} · ${plural(b.days,'jour')} · ${money(b.price)} · ${esc((b.nets||[]).map(k=>NETS[k]||k).join(', '))}</p>${b.start?`<p class="small">Du ${fdt(b.start)} au ${fdt(b.end)}</p>`:''}${b.results?`<p class="small"><b>Résultats :</b> ${esc(b.results)}</p>`:''}${b.reason?`<p class="small"><b>Motif :</b> ${esc(b.reason)}</p>`:''}${b.status==='demande'?`<div class="acts"><button class="btn sm" data-act="bocancel" data-id="${esc(b.id)}">Annuler et être remboursé</button></div>`:''}</div>`}).join('')}</div>`:'<p class="mut">Aucun boost pour l’instant.</p>'}</div>`;
+};
 MOD.livreurs=s=>{
   const A=acctOf(s),mine=S.agents.filter(a=>a.owner!=='bnb'&&a.accountId===A.id),pool=S.agents.filter(a=>a.owner==='bnb'&&a.status!=='suspendu'),on=pool.filter(a=>a.online&&!agentBusy(a.id)).length;
   const act=S.orders.filter(o=>o.shopId===s.id&&o.liv&&!['livree','annulee'].includes(o.status));
@@ -2566,7 +2716,7 @@ function vConsole(){
   if(LOCAL&&ui.me&&ui.me.kind==='admin'&&AROLES[ui.me.role])ui.arole=ui.me.role;
   if(!AMODS.find(m=>m.id===ui.amod))ui.amod='apercu';
   const m=AMODS.find(x=>x.id===ui.amod),ok=m.r.includes(ui.arole),r30=revIn(Date.now()-30*DAY,Date.now()+1);
-  const badge={livraisons:S.orders.filter(o=>o.liv&&o.liv.st==='aucun'&&!['livree','annulee'].includes(o.status)).length,demos:S.demos.filter(x=>x.status==='nouvelle').length,validations:S.shops.filter(x=>x.status==='attente').length,litiges:openDisp().length,bnbpay:pendW().length+lateEscrow().length,articles:S.reports.filter(r=>r.status==='ouvert').length};
+  const badge={boosts:S.boosts.filter(b=>b.status==='demande').length,livraisons:S.orders.filter(o=>o.liv&&o.liv.st==='aucun'&&!['livree','annulee'].includes(o.status)).length,demos:S.demos.filter(x=>x.status==='nouvelle').length,validations:S.shops.filter(x=>x.status==='attente').length,litiges:openDisp().length,bnbpay:pendW().length+lateEscrow().length,articles:S.reports.filter(r=>r.status==='ouvert').length};
   const nm=me(),ini=String(nm).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   return shell({space:'Console BNB',ph:'Recherche globale (boutiques, commandes, articles…)',
     nav:AGROUPS.map(g=>`<p class="sg">${g}</p>`+AMODS.filter(x=>x.g===g).map(x=>{const al=x.r.includes(ui.arole),n=badge[x.id];return`<button class="si${al?'':' lk'}" data-act="amod" data-m="${x.id}" aria-current="${ui.amod===x.id}">${IC(x.ic)}<span>${x.n}</span>${!al?LOCK:n?`<b class="n">${n}</b>`:''}</button>`}).join('')).join(''),
@@ -2602,6 +2752,17 @@ AM.apercu=()=>{
 <div class="two"><div class="box"><h2>À traiter</h2><ul class="todo">${todo.map(([mm,l,n])=>{const al=AMODS.find(x=>x.id===mm).r.includes(ui.arole);return`<li><span>${l}</span><span class="acts"><b class="pill ${n?'hot':''}">${n}</b>${n&&al?`<button class="btn sm" data-act="amod" data-m="${mm}">Ouvrir</button>`:''}</span></li>`}).join('')}</ul></div>
 <div class="box"><h2>Boutiques qui vendent le plus en ligne</h2><div class="rows">${top.map(t=>`<div><div class="oh small"><span class="pcell">${dot(t.x)}<b>${esc(t.x.name)}</b></span><span class="num">${money(t.g)}</span></div><div class="bar"><i style="width:${t.g/tm*100}%"></i></div></div>`).join('')}</div></div></div>`;
 };
+AM.boosts=()=>{
+  const B=S.boosts.slice().sort((a,b)=>(a.status==='demande'?0:1)-(b.status==='demande'?0:1)||b.created-a.created),inc=sum(S.boosts.filter(b=>['en_cours','termine'].includes(b.status)),b=>b.price),can=ui.arole!=='finance';
+  return`<div class="oh"><div><h2>Boosts</h2><p class="mut small">Demandes des boutiques : l’équipe publie et sponsorise l’article ou la boutique sur les pages BNB des réseaux choisis, puis lance le boost ici. Un boost en cours apparaît dans la rubrique « Sponsorisé » du Market.</p></div></div>
+<div class="kpis">${kpi('À lancer',B.filter(b=>b.status==='demande').length,'payés par les boutiques',1)}${kpi('En cours',B.filter(boostLive).length,'visibles sur le Market')}${kpi('Revenus des boosts',money(inc),'lancés ou terminés')}${kpi('Remboursés',B.filter(b=>['refuse','annule'].includes(b.status)).length,'refusés ou annulés')}</div>
+${B.length?`<div class="rows">${B.map(b=>{const st=boostSt(b),x=shopById(b.shopId),p=b.pid&&prodById(b.pid),f=(ui.bof||{})[b.id]||{};return`<div class="box ocard"><div class="oh"><b>${esc(x?x.name:'Boutique')} · ${esc(b.target==='shop'?'boutique':p?p.name:'article supprimé')}</b><span class="pill ${st[0]}">${esc(st[1])}</span></div>
+<div class="boc">${p?art(p,'boa'):x?dot(x,true):''}<div><p class="small">${esc(b.packName||'')} · ${plural(b.days,'jour')} · <b class="num">${money(b.price)}</b> · ${esc((b.nets||[]).map(k=>NETS[k]||k).join(', '))}</p><p class="small mut">Demandé le ${fdt(b.created)}${b.start?' · du '+fdt(b.start)+' au '+fdt(b.end):''}</p>${b.note?`<p class="small">« ${esc(b.note)} »</p>`:''}${b.results?`<p class="small"><b>Résultats :</b> ${esc(b.results)}</p>`:''}${b.reason?`<p class="small"><b>Motif :</b> ${esc(b.reason)}</p>`:''}
+<p class="small"><button class="link" data-act="share" data-t="${b.target==='shop'?'shop':'prod'}" data-id="${esc(b.target==='shop'?b.shopId:b.pid)}">Lien et visuel à publier</button></p></div></div>
+${can&&b.status==='demande'?`<div class="acts"><button class="btn sm pri" data-act="bolaunch" data-id="${esc(b.id)}">Lancer le boost</button><input id="bo-r-${esc(b.id)}" data-bind="bof.${esc(b.id)}.reason" value="${esc(f.reason||'')}" placeholder="Motif du refus" aria-label="Motif du refus"><button class="btn sm" data-act="borefuse" data-id="${esc(b.id)}">Refuser et rembourser</button></div>`:''}
+${can&&b.status==='en_cours'?`<div class="acts"><input id="bo-x-${esc(b.id)}" data-bind="bof.${esc(b.id)}.results" value="${esc(f.results||'')}" placeholder="Résultats : portée, clics, messages…" aria-label="Résultats du boost"><button class="btn sm" data-act="bodone" data-id="${esc(b.id)}">Clôturer</button></div>`:''}</div>`}).join('')}</div>`:emptyBox('Aucune demande de boost pour l’instant.')}
+<div class="box form"><h2 style="margin:0">Formules de boost</h2><p class="mut small">Prix payés par les boutiques. Modifiables dans Forfaits et réglages.</p><p>${bpacks().map(x=>`<span class="pill">${esc(x.n)} · ${plural(x.days,'jour')} · ${money(x.price)}</span>`).join(' ')}</p></div>`;
+};
 AM.livraisons=()=>{
   const act=S.orders.filter(o=>o.liv&&!['livree','annulee'].includes(o.status)).sort((a,b)=>b.created-a.created),run=act.filter(o=>['acceptee','enroute'].includes(o.liv.st)),none=act.filter(o=>o.liv.st==='aucun');
   const A=S.agents.filter(a=>a.status!=='suspendu'),wk=S.orders.filter(o=>o.liv&&o.liv.st==='validee'&&(o.liv.validatedAt||0)>Date.now()-7*DAY);
@@ -2624,7 +2785,7 @@ AM.finances=()=>{
   const mx=Math.max(1,...months.map(x=>x.t)),del=comDel(),all=revIn(0,Date.now()+1);
   const byPlan=PLAN_ORDER.map(k=>{const ids=S.shops.filter(x=>pk(x)===k).map(x=>x.id);return{k,c:sum(del.filter(o=>ids.includes(o.shopId)),o=>o.commission),a:Math.abs(sum(S.wallet.filter(w=>w.type==='abonnement'&&ids.includes(w.shopId)),w=>w.amount)),n:ids.length}});
   const rows=S.shops.map(x=>{const d=del.filter(o=>o.shopId===x.id);return{x,n:d.length,g:sum(d,o=>o.total),c:sum(d,o=>o.commission),a:Math.abs(sum(S.wallet.filter(w=>w.type==='abonnement'&&w.shopId===x.id),w=>w.amount))}}).sort((p,q)=>q.c+q.a-p.c-p.a);
-  return`<div class="oh"><div><h2>Finances</h2><p class="mut small">Depuis le lancement : ${money(all.t)} de revenus, dont ${money(all.c)} de commissions et ${money(all.s)} d’abonnements.</p></div><button class="btn pri" data-act="exportCsv">${IC('down')}Exporter les ventes (CSV)</button></div>
+  return`<div class="oh"><div><h2>Finances</h2><p class="mut small">Depuis le lancement : ${money(all.t)} de revenus, dont ${money(all.c)} de commissions, ${money(all.s)} d’abonnements et ${money(all.b)} de boosts.</p></div><button class="btn pri" data-act="exportCsv">${IC('down')}Exporter les ventes (CSV)</button></div>
 <div class="box"><h2>Revenus par mois</h2><div class="legend"><span><i style="background:var(--cob)"></i>Commissions</span><span><i style="background:var(--yel)"></i>Abonnements</span></div>
 <div class="rows" style="gap:8px">${months.map(x=>`<div class="brow"><span class="mut">${new Date(x.a).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</span><div class="sb"><i style="width:${x.c/mx*100}%;background:var(--cob)"></i><i style="width:${x.s/mx*100}%;background:var(--yel)"></i></div><span class="num">${money(x.t)}</span></div>`).join('')}</div></div>
 <div class="kpis">${kpi('Litiges avancés par BNB',money(sum(S.recov,r=>r.refund)),'commissions annulées : '+money(sum(S.recov,r=>r.comRefund)))}${kpi('Repris sur les ventes',money(sum(S.recov,r=>r.recovered)),'reste '+money(r2(sum(S.recov,r=>r.amount)-sum(S.recov,r=>r.recovered))))}</div>
@@ -2733,7 +2894,7 @@ AM.bnbpay=()=>{
   const rv=revIn(0,Date.now()+1),due=sum(S.shops,x=>Math.max(0,balance(x.id))),debt=sum(S.shops,x=>Math.min(0,balance(x.id)));
   return`<div class="oh"><div><h2>Portefeuille BNB · sécurité Stellar</h2><p class="mut small">Le portefeuille de la plateforme : séquestre des paiements, co-signature des gros retraits et contrôle des empreintes. Les paiements des clients arrivent par l’agrégateur Vippi ; les retraits des boutiques repartent par Vippi.</p></div><span class="pill ${badN?'bad':'ok'}">${IC(badN?'alert':'shield')}${badN?badN+' opération(s) altérée(s)':'Registre intact'}</span></div>
 <div class="box bnbw"><div class="oh"><h2 style="margin:0">Portefeuille BNB</h2><span class="pill">${IC('shield')}Sécurisé par Stellar</span></div>
-<div class="bnbf"><div><span>Revenus de BNB</span><b class="num">${money(rv.c+rv.s)}</b><small>${money(rv.c)} de commissions · ${money(rv.s)} d’abonnements</small></div><div><span>Dû aux boutiques</span><b class="num">${money(due)}</b><small>soldes à reverser par Vippi${debt<0?' · '+money(-debt)+' à reprendre':''}</small></div></div>
+<div class="bnbf"><div><span>Revenus de BNB</span><b class="num">${money(rv.t)}</b><small>${money(rv.c)} de commissions · ${money(rv.s)} d’abonnements · ${money(rv.b)} de boosts</small></div><div><span>Dû aux boutiques</span><b class="num">${money(due)}</b><small>soldes à reverser par Vippi${debt<0?' · '+money(-debt)+' à reprendre':''}</small></div></div>
 <ol class="flow"><li><b>Client</b><span>paie en Mobile Money</span></li><li><b>Vippi</b><span>encaisse pour BNB</span></li><li><b>Portefeuille BNB</b><span>séquestre jusqu’à la livraison, commission</span></li><li><b>Vippi</b><span>reverse à la boutique</span></li></ol></div>
 <div class="kpis">${kpi('Fonds en séquestre',money(escT),allE.length+' commande(s)',1)}${kpi('Retraits à co-signer',PW.length,money(Math.abs(sum(PW,w=>w.amount)))+' au total')}${kpi('Séquestres en retard',lateEscrow().length,'plus de '+X.escrowDays+' jours')}${kpi('Opérations vérifiées',okN+' / '+S.wallet.length,'empreintes SHA-256')}</div>
 <div class="box"><h2>Retraits à co-signer</h2>${PW.length?`<table class="stack"><thead><tr><th>Boutique</th><th>Retrait</th><th>Demandé le</th><th class="r">Montant</th><th></th></tr></thead><tbody>${PW.map(w=>`<tr><td data-l="Boutique"><b>${esc((shopById(w.shopId)||{}).name)}</b></td><td data-l="Retrait">${esc(w.label)}</td><td data-l="Demandé le" class="num">${fdt(w.created)}</td><td data-l="Montant" class="r num">${money(Math.abs(w.amount))}</td><td><span class="acts"><button class="btn sm pri" data-act="cosign" data-id="${esc(w.id)}" data-k="ok">Co-signer</button><button class="btn sm" data-act="cosign" data-id="${esc(w.id)}" data-k="no">Refuser</button></span></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucun retrait n’attend de co-signature.</p>'}</div>
@@ -2743,7 +2904,7 @@ AM.bnbpay=()=>{
 };
 function dataBox(){const n=COLS.reduce((t,c)=>t+(S[c]||[]).length,0);return`<div class="box"><h2>Données de la plateforme</h2><p class="mut small">${plural(n,'enregistrement')} au total. L’export JSON contient toutes les collections et les réglages : il sert de sauvegarde et s’importe dans la version locale (installation MySQL).</p><div class="acts"><button class="btn" data-act="exportAll"${ui.arole==='super'?'':' disabled'}>${IC('down')}Exporter toutes les données (JSON)</button></div>${ui.arole==='super'?'':'<p class="small mut">Réservé au super-admin.</p>'}</div>`}
 AM.reglages=()=>{
-  if(!ui.cfg){ui.cfg=clone(cfg());PLAN_ORDER.forEach(k=>{if(ui.cfg.plans[k].maxShops==null)ui.cfg.plans[k].maxShops=MAXS[k]});ui.cfg.recover=Object.assign({},rcf());ui.cfg.stellar=Object.assign({},stc());ui.cfg.announce=Object.assign({text:'',active:false},cfg().announce||{});ui.cfg.support=Object.assign({phone:supportPhone()},cfg().support||{})}
+  if(!ui.cfg){ui.cfg=clone(cfg());PLAN_ORDER.forEach(k=>{if(ui.cfg.plans[k].maxShops==null)ui.cfg.plans[k].maxShops=MAXS[k]});ui.cfg.recover=Object.assign({},rcf());ui.cfg.stellar=Object.assign({},stc());ui.cfg.announce=Object.assign({text:'',active:false},cfg().announce||{});ui.cfg.support=Object.assign({phone:supportPhone()},cfg().support||{});ui.cfg.boost={packs:clone(bpacks())};ui.cfg.publicUrl=cfg().publicUrl||''}
   const c=ui.cfg;
   return`<div><h2>Forfaits et réglages</h2><p class="mut small">Ces réglages s’appliquent à toutes les boutiques. Les commandes déjà passées gardent leur taux.</p></div>
 <div class="box form"><h3>Forfaits et commissions</h3><div class="scroll"><table><thead><tr><th>Forfait</th><th>Prix $ / 30 j</th><th>Commission %</th><th>Établissements max</th><th>Articles max par établissement</th><th>Utilisateurs max par établissement</th></tr></thead><tbody>${PLAN_ORDER.map(k=>`<tr><td><b>${esc(c.plans[k].name)}</b></td>${[['price','Prix'],['commission','Commission'],['maxShops','Établissements max'],['maxProducts','Articles max'],['maxUsers','Utilisateurs max']].map(([f,n])=>`<td><input id="cf-${k}-${f}" type="number" min="0" step="any" data-bind="cfg.plans.${k}.${f}" value="${esc(c.plans[k][f])}" aria-label="${n} ${esc(c.plans[k].name)}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mut small">0 = illimité.</p></div>
@@ -2751,6 +2912,8 @@ AM.reglages=()=>{
 <p class="mut small">La Banque centrale du Congo prévoit d’interdire les paiements en espèces en devises étrangères à partir du 9 avril 2027 : passez l’affichage en francs congolais le moment venu.</p></div>
 <div class="box form"><h3>Portefeuille BNB et Stellar</h3><div class="grid2"><label class="f">Validation BNB des retraits au-dessus de ($)<input id="cf-cos" type="number" min="0" data-bind="cfg.stellar.cosignAbove" value="${esc(c.stellar.cosignAbove)}"></label><label class="f">Séquestre : remboursement après (jours)<input id="cf-esc" type="number" min="1" data-bind="cfg.stellar.escrowDays" value="${esc(c.stellar.escrowDays)}"></label></div></div>
 <div class="box form"><h3>Litiges : reprise des remboursements</h3><p class="mut small">BNB rembourse le client tout de suite, puis reprend la somme sur les ventes suivantes de la boutique, vente après vente.</p><div class="grid3"><label class="f">Retenue maximale par vente (%)<input id="cf-rp" type="number" min="1" max="50" data-bind="cfg.recover.pct" value="${esc(c.recover.pct)}"></label><label class="f">Reprendre sur<select id="cf-rs" data-bind="cfg.recover.scope">${opts([['articles','Les articles concernés'],['boutique','Toutes les ventes de la boutique']],c.recover.scope)}</select></label><label class="f">Élargir à toute la boutique après (jours)<input id="cf-rf" type="number" min="1" data-bind="cfg.recover.fallbackDays" value="${esc(c.recover.fallbackDays)}"></label></div></div>
+<div class="box form"><h3>Liens partagés et boosts</h3><label class="f">Adresse publique du site<input id="cf-url" data-bind="cfg.publicUrl" value="${esc(c.publicUrl||'')}" placeholder="https://www.boutiquendebiso.cd/" inputmode="url"></label><p class="mut small">Utilisée pour les liens de boutique et d’article partagés sur les réseaux. Vide : l’adresse actuelle du navigateur.</p>
+<div class="scroll"><table><thead><tr><th>Formule</th><th>Jours</th><th>Prix $</th></tr></thead><tbody>${c.boost.packs.map((x,i)=>`<tr><td><input id="cf-bn${i}" data-bind="cfg.boost.packs.${i}.n" value="${esc(x.n)}" aria-label="Nom de la formule ${i+1}"></td><td><input id="cf-bd${i}" type="number" min="1" data-bind="cfg.boost.packs.${i}.days" value="${esc(x.days)}" aria-label="Jours formule ${i+1}"></td><td><input id="cf-bp${i}" type="number" min="0" step="0.5" data-bind="cfg.boost.packs.${i}.price" value="${esc(x.price)}" aria-label="Prix formule ${i+1}"></td></tr>`).join('')}</tbody></table></div></div>
 <div class="box form"><h3>Contact affiché aux visiteurs</h3><label class="f">Numéro « Besoin d’aide ? » de la page de démo<input id="cf-sup" data-bind="cfg.support.phone" inputmode="tel" value="${esc(c.support.phone)}" placeholder="+243 …"></label><p class="mut small">Remplacez le numéro de démonstration par le vrai numéro du support BNB avant de partager la page.</p></div>
 <div class="box form"><h3>Message à toutes les boutiques</h3><label class="f">Texte affiché en haut de chaque espace boutique<textarea id="cf-ann" data-bind="cfg.announce.text" maxlength="280" placeholder="Ex. : maintenance du paiement Mobile Money dimanche de 6 h à 8 h.">${esc(c.announce.text)}</textarea></label><label class="chk"><input id="cf-anon" type="checkbox" data-bind="cfg.announce.active"${c.announce.active?' checked':''}> Afficher le message</label></div>
 <div><button class="btn pri" data-act="cfgsave">Enregistrer les réglages</button></div>
@@ -2789,6 +2952,7 @@ function vModal(){
 <div class="charte">${[['Les commerçants s’engagent à',['Afficher le vrai prix, sans frais cachés','Tenir le stock à jour','Montrer des photos et des descriptions conformes à l’article livré','Répondre aux messages des clients','Ne jamais demander de paiement en dehors de BNB','Livrer dans les délais annoncés']],['BNB s’engage à',['Vérifier les documents de chaque établissement avant sa mise en ligne','Bloquer les paiements Mobile Money jusqu’à la livraison','Rembourser le client quand une réclamation est fondée','Publier uniquement des avis de clients livrés','Conserver les échanges pour trancher les litiges','Retirer les articles contrefaits ou trompeurs']],['Les acheteurs s’engagent à',['Commander avec un vrai numéro de téléphone','Payer sur BNB ou à la livraison','Signaler un problème honnêtement, preuves à l’appui','Noter une boutique selon leur expérience réelle']]].map(([t,L])=>`<div class="box"><h3>${t}</h3><ul class="guar">${L.map(x=>`<li><span>${x}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
   if(m.k==='report'){const r=ui.rep,p=prodById(r.pid);if(!p)return'<p>Article introuvable.</p>';return`<h2 style="padding-right:40px">Signaler cet article</h2><div class="pcell" style="margin:12px 0">${art(p,'mini')}<span><b>${esc(p.name)}</b><br><span class="mut small">${esc((shopById(p.shopId)||{}).name)}</span></span></div><div class="form"><div class="rows" style="gap:8px">${RREASONS.map(x=>`<label class="opt"><input type="radio" name="rep" value="${esc(x)}" data-bind="rep.reason"${r.reason===x?' checked':''}><span>${x}</span></label>`).join('')}</div><label class="f">Ce que vous avez constaté<textarea id="rep-t" data-bind="rep.text" placeholder="Décrivez le problème">${esc(r.text)}</textarea></label><label class="f">Votre téléphone (facultatif, pour que BNB vous recontacte)<input id="rep-p" data-bind="rep.phone" inputmode="tel" value="${esc(r.phone)}"></label><p class="mut small">L’équipe de modération BNB examine chaque signalement. La boutique ne voit pas qui l’a envoyé.</p><div class="acts"><button class="btn danger" data-act="repsend">Envoyer le signalement</button><button class="btn" data-act="close">Annuler</button></div></div>`}
   if(m.k==='pw')return vPw();
+  if(m.k==='share')return vShare();
   if(m.k==='devis')return vDevis();
   return'';
 }
@@ -2843,7 +3007,7 @@ function setp(path,val){
 /* ---------- actions ---------- */
 const cur=()=>shopById(ui.shopId);
 const ACT={
-  go:d=>{ui.view=d.v;ui.drawer=false;ui.modal=null;if(location.hash!=='#'+d.v)location.hash=d.v;scrollTo(0,0);render()},
+  go:d=>{if(d.v==='vitrine'){location.hash='b/'+d.id;return}ui.view=d.v;ui.drawer=false;ui.modal=null;if(location.hash!=='#'+d.v)location.hash=d.v;scrollTo(0,0);render()},
   cart:()=>{ui.drawer=true;ui.placed=null;ui.modal=null;render()},
   closeD:()=>{ui.drawer=false;render()},
   close:()=>{ui.modal=null;render()},
@@ -2912,7 +3076,7 @@ const ACT={
     const A=acctOf(x),rest=shopsOf(A).filter(y=>y.id!==x.id);if(!rest.length)return;
     for(const t of S.team.filter(t=>t.shopId===x.id))await del('team',t.id);
     if(await del('shops',x.id)){if(ui.shopId===x.id)ui.shopId=rest[0].id;toast('Demande annulée : '+x.name+' est retiré du compte.')}},
-  pnew:()=>{const s=cur();if(!guard(s))return;ui.pe=s.type==='quincaillerie'?{isNew:true,name:'',cat:'materiaux',kind:'ciment',color:'#9ca3af',wax:false,price:'',desc:'',unit:'pièce',ref:'',brand:'',loc:'',weight:'',min:'5',supplierId:'',variants:[{s:'',c:'',p:'',k:'',q:1}],published:true}:{isNew:true,name:'',cat:'femme',kind:'robe',color:'#1f3fd6',wax:false,price:'',desc:'',variants:[{s:'M',c:'',q:1}],published:true};ui.modal={k:'pedit'};render()},
+  pnew:()=>{const s=cur();if(!guard(s))return;ui.pe=s.type==='quincaillerie'?{isNew:true,name:'',cat:'materiaux',kind:'ciment',color:'#9ca3af',wax:false,price:'',desc:'',unit:'pièce',ref:'',brand:'',loc:'',weight:'',min:'5',supplierId:'',variants:[{s:'',c:'',p:'',k:'',q:1}],photos:[],published:false}:{isNew:true,name:'',cat:'femme',kind:'robe',color:'#1f3fd6',wax:false,price:'',desc:'',variants:[{s:'M',c:'',q:1}],photos:[],published:false};ui.modal={k:'pedit'};render()},
   pedit:d=>{const p=prodById(d.id);if(!p)return;ui.pe=Object.assign(clone(p),{isNew:false});ui.modal={k:'pedit',id:d.id};render()},
   pvadd:()=>{const f=ui.pe.variants[0]||{};ui.pe.variants.push(f.p!==undefined?{s:'',c:f.c==='—'?'':(f.c||''),p:'',k:'',q:1}:{s:'',c:f.c||'',q:1});render()},
   pvdel:d=>{ui.pe.variants.splice(+d.i,1);render()},
@@ -2926,8 +3090,13 @@ const ACT={
       if(!name||!(price>0)||!variants.length)return toast('Nom, prix et au moins une taille sont obligatoires.');
       p={id:pe.id||uid('p'),shopId:s.id,name,cat:pe.cat,kind:pe.kind,color:hex(pe.color),wax:!!pe.wax,price,desc:String(pe.desc||'').trim(),variants,published:!!pe.published,created:pe.created||Date.now()}}
     if(pe.gros)p.gros=pe.gros;if(pe.blocked)p.blocked=pe.blocked;
-    if(await put('products',p)){ui.modal=null;toast(pe.isNew?'Article ajouté'+(p.published&&!p.blocked&&visible(s)?' et publié sur le Market.':'.'):'Article enregistré.')}},
-  ppub:async d=>{const s=cur();if(!guard(s))return;const p=prodById(d.id);if(!p)return;const np=clone(p);np.published=!np.published;await put('products',np)},
+    if(pe.upl)return toast('Patientez : des photos sont encore en cours d’envoi.');
+    p.photos=photosOf(pe);const noPh=p.published&&!p.photos.length;if(noPh)p.published=false;
+    if(await put('products',p)){ui.modal=null;toast(noPh?'Article enregistré, mais pas publié : ajoutez une photo pour le mettre en vente sur le Market.':pe.isNew?'Article ajouté'+(p.published&&!p.blocked&&visible(s)?' et publié sur le Market.':'.'):'Article enregistré.')}},
+  phmain:d=>{const pe=ui.pe;if(!pe||!pe.photos)return;const L=photosOf(pe),i=+d.i;if(!L[i])return;pe.photos=[L[i],...L.filter((x,j)=>j!==i)];render()},
+  phdel:d=>{const pe=ui.pe;if(!pe||!pe.photos)return;pe.photos=photosOf(pe).filter((x,j)=>j!==+d.i);if(!pe.photos.length)pe.published=false;render()},
+  gal:d=>{ui.gi=ui.gi||{};ui.gi[d.id]=+d.i;render()},
+  ppub:async d=>{const s=cur();if(!guard(s))return;const p=prodById(d.id);if(!p)return;if(!p.published&&!photosOf(p).length)return toast('Ajoutez d’abord une photo de l’article (bouton Modifier) pour le publier sur le Market.');const np=clone(p);np.published=!np.published;await put('products',np)},
   tadd:d=>{const p=prodById(d.id),i=+d.i;if(!p)return;const l=ui.ticket.find(x=>x.pid===p.id&&x.vi===i);if(l){if(l.q<p.variants[i].q)l.q++}else ui.ticket.push({pid:p.id,vi:i,q:1});render()},
   tq:d=>{const l=ui.ticket[+d.i];if(!l)return;const v=prodById(l.pid).variants[l.vi];l.q=Math.min(v.q,l.q+ +d.d);if(l.q<1)ui.ticket.splice(+d.i,1);render()},
   tpay:async()=>{const s=cur();if(!guard(s)||ui.busy)return;const items=ui.ticket.map(l=>{const p=prodById(l.pid),v=p.variants[l.vi];return{pid:p.id,name:p.name,s:String(v.s),c:v.c,q:l.q,u:unitPrice(p,l.q,l.vi)}});if(!items.length)return;
@@ -2977,6 +3146,22 @@ const ACT={
   exportAll:async()=>{if(ui.arole!=='super')return toast('Réservé au super-admin.');const o={format:'bnb-export',version:1,exportedAt:Date.now(),config:S.config,collections:{}};COLS.forEach(c=>o.collections[c]=S[c]);const json=JSON.stringify(o),fn='bnb-export-'+new Date().toISOString().slice(0,10)+'.json';
     if(dl){try{await dl.save({filename:fn,data:json});toast('Export enregistré : '+fn+'.');return}catch(e){if(e&&e.code==='declined')return toast('Export annulé.')}}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Export téléchargé : '+fn+'.')}catch(e){toast('Export indisponible dans cette vue.')}},
+  share:d=>{ui.modal={k:'share',t:d.t,id:d.id};render()},
+  shcopy:async()=>{const el=document.getElementById('sh-url');if(!el)return;try{await navigator.clipboard.writeText(el.value);toast('Lien copié.')}catch(e){el.select();try{document.execCommand('copy');toast('Lien copié.')}catch(e2){toast('Copiez le lien affiché (appui long).')}}},
+  shnative:async()=>{const d=shareData(ui.modal.t,ui.modal.id);if(!d||!navigator.share)return;try{await navigator.share({title:d.title,text:d.text,url:d.url})}catch(e){}},
+  shimg:async x=>{const d=shareData(ui.modal.t,ui.modal.id);if(!d)return;toast('Préparation du visuel…');try{const b=await shareVisual(d,x.f);const fn=(d.isP?d.p.name:d.x.name).replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,50)+(x.f==='st'?' story':'')+'.png';
+    if(navigator.canShare&&matchMedia('(pointer:coarse)').matches){const file=new File([b],fn,{type:'image/png'});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:d.title,text:d.text+' '+d.url});return}catch(e){}}}
+    if(await saveBlob(b,fn))toast('Visuel prêt : '+fn+'.')}catch(e){toast('Impossible de créer le visuel ici.')}},
+  bonet:d=>{const L=ui.bo.nets,i=L.indexOf(d.k);if(i>=0)L.splice(i,1);else L.push(d.k);render()},
+  bopack:d=>{ui.bo.pack=d.k;render()},
+  boask:async()=>{const s=cur(),bo=ui.bo;if(!guard(s))return;const pk=bpacks().find(x=>x.id===bo.pack)||bpacks()[0];if(!bo.nets.length)return toast('Choisissez au moins un réseau.');if(balance(s.id)<pk.price)return toast('Solde insuffisant : rechargez votre portefeuille Vippi.');
+    const isP=bo.target!=='shop',p=isP?prodById(bo.target):null;if(isP&&(!p||!photosOf(p).length))return toast('Cet article doit être publié avec une photo.');
+    const now=Date.now(),id=uid('bo');if(!await addTx({id:uid('w'),shopId:s.id,created:now,type:'boost',label:'Boost '+pk.n+' ('+plural(pk.days,'jour')+') · '+(isP?p.name:s.name),amount:-pk.price,ref:id}))return;
+    if(await put('boosts',{id,shopId:s.id,target:isP?'prod':'shop',pid:isP?p.id:'',nets:bo.nets.slice(),pack:pk.id,packName:pk.n,days:pk.days,price:pk.price,note:String(bo.note||'').trim().slice(0,400),status:'demande',created:now})){ui.bo.note='';toast('Demande envoyée : '+money(pk.price)+' prélevés. BNB lance le boost après vérification.')}},
+  bocancel:async d=>{const s=cur(),b=S.boosts.find(x=>x.id===d.id);if(!guard(s)||!b||b.status!=='demande')return;const nb=clone(b);nb.status='annule';nb.closedAt=Date.now();if(await put('boosts',nb)){await addTx({id:uid('w'),shopId:b.shopId,created:Date.now(),type:'boost_rembourse',label:'Remboursement du boost annulé',amount:+b.price,ref:b.id});toast('Boost annulé : '+money(b.price)+' remboursés sur votre portefeuille.')}},
+  bolaunch:async d=>{const b=S.boosts.find(x=>x.id===d.id);if(!b||b.status!=='demande')return;const now=Date.now(),nb=clone(b);Object.assign(nb,{status:'en_cours',start:now,end:now+b.days*DAY,by:me()});if(await put('boosts',nb)){audit('Boost lancé',(shopById(b.shopId)||{}).name||b.shopId,b.packName+' · '+money(b.price));toast('Boost lancé jusqu’au '+fdt(nb.end)+'.')}},
+  borefuse:async d=>{const b=S.boosts.find(x=>x.id===d.id),f=(ui.bof||{})[d.id]||{};if(!b||b.status!=='demande')return;if(!String(f.reason||'').trim())return toast('Indiquez le motif du refus.');const nb=clone(b);Object.assign(nb,{status:'refuse',reason:String(f.reason).trim().slice(0,300),closedAt:Date.now(),by:me()});if(await put('boosts',nb)){await addTx({id:uid('w'),shopId:b.shopId,created:Date.now(),type:'boost_rembourse',label:'Remboursement du boost refusé',amount:+b.price,ref:b.id});audit('Boost refusé',(shopById(b.shopId)||{}).name||b.shopId,nb.reason);toast('Boost refusé : la boutique est remboursée.')}},
+  bodone:async d=>{const b=S.boosts.find(x=>x.id===d.id),f=(ui.bof||{})[d.id]||{};if(!b||b.status!=='en_cours')return;const nb=clone(b);Object.assign(nb,{status:'termine',results:String(f.results||'').trim().slice(0,300),closedAt:Date.now(),end:Math.min(b.end||Date.now(),Date.now())});if(await put('boosts',nb)){audit('Boost clôturé',(shopById(b.shopId)||{}).name||b.shopId,nb.results);toast('Boost clôturé.')}},
   demoGo:()=>{ui.modal=null;ui.drawer=false;ui.chat=null;ui.side=false;if(location.hash!=='#demo')location.hash='demo';else{route();render()}scrollTo(0,0)},
   dmprivacy:()=>{ui.modal={k:'dmprivacy'};render()},
   dmreset:()=>{ui.dmDone='';ui.dm={name:'',email:'',country:ui.dm.country,phone:'',type:'detail',size:'1',ok:false};render()},
@@ -3091,10 +3276,15 @@ const ACT={
     const w=S.wallet.filter(x=>x.type==='commission'&&x.fp).sort((a,b)=>b.created-a.created)[0];if(!w)return toast('Aucune commission à falsifier.');
     const i=S.wallet.indexOf(w),fake=clone(w);fake.amount=r2(w.amount/10);S.wallet[i]=fake;ui.fraud={id:w.id,old:w};toast('Simulation locale : une commission de '+(shopById(w.shopId)||{}).name+' a été réduite. L’alerte apparaît.');render()},
   cfgsave:async()=>{const c=clone(ui.cfg);c.rate=Math.max(1,+c.rate||1);c.grace=Math.max(0,Math.floor(+c.grace||0));PLAN_ORDER.forEach(k=>{['price','commission','maxProducts','maxUsers'].forEach(f=>c.plans[k][f]=Math.max(0,+c.plans[k][f]||0));c.plans[k].maxShops=Math.max(0,Math.floor(+c.plans[k].maxShops||0))});const cs=c.stellar||{};c.stellar={cosignAbove:Math.max(0,+cs.cosignAbove||0),escrowDays:Math.max(1,Math.floor(+cs.escrowDays||14))};c.support={phone:String((c.support||{}).phone||'').trim().slice(0,32)||supportPhone()};
-    const rr=c.recover||{};c.recover={pct:Math.min(50,Math.max(1,+rr.pct||30)),scope:rr.scope==='boutique'?'boutique':'articles',fallbackDays:Math.max(1,Math.floor(+rr.fallbackDays||30))};const an=c.announce||{};c.announce={text:String(an.text||'').trim().slice(0,280),active:!!an.active&&!!String(an.text||'').trim()};
+    const rr=c.recover||{};c.recover={pct:Math.min(50,Math.max(1,+rr.pct||30)),scope:rr.scope==='boutique'?'boutique':'articles',fallbackDays:Math.max(1,Math.floor(+rr.fallbackDays||30))};const pu=String(c.publicUrl||'').trim();c.publicUrl=/^https?:\/\//i.test(pu)?pu.slice(0,300):'';c.boost={packs:((c.boost||{}).packs||DEFPACKS).map((x,i)=>({id:x.id||'k'+i,n:String(x.n||'Formule').trim().slice(0,40),days:Math.max(1,Math.floor(+x.days||1)),price:Math.max(0,r2(+x.price||0))}))};const an=c.announce||{};c.announce={text:String(an.text||'').trim().slice(0,280),active:!!an.active&&!!String(an.text||'').trim()};
     if(await putCfg(c)){ui.cfg=null;await audit('Réglages modifiés','Plateforme','Pro '+c.plans.pro.commission+' %, Essentiel '+c.plans.essentiel.commission+' %, Entreprise '+c.plans.entreprise.commission+' %'+(c.announce.active?' · message aux boutiques':''));toast('Réglages enregistrés.')}}
 };
 const CH={
+  phpick:async el=>{const pe=ui.pe,s=cur();if(!pe||!s)return;const files=[...(el.files||[])];el.value='';if(!files.length)return;
+    pe.photos=photosOf(pe);const room=PHMAX-pe.photos.length-(pe.upl||0);if(room<=0)return toast(PHMAX+' photos au plus par article.');
+    const L=files.slice(0,room);pe.upl=(pe.upl||0)+L.length;render();let bad=0,why='';
+    for(const f of L){try{if(f.size>25*1024*1024)throw new Error('Photo trop lourde (25 Mo au plus).');const ph=await uploadPhoto(await shrink(f),s);if(ui.pe===pe){pe.photos.push(ph);if(pe.isNew&&pe.photos.length===1)pe.published=true}}catch(e){bad++;why=e&&e.message&&!/decode|encode/.test(e.message)?e.message:'choisissez une image JPG, PNG ou WebP.'}finally{pe.upl--;render()}}
+    if(bad)toast((bad>1?bad+' photos n’ont pas pu être envoyées : ':'Photo non envoyée : ')+why);else if(files.length>room)toast(PHMAX+' photos au plus par article : les suivantes ont été ignorées.')},
   fsegsel:el=>{ui.f.seg=el.value;ui.f.cat='';ui.f.size='';ui.mkN=24;if(ui.view!=='market'){ui.view='market';if(location.hash!=='#market')location.hash='market'}render()},
   pickEtSel:el=>{if(el.value==='__add'){ACT.etnew();return}ACT.pickEt({id:el.value})},
   pickAcct:el=>{if(LOCAL&&!(ui.me&&ui.me.kind==='admin'))return;const A=acctAny(el.value),E=shopsOf(A);if(!E.length)return;ui.shopId=(E.find(x=>x.status!=='refusee')||E[0]).id;ui.mod='tableau';ui.ticket=[];ui.set=null;ui.gros={};render()},
@@ -3109,12 +3299,12 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&(document.activeElement.id==='lg-id'||document.activeElement.id==='lg-pw')){e.preventDefault();ACT.lgin({s:ui.view});return}if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='f-q'){e.preventDefault();ACT.toarts();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&document.getElementById('g-q')){e.preventDefault();document.getElementById('g-q').focus();return}if(e.key==='Escape'&&ui.gq&&document.activeElement&&document.activeElement.id==='g-q'){ui.gq='';render();return}if(e.key==='Escape'&&ui.side&&!ui.modal){ui.side=false;render();return}if(e.key==='Escape'&&(ui.modal||ui.drawer||ui.chat)){if(ui.modal)ui.modal=null;else if(ui.chat)ui.chat=null;else ui.drawer=false;render()}if(e.key==='Enter'&&!e.shiftKey&&e.target&&(e.target.id==='c-msg'||e.target.id==='m-rep')){e.preventDefault();const b=e.target.id==='c-msg'?document.querySelector('[data-act=csend]'):document.querySelector('[data-act=mreply]');if(b)b.click()}});
 const curP=()=>prodById(ui.modal&&ui.modal.k==='product'?ui.modal.id:ui.pid);
 function markReadC(){const c=ui.chat,b=ui.buyer;if(!c||c.list||!b)return;const th=thId(c.shopId,b.phone);S.msgs.filter(m=>m.thread===th&&m.from==='shop'&&!m.readC).forEach(m=>put('msgs',Object.assign(clone(m),{readC:true})))}
-function route(){const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('a/')){ui.view='article';ui.pid=h.slice(2);return}ui.view=['market','pro','console','demo','creer','livbnb'].includes(h)?h:'market'}
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('a/')){ui.view='article';ui.pid=h.slice(2);return}if(h.startsWith('b/')){ui.view='market';ui.f=Object.assign(blankF(),{shop:h.slice(2)});ui.mkN=24;setTimeout(()=>{const a=document.getElementById('arts');if(a)a.scrollIntoView({block:'start'})},450);return}ui.view=['market','pro','console','demo','creer','livbnb'].includes(h)?h:'market'}
 addEventListener('hashchange',()=>{const was=ui.view+ui.pid;route();if(ui.view+ui.pid!==was&&ui.view==='article')scrollTo(0,0);render()});
 
 /* ---------- boot ---------- */
 function startMemo(){
-  const sh=Date.now()-SEED.seedNow,fix=o=>{['created','paidUntil','due','t','closedAt','receivedAt','validUntil','replyAt'].forEach(k=>{if(typeof o[k]==='number')o[k]+=sh});(o.hist||[]).forEach(h=>h.t+=sh);if(o.liv){['offeredAt','acceptedAt','takenAt','rcvAt','validatedAt'].forEach(k=>{if(typeof o.liv[k]==='number')o.liv[k]+=sh});(o.liv.log||[]).forEach(h=>h.t+=sh)}return o};
+  const sh=Date.now()-SEED.seedNow,fix=o=>{['created','paidUntil','due','t','closedAt','receivedAt','validUntil','replyAt','start','end'].forEach(k=>{if(typeof o[k]==='number')o[k]+=sh});(o.hist||[]).forEach(h=>h.t+=sh);if(o.liv){['offeredAt','acceptedAt','takenAt','rcvAt','validatedAt'].forEach(k=>{if(typeof o.liv[k]==='number')o.liv[k]+=sh});(o.liv.log||[]).forEach(h=>h.t+=sh)}return o};
   COLS.forEach(c=>S[c]=clone(SEED[c]||[]).map(fix));S.config=clone(SEED.config);mode='memo';ui.loading=false;render();
   if(hasCrypto)(async()=>{for(const w of S.wallet){try{w.fp=await sha256hex(canon(w))}catch(e){}}render()})();
 }
@@ -3128,6 +3318,7 @@ async function boot(){
   if(!d){startMemo();return}
   db=d;mode='live';if(LOCAL){ui.me=BNB_LOCAL.me();const chk=m=>{ui.me=m;if(ui.lv.in&&(!m||m.agentId!==ui.lv.in)){ui.lv.in='';try{localStorage.removeItem('bnb.agent')}catch(e){}}};chk(ui.me);BNB_LOCAL.onAuth(m=>{chk(m);render()})}render();
   C.use('downloads').then(x=>{dl=x}).catch(()=>{});
+  if(!LOCAL)C.use('assets').then(x=>{assets=x}).catch(()=>{});
   const timer=setTimeout(()=>{ui.slow=true;render()},10000);
   const got={};const ready=()=>{if(got.shops&&got.accounts)ui.loading=false};
   COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(x=>Object.assign({},x.data(),{id:x.id}));if(c==='shops'||c==='accounts'){got[c]=1;ready();if(c==='shops'&&!snap.metadata.fromCache){clearTimeout(timer);ui.slow=false}}render()},err=>{if(c==='shops'||c==='accounts'){got[c]=1;if(c==='shops'){clearTimeout(timer);ui.loading=false}ready()}render()}));

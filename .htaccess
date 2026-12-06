@@ -1,5 +1,5 @@
 # Boutique nde Biso : protections Apache
 Options -Indexes
-<FilesMatch "^(config\.php|config\.sample\.php|install\.lock|.*\.db)$">
+<FilesMatch "^(config\.php|config\.sample\.php|install\.lock|schema\.version|.*\.db)$">
   Require all denied
 </FilesMatch>

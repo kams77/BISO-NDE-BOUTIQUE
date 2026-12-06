@@ -4,6 +4,10 @@ install.lock
 *.db
 *.db-wal
 *.db-shm
+schema.version
+# Photos envoyées par les boutiques (données, pas du code)
+uploads/*
+!uploads/.htaccess
 # Fichier intermédiaire des sources
 sources/index.html
 .DS_Store

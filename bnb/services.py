@@ -525,10 +525,12 @@ def find_warranties(acct, q):
     qs = Warranty.objects.filter(shop__account=acct).select_related('shop', 'order', 'sale')
     if not q:
         return qs
-    d = phone9(q)
+    d = digits(q)
     cond = Q(serial__icontains=q.upper()) | Q(client__icontains=q) | Q(name__icontains=q)
     if len(d) >= 6:
-        cond |= Q(phone__contains=d[-6:])
+        # téléphones saisis avec ou sans espaces ni indicatif : comparaison sur les chiffres
+        tail = phone9(d)[-6:]
+        cond |= Q(id__in=[w.id for w in Warranty.objects.filter(shop__account=acct).only('id', 'phone') if tail in digits(w.phone)])
     return qs.filter(cond)
 
 

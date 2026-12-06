@@ -57,4 +57,4 @@ jobs:
           save(lc, '/livbnb/', 'l_agent', {'act': 'login', 'agent': a.id, 'code': a.code})
           EOF
           python /tmp/snap.py
-          cd /tmp && tar czf snap.tgz snap && echo "==SNAP==" && base64 -w0 snap.tgz && echo && echo "==FIN=="
+          cd /tmp && tar czf snap.tgz snap && echo "==SNAP==" && base64 -w 120 snap.tgz && echo && echo "==FIN=="

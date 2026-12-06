@@ -117,7 +117,7 @@ def catalogue(request):
     pool = [p for p in allp if not f['seg'] or seg_of(p) == f['seg']]
     sizes = sorted({v.size for p in pool for v in p.variants.all() if v.qty > 0 and v.size})
     brands = sorted({p.brand.strip() for p in pool if p.brand.strip()}, key=norm)
-    cat_name = dict((k, n) for k, n, *_ in C.ALLCATS).get(f['cat'], '')
+    cat_name = dict((k, n) for k, n, *_ in C.ALLCATS).get(f['cat'], '') if f['cat'] else ''
     return render(request, 'bnb/market/catalogue.html', {
         'f': f, 'items': [card_info(p) for p in out[:120]], 'count': len(out), 'sizes': sizes, 'brands': brands, 'conditions': C.CONDITIONS,
         'segments': C.SEGMENTS, 'seg_name': C.SEG_NAME.get(f['seg'], ''),

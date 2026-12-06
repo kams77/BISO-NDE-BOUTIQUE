@@ -126,7 +126,7 @@ def liv_txt(o, who='shop'):
         'enroute': f'{n} est arrivé à destination' if x['k'] >= 1 else f'{n} est en route vers ' + ('vous' if who == 'client' else o.customer_commune) + f' ({eta_txt(x["eta"])})',
         'recue': 'Vous avez confirmé la réception. Le livreur valide la livraison.' if who == 'client' else f'Le client a confirmé la réception : {n} doit valider',
         'validee': 'Livraison validée par le client et le livreur : BNB a confirmé la transaction',
-        'aucun': 'Aucun livreur disponible pour le moment',
+        'aucun': ('Aucun livreur en voiture disponible pour le moment (article encombrant)' if st == 'aucun' and o.bulky else 'Aucun livreur disponible pour le moment'),
     }.get(st, '')
 
 

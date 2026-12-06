@@ -109,13 +109,15 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .snform summary .ic{width:16px;height:16px}
 .snform .form{margin-top:8px}
 /* Garanties et SAV */
-.savg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:1100px){.savg{grid-template-columns:1fr}}
+.savg{display:grid;gap:18px}
 .savq{box-shadow:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 12px}
 .savq input{min-height:44px;color:var(--ink)}
 .savt td{vertical-align:top}
 .snfix{display:flex;gap:6px}
-.snfix input{min-height:34px;max-width:150px}
+.snfix input{min-height:34px;width:170px}
 .savc p{margin:4px 0}
 .savh{margin:8px 0;padding-left:18px;font-size:12.5px;display:grid;gap:2px}
 .savact{margin-top:6px}
+.receipt .ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.receipt .wbox>.ic{width:22px;height:22px;margin:0}
+.savt td:last-child{text-align:right}

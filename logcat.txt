@@ -1,0 +1,305 @@
+--------- beginning of main
+12-07 15:53:31.217  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:31.217  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:31.343  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:31.343  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:32.225  6592  7044 W droid.apps.map: Long monitor contention with owner TilePrepPool1 (7042) at long brye.c(byte[], bryl)(PG:11) waiters=0 in void wgs.a(vrn, int, vro, vro) for 318ms
+12-07 15:53:32.252  7071  7071 W Gralloc3: mapper 3.x is not supported
+--------- beginning of system
+12-07 15:53:33.356  1905  2848 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:33.360  1905  2848 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:33.527  1905  1924 W system_server: Long monitor contention with owner android.display (1926) at void com.android.server.am.ProcessRecord.updateProcessInfo(boolean, boolean, boolean)(ProcessRecord.java:1298) waiters=0 in void com.android.server.am.ActivityManagerService.dispatchProcessesChanged() for 133ms
+12-07 15:53:33.530  1905  1924 W Looper  : Slow dispatch took 163ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+12-07 15:53:33.803  6209  6583 W YouTube : Could not register for notifications with InnerTube: 
+12-07 15:53:33.803  6209  6583 W YouTube : abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-07 15:53:33.803  6209  6583 W YouTube : 	at abwa.b(PG:18)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at aicr.f(PG:65)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at aicr.g(PG:133)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at aicr.b(PG:99)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at ahyh.run(Unknown Source:1)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at aosv.run(Unknown Source:1)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at zdm.run(PG:13)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at java.lang.Thread.run(Thread.java:919)
+12-07 15:53:33.803  6209  6583 W YouTube : Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-07 15:53:33.803  6209  6583 W YouTube : 	at apmr.a(PG:135)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at apmr.get(PG:89)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at abwa.b(PG:17)
+12-07 15:53:33.803  6209  6583 W YouTube : 	... 11 more
+12-07 15:53:33.803  6209  6583 W YouTube : Caused by: aacl: Precondition check failed.
+12-07 15:53:33.803  6209  6583 W YouTube : 	at abuo.c(PG:106)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at znq.a(PG:62)
+12-07 15:53:33.803  6209  6583 W YouTube : 	at zmp.run(Unknown Source:18)
+12-07 15:53:33.803  6209  6583 W YouTube : 	... 4 more
+12-07 15:53:33.803  6209  6583 W YouTube : Caused by: btc
+12-07 15:53:33.803  6209  6583 W YouTube : 	at zmp.run(Unknown Source:6)
+12-07 15:53:33.803  6209  6583 W YouTube : 	... 4 more
+12-07 15:53:34.104  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:34.107  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:34.296  1905  2202 W system_server: Long monitor contention with owner android.anim (1927) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=1 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, int, int, long, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayCutout$ParcelableWrapper, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState) for 206ms
+12-07 15:53:34.297  1905  1926 W system_server: Long monitor contention with owner android.anim (1927) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 212ms
+12-07 15:53:34.822  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:34.822  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:40.746  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:40.747  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:40.759  7094  7094 W .apps.wallpape: Unexpected CPU variant for X86 using defaults: x86_64
+12-07 15:53:40.810  7094  7118 W DiskBasedLogger: Disk-based log buffer doesn't exist, so there's nothing to clean up.
+12-07 15:53:41.357  7124  7124 W Gralloc3: mapper 3.x is not supported
+12-07 15:53:42.033  1905  1927 E system_server: Invalid ID 0x00000000.
+12-07 15:53:42.051  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:42.065  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:42.355  1905  1935 W ActivityManager: Slow operation: 261ms so far, now at startProcess: returned from zygote!
+12-07 15:53:42.355  1905  1935 W ActivityManager: Slow operation: 261ms so far, now at startProcess: done updating battery stats
+12-07 15:53:42.355  1905  1935 W ActivityManager: Slow operation: 261ms so far, now at startProcess: building log message
+12-07 15:53:42.355  1905  1935 W ActivityManager: Slow operation: 261ms so far, now at startProcess: starting to update pids map
+12-07 15:53:42.355  1905  1935 W ActivityManager: Slow operation: 261ms so far, now at startProcess: done updating pids map
+12-07 15:53:42.380  7129  7129 W ndroid.setting: Unexpected CPU variant for X86 using defaults: x86_64
+12-07 15:53:42.401  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:42.404  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:42.557  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:42.559  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:42.617  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:42.617  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:42.762  1725  1789 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-07 15:53:42.762  1725  1789 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-07 15:53:42.808  7129  7151 W libc    : Unable to set property "qemu.gles" to "1": error code: 0x18
+12-07 15:53:43.167  1905  5229 E UserRestrictionsUtils: Unknown restriction queried by uid 1000 (com.android.providers.settings et al): null
+12-07 15:53:43.244  7129  7155 W TileUtils: Found com.android.settings.Settings$DataUsageSummaryActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-07 15:53:43.498  7129  7155 W TileUtils: Found com.android.settings.Settings$DataUsageSummaryActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-07 15:53:43.513  1663  7158 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-07 15:53:43.658  7129  7129 W ndroid.setting: Long monitor contention with owner ApplicationsState.Loader (7154) at void com.android.settingslib.applications.ApplicationsState$BackgroundHandler.handleMessage(android.os.Message)(ApplicationsState.java:1085) waiters=0 in void com.android.settingslib.applications.ApplicationsState.rebuildActiveSessions() for 186ms
+12-07 15:53:43.694  2054  3553 W GLSUser : [AppCertManager] Failed to get security token.
+12-07 15:53:43.694  2054  3553 W GLSUser : java.io.IOException: Invalid scope
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at adiw.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):23)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at adiw.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):18)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at adiw.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):11)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at hwy.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):17)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at hww.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):45)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at hwr.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at hwu.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):10)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at gbi.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.694  2054  3553 W GLSUser : 	at java.lang.Thread.run(Thread.java:919)
+12-07 15:53:43.760  2054  3553 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-07 15:53:43.767  2054  3553 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-07 15:53:43.767  2054  3553 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.791  7129  7150 W Gralloc3: mapper 3.x is not supported
+12-07 15:53:43.797  2054  3553 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-07 15:53:43.797  2054  3553 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-07 15:53:43.797  2054  3553 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.913  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.913  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.930  2054  3553 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-07 15:53:43.930  2054  3553 W GLSUser : java.io.IOException: Invalid device key response.
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at hwy.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):49)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at hww.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):45)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at hwr.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at hwu.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):10)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at gbi.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-07 15:53:43.930  2054  3553 W GLSUser : 	at java.lang.Thread.run(Thread.java:919)
+12-07 15:53:43.939  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.939  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.955  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.955  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.975  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:43.975  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.007  3602  4434 W earchbox:searc: Long monitor contention with owner NonUserFacing1 (3661) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=5 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 103ms
+12-07 15:53:44.011  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.011  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.042  3602  4785 W earchbox:searc: Long monitor contention with owner NonUserFacing1 (3661) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=7 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 102ms
+12-07 15:53:44.082  3602  3703 W ThreadPoolDumper: Queue length for executor Blocking is now 6. Perhaps some tasks are too long, or the pool is too small.
+12-07 15:53:44.113  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.113  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.114  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:44.114  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:44.121  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.121  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.133  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.133  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.176  3602  4434 W earchbox:searc: Long monitor contention with owner UserFacing13 (4776) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=10 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 153ms
+12-07 15:53:44.188  3602  3782 W earchbox:searc: Long monitor contention with owner UserFacing13 (4776) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=11 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 158ms
+12-07 15:53:44.202  3602  4776 W earchbox:searc: Long monitor contention with owner UserFacing22 (4785) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=12 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 156ms
+12-07 15:53:44.207  3602  3797 W earchbox:searc: Long monitor contention with owner NonUserFacing12 (7164) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=11 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 126ms
+12-07 15:53:44.210  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.210  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.224  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.224  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.244  3602  3648 W earchbox:searc: Long monitor contention with owner NonUserFacing7 (4121) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=10 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 123ms
+12-07 15:53:44.308  3602  7167 W earchbox:searc: Long monitor contention with owner NonUserFacing7 (4121) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=12 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 150ms
+12-07 15:53:44.323  3602  3877 W CDHeaderDataHandler: Invalid integer value "" in experiments IDs.
+12-07 15:53:44.328  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.328  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.369  3602  7165 W earchbox:searc: Long monitor contention with owner NonUserFacing11 (4434) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=13 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 190ms
+12-07 15:53:44.519  1905  1905 W Looper  : Slow dispatch took 127ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@d821828 m=0
+12-07 15:53:44.525  1905  1933 W system_server: Long monitor contention with owner main (1905) at android.content.res.Resources android.app.ResourcesManager.getOrCreateResources(android.os.IBinder, android.content.res.ResourcesKey, java.lang.ClassLoader)(ResourcesManager.java:762) waiters=1 in android.content.res.Resources android.app.ResourcesManager.getOrCreateResources(android.os.IBinder, android.content.res.ResourcesKey, java.lang.ClassLoader) for 123ms
+12-07 15:53:44.569  3602  3797 W earchbox:searc: Long monitor contention with owner NonUserFacing14 (7166) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=9 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 336ms
+12-07 15:53:44.570  3602  7170 W earchbox:searc: Long monitor contention with owner NonUserFacing0 (3642) at com.google.protobuf.bt com.google.protobuf.bq.createBuilder()(SourceFile:-1) waiters=0 in com.google.android.libraries.p.d.b.g com.google.android.apps.gsa.binaries.velvet.app.rq.dj() for 369ms
+12-07 15:53:44.597  3602  4776 W earchbox:searc: Long monitor contention with owner UserFacing2 (3648) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=8 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 327ms
+12-07 15:53:44.615  3602  3648 W earchbox:searc: Long monitor contention with owner NonUserFacing15 (7167) at void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c)(SourceFile:17) waiters=7 in void com.google.android.apps.gsa.h.b.a(com.google.android.apps.gsa.h.c) for 270ms
+12-07 15:53:44.630  1905  1905 W Looper  : Slow dispatch took 111ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@8a2f8e9 m=0
+12-07 15:53:44.630  1905  1905 W Looper  : Slow delivery took 258ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@271296e m=0
+12-07 15:53:44.676  7191  7191 W d.process.medi: Unexpected CPU variant for X86 using defaults: x86_64
+12-07 15:53:44.703  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.736  1905  1905 W Looper  : Drained
+12-07 15:53:44.738  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.811  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.829  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.832  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.838  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:44.865  2570  3210 W QsbUiManager: Doodle is not valid.
+12-07 15:53:44.865  2570  3210 W QsbUiManager: Doodle bitmap is not valid.
+12-07 15:53:44.917  2516  3913 W Icing   : No valid account for uploading user actions
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: before checkContentProviderPermission
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: after checkContentProviderPermission
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: incProviderCountLocked
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: before updateLruProcess
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: after updateLruProcess
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: before updateOomAdj
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: after updateOomAdj
+12-07 15:53:45.184  1905  2202 W ActivityManager: Slow operation: 76ms so far, now at getContentProviderImpl: done!
+12-07 15:53:45.277  1905  1933 E system_server: No package ID 7f found for ID 0x7f080247.
+12-07 15:53:45.277  1905  1933 E system_server: No package ID 7f found for ID 0x7f121165.
+12-07 15:53:45.277  1905  1933 E system_server: No package ID 7f found for ID 0x7f080246.
+12-07 15:53:45.277  1905  1933 E system_server: No package ID 7f found for ID 0x7f1204d9.
+12-07 15:53:45.277  1905  1933 E system_server: No package ID 7f found for ID 0x7f080245.
+12-07 15:53:45.277  1905  1933 E system_server: No package ID 7f found for ID 0x7f120ad2.
+12-07 15:53:45.449  7129  7155 W TileUtils: Found com.android.settings.Settings$DataUsageSummaryActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-07 15:53:45.451  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:45.451  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:45.580  1905  4682 W NotificationService: Toast already killed. pkg=cd.bisondeboutique.livbnb callback=android.app.ITransientNotification$Stub$Proxy@27aef38
+12-07 15:53:45.704  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:45.719  7129  7129 W ndroid.setting: Long monitor contention with owner ApplicationsState.Loader (7154) at void com.android.settingslib.applications.ApplicationsState$BackgroundHandler.handleMessage(android.os.Message)(ApplicationsState.java:1085) waiters=0 in void com.android.settingslib.applications.ApplicationsState.removePackage(java.lang.String, int) for 330ms
+12-07 15:53:45.759  7129  7155 W TileUtils: Found com.android.settings.Settings$DataUsageSummaryActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-07 15:53:45.840  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:45.840  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:45.898  3602  3647 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: Can not find ARP file or impossible to read file.
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: java.io.FileNotFoundException: proc/net/arp: open failed: EACCES (Permission denied)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at libcore.io.IoBridge.open(IoBridge.java:496)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at java.io.FileReader.<init>(FileReader.java:72)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.search.core.google.a.q.b(SourceFile:71)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.search.core.google.a.q.a(SourceFile:23)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.staticplugins.g.g.a(Unknown Source:1)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.v.d.a.d.call(Unknown Source:2)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.v.d.a.f.run(SourceFile:16)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.v.d.a.n.run(Unknown Source:3)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.shared.util.c.b.f.run(Unknown Source:3)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.shared.util.c.b.bj.run(SourceFile:3)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at java.lang.Thread.run(Thread.java:919)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at com.google.android.apps.gsa.shared.util.c.b.m.run(SourceFile:6)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: Caused by: android.system.ErrnoException: open failed: EACCES (Permission denied)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at libcore.io.Linux.open(Native Method)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:252)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+12-07 15:53:45.910  3602  4774 E LocalNetworkId: 	... 15 more
+12-07 15:53:45.929  3602  3642 W LocationOracle: No location history returned by ContextManager
+12-07 15:53:45.938  3602  3642 W LocationOracle: No location history returned by ContextManager
+12-07 15:53:45.952  3602  4774 W CDHeaderDataHandler: Invalid integer value "" in experiments IDs.
+12-07 15:53:46.004  2516  3913 W Icing   : No valid account for uploading user actions
+12-07 15:53:46.233  3602  3703 W WeatherDataAdapter: Incomplete data for smartspace request
+12-07 15:53:46.258  3602  7214 W ThreadPoolDumper: Task com.google.android.apps.gsa.staticplugins.ae.n@b995fc was queued for 1025ms before starting on executor Cookies thread
+12-07 15:53:46.337  3602  3877 E SuggestionOnlyFetcher: unrecognized content type: text/html; charset=UTF-8
+12-07 15:53:46.338  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:46.360  7229  7229 W Gralloc3: mapper 3.x is not supported
+12-07 15:53:45.904  3602  3602 W UserFacing11: type=1400 audit(0.0:47): avc: denied { read } for name="arp" dev="proc" ino=4026532043 scontext=u:r:priv_app:s0:c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0 app=com.google.android.googlequicksearchbox
+12-07 15:53:46.604  7191  7213 W StorageManager: fallocate() not supported; falling back to ftruncate()
+12-07 15:53:46.966  7242  7242 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-07 15:53:46.966  7242  7242 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-07 15:53:46.966  7242  7242 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-07 15:53:46.954  7242  7242 W app_process: type=1400 audit(0.0:48): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:53:46.954  7242  7242 W app_process: type=1400 audit(0.0:50): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:53:47.085  7242  7242 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-07 15:53:47.094  7242  7242 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-07 15:53:47.106  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:47.106  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:47.160  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:47.163  1905  2202 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:47.371  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:47.372  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:47.771  7129  7129 W ndroid.setting: Long monitor contention with owner ApplicationsState.Loader (7154) at void com.android.settingslib.applications.ApplicationsState$BackgroundHandler.handleMessage(android.os.Message)(ApplicationsState.java:1210) waiters=0 in void com.android.settingslib.applications.ApplicationsState.rebuildActiveSessions() for 431ms
+12-07 15:53:47.969  7129  7129 W ndroid.setting: Long monitor contention with owner ApplicationsState.Loader (7154) at void com.android.settingslib.applications.ApplicationsState$BackgroundHandler.handleMessage(android.os.Message)(ApplicationsState.java:1210) waiters=0 in void com.android.settingslib.applications.ApplicationsState.rebuildActiveSessions() for 198ms
+12-07 15:53:50.456  1905  2848 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:50.458  1905  2848 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:50.459  5482  5482 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@3ca34d9
+12-07 15:53:50.915  3602  3819 W BlobLobber: Not processing download id 5, not a BlobLobber blob
+12-07 15:53:50.915  3602  3819 W BlobLobber: Notification for download id 5 which we didn't know or failed
+12-07 15:53:50.955  3602  7166 E ModelDnldProcssHelpr: pending download info for pending_hotword_model_download_info is null
+12-07 15:53:50.955  3602  7166 E ModelDnldProcssHelpr: pending download info for pending_xgoogle_hotword_model_download_info is null
+12-07 15:53:51.352  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:51.353  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:51.582  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:51.582  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:52.017  3602  3703 W SearchServiceCore: Abort, client detached.
+12-07 15:53:52.942  7284  7284 W Gralloc3: mapper 3.x is not supported
+12-07 15:53:53.414  7293  7293 W app_process: type=1400 audit(0.0:51): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:53:53.414  7293  7293 W app_process: type=1400 audit(0.0:52): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:53:53.420  7293  7293 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-07 15:53:53.420  7293  7293 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-07 15:53:53.420  7293  7293 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-07 15:53:53.414  7293  7293 W app_process: type=1400 audit(0.0:53): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:53:53.477  7293  7293 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-07 15:53:53.486  7293  7293 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-07 15:53:53.492  1905  3192 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:53.492  1905  3192 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:53.497  1905  3192 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:53.498  1905  3192 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:53.502  7293  7304 W app_process: Thread attaching while runtime is shutting down: Binder:7293_2
+12-07 15:53:53.702  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:53.707  1905  1927 W InputReader: Device has associated, but no associated display id.
+12-07 15:53:54.900  2516  6683 W ChimeraConfigurator: Error syncing flags: qoq: COMMIT_TIMEOUT
+12-07 15:53:54.907  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:54.907  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:54.910  2516  2628 W gle.android.gm: Long monitor contention with owner [com.google.android.gms.chimera.GmsIntentOperationService$ChimeraService-Executor] processing qlx for action com.google.android.chimera.container.REQUESTED_FEATURES_CHANGED (6683) at void java.lang.Thread.sleep(java.lang.Object, long, int)(Thread.java:-2) waiters=0 in boolean qmo.a(int, qmh, java.util.List, qmn) for 31.560s
+12-07 15:53:54.928  2516  2628 W ChimeraConfigService: Retry attempt was throttled.
+12-07 15:53:55.931  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:55.931  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:55.936  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:53:55.936  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:53:56.436  1905  1905 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@527cb09
+12-07 15:53:58.048  5482  5613 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-07 15:53:58.049  5482  5613 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-07 15:54:01.010  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:54:01.010  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:54:03.041  3602  3703 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-07 15:54:03.700  2516  7313 W Vision  : Request of optional module download of ocr failed.
+12-07 15:54:03.950  7319  7319 W Gralloc3: mapper 3.x is not supported
+12-07 15:54:04.330  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:54:04.330  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:54:08.324  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:54:08.324  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:54:12.988  7331  7331 W Gralloc3: mapper 3.x is not supported
+12-07 15:54:13.716  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:54:13.716  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:54:16.608  7344  7344 W Gralloc3: mapper 3.x is not supported
+12-07 15:54:16.633  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:54:16.633  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:54:16.639  1905  1933 E memtrack: Couldn't load memtrack module
+12-07 15:54:16.639  1905  1933 W android.os.Debug: failed to get memory consumption info: -1
+12-07 15:54:16.944  7352  7352 W app_process: type=1400 audit(0.0:54): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:54:16.944  7352  7352 W app_process: type=1400 audit(0.0:56): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-07 15:54:16.952  7352  7352 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-07 15:54:16.952  7352  7352 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-07 15:54:16.953  7352  7352 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-07 15:54:17.003  7352  7352 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-07 15:54:17.012  7352  7352 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes

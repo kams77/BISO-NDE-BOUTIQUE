@@ -1,0 +1,36 @@
+API 29
+livreur Christelle Kanku (ag2), mission BNB-G4TV1
+capture 01-connexion · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+application {"v":"3.0.0","code":4,"app":true,"ver":"3.0.0"}
+OK   pont LivBNBNative présent dans la version minifiée (R8)
+capture 02-mission-proposee · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+OK   service de position démarré par la page
+état du GPS : ok
+OK   position GPS reçue par le serveur BNB : -4.3205 15.310498 20 True
+capture 03-notifications · Window{8f586a4 u0 StatusBar}
+capture 04-mission-acceptee · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+OK   itinéraire en lien geo: (aucun lien vers un autre site)
+OK   aucun lien vers un autre site sur l’écran LivBNB
+capture 05-itineraire · Window{296e37 u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity}
+au premier plan après « Itinéraire » : Window{296e37 u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity}
+OK   retour à LivBNB après l’itinéraire
+OK   localisation coupée puis rallumée : application et suivi toujours actifs
+OK   touche Retour : LivBNB passe en arrière-plan, le suivi continue
+capture 06-arriere-plan · Window{296e37 u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity}
+OK   LivBNB rouvert depuis l’arrière-plan
+bnb_livbnb_apk : LivBNB 3.0.0 (n° 4) déposé sur le serveur : 45 Ko. Les livreurs le téléchargent depuis l’écran LivBNB, et l’application installée leur propose la mise à jour.
+OK   version lue dans l’APK par le serveur
+OK   bandeau « Nouvelle version » affiché
+capture 07-mise-a-jour · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+capture 08-autorisation-installation · Window{c5616c7 u0 com.android.settings/com.android.settings.Settings$ManageAppExternalSourcesActivity}
+après « Mettre à jour » : Window{c5616c7 u0 com.android.settings/com.android.settings.Settings$ManageAppExternalSourcesActivity}
+OK   retour à LivBNB après l’autorisation d’installer
+OK   écran « Adresse du serveur BNB » ouvert depuis la page
+capture 09-reglage-serveur · Window{db635f u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.SetupActivity}
+OK   retour à LivBNB depuis le réglage du serveur
+capture 10-serveur-injoignable · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+capture 11-retour-du-reseau · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+capture 12-historique · Window{8ec78dc u0 cd.bisondeboutique.livbnb/cd.bisondeboutique.livbnb.MainActivity}
+OK   Retour depuis l’historique : écran Mission
+OK   application toujours en marche à la fin de l’essai
+OK   aucun plantage de LivBNB dans le journal Android

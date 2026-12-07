@@ -53,8 +53,9 @@ def issue(shop, sale=None, order=None):
     ht, tva = split_ttc(ttc)
     client = (sale.client if sale else order.customer_name) or 'Client comptant'
     with transaction.atomic():
+        when = sale.created if sale else (order.delivered_at or timezone.now())
         inv = Invoice.objects.create(shop=shop, num=_next_num(shop), sale=sale, order=order, client=client[:160], total_ttc=ttc,
-                                     total_ht=ht, tva=tva)
+                                     total_ht=ht, tva=tva, created=when)
     if shop.invoice_mode == 'api':
         try:
             submit(inv)

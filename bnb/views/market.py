@@ -267,7 +267,7 @@ def checkout(request):
     client = clients.current(request)
     if client and not co:
         a = client.addresses.first()
-        co = {'name': client.name, 'phone': client.phone, 'commune': a.commune if a else '', 'addr': a.addr if a else '',
+        co = {'name': client.name, 'phone': client.phone_display, 'commune': a.commune if a else '', 'addr': a.addr if a else '',
               'lat': a.lat or '' if a else '', 'lng': a.lng or '' if a else ''}
     if request.method == 'POST':
         P = request.POST

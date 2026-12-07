@@ -2,7 +2,7 @@
 {% block title %}Mon compte · Boutique nde Biso{% endblock %}
 {% block main %}
 <section class="mk-sec"><div class="mk-in">
-<div class="oh"><div class="mk-sh"><h2>{% if c.name %}Bonjour {{ c.name }}{% else %}Mon compte{% endif %}</h2><p>Connecté avec le <span class="num">{{ c.phone }}</span>.</p></div>
+<div class="oh"><div class="mk-sh"><h2>{% if c.name %}Bonjour {{ c.name }}{% else %}Mon compte{% endif %}</h2><p>Connecté avec le <span class="num">{{ c.phone_display }}</span>.</p></div>
 <form method="post" action="{% url 'bnb:compte_logout' %}">{% csrf_token %}<button class="btn sm">Se déconnecter</button></form></div>
 <div class="kpis">{% include 'bnb/partials/kpi.html' with label='Commandes' value=n_orders lead=1 %}{% with v=spent|money %}{% include 'bnb/partials/kpi.html' with label='Achats livrés' value=v %}{% endwith %}{% include 'bnb/partials/kpi.html' with label='Favoris' value=favs|length %}{% include 'bnb/partials/kpi.html' with label='Garanties' value=warranties|length %}</div>
 <nav class="rtabs" aria-label="Mon compte">{% for k, n in 'commandes:Commandes|favoris:Favoris|fidelite:Fidélité et avoirs|garanties:Garanties|adresses:Adresses|profil:Profil et données'|pairs %}<a href="?t={{ k }}"{% if tab == k %} aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>

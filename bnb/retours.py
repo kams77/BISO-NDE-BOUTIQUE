@@ -17,12 +17,13 @@ from .utils import fmt_money, r2, to_int
 
 def find(shop, q):
     """Ticket de caisse (6 derniers caractères, ex. 4F2A9C) ou commande du Market (BNB-1001)."""
-    q = (q or '').strip().upper()
-    if len(q) < 4:
+    q = (q or '').strip().upper().lstrip('N°').strip()
+    if len(q) < 3:
         return None
     if q.startswith('BNB-'):
         return Order.objects.filter(shop=shop, num__iexact=q, status='livree').first()
-    return Sale.objects.filter(shop=shop, id__iendswith=q).order_by('-created').first()
+    return (Sale.objects.filter(shop=shop, id__iexact=q).first()
+            or Sale.objects.filter(shop=shop, id__iendswith=q).order_by('-created').first())
 
 
 def items(src):

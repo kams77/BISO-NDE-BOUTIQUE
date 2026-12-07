@@ -4,7 +4,7 @@
 <section class="box"><h3>Réglages</h3><form method="post" class="form">{% csrf_token %}<input type="hidden" name="act" value="settings">
 <div class="grid2"><label class="f">NIF de {{ shop.name }}<input name="nif" value="{{ shop.nif }}" maxlength="40" placeholder="A1234567B"></label><label class="f">Facturation<select name="mode">{% for k, n in modes %}<option value="{{ k }}"{% if shop.invoice_mode == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label></div>
 <p class="mut small">Mode e-DEF : émettez la facture sur la plateforme gratuite de la DGI (edef.dgirdc.cd), puis recopiez ici ses références. Mode connecteur : BNB envoie la facture au DEF ou au système homologué dès que le technicien a réglé BNB_DEF_API_URL. Les prix sont TTC, TVA {{ tva_rate }} % incluse.</p>
-<button class="btn">Enregistrer</button></form></section>
+<div><button class="btn">Enregistrer</button></div></form></section>
 {% if enabled %}
 <div class="segs" role="group" aria-label="Filtre">{% for k, n in statuses %}<a class="seg" href="?f={{ k }}" aria-pressed="{% if f == k %}true{% else %}false{% endif %}">{{ n }}<span class="num">{{ counts|get:k }}</span></a>{% endfor %}</div>
 <div class="rows">{% for inv in invs %}<article class="box ocard{% if inv.status == 'a_normaliser' and inv.error %} warnrow{% endif %}"><div class="oh"><div><b>{{ inv.num }}</b> · {{ inv.created|fdt }} · {{ inv.client }}<br><span class="mut small">{% if inv.sale %}Ticket {{ inv.sale.id|slice:'-6:'|upper }}{% else %}Commande {{ inv.order.num }}{% endif %} · HT {{ inv.total_ht|money }} · TVA {{ inv.tva|money }}</span></div>

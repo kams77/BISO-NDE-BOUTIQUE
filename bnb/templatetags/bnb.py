@@ -272,3 +272,8 @@ def kindat(cols, i):
 def pairs(s):
     """'a:Libellé A|b:Libellé B' → [('a', 'Libellé A'), ('b', 'Libellé B')] (onglets écrits dans le gabarit)."""
     return [tuple(x.split(':', 1)) for x in str(s).split('|') if ':' in x]
+
+
+@register.filter
+def catname(k):
+    return {c[0]: c[1] for c in C.ALLCATS if c[0]}.get(k, k)

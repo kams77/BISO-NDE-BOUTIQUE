@@ -154,11 +154,28 @@ Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de D
 
 ## Tous les écrans
 
-**Espace boutique** : tableau de bord, commandes en ligne (avec réclamations), caisse, devis (quincaillerie et électro, convertis en vente), clients, articles et stock, transferts, stock et fournisseurs (bons de commande, valeur du stock), prix de gros, sur mesure (ateliers), fidélité, garanties et SAV (électro), messages clients, avis clients, établissements, portefeuille Vippi, partage et boost, livreurs, équipe, rapports et exports, documents légaux, forfait, paramètres.
+**Espace boutique** : tableau de bord, commandes en ligne (avec réclamations), caisse (aussi sans connexion), clôture de caisse et dépenses, ventes à crédit (si BNB les active), retours et échanges, devis (quincaillerie et électro, convertis en vente), clients, articles et stock, transferts, inventaire, promotions et codes promo, stock et fournisseurs (bons de commande, valeur du stock), prix de gros, sur mesure (ateliers), fidélité, garanties et SAV (électro), messages clients, avis clients, établissements, portefeuille Vippi, partage et boost, livreurs, équipe, rapports et exports, factures normalisées, documents légaux, forfait, paramètres, sécurité du compte (double vérification, appareils connectés).
 
-**Market** : rayons Mode, Quincaillerie et Électro, rubrique Sponsorisé, fiche article avec avis vérifiés, question à la boutique et signalement, vitrine des boutiques avec note, panier, commande, suivi (livreur sur la carte, avis, réclamation, réponses des boutiques), demande de démo (« Vendre sur BNB »).
+**Market** : compte client (connexion par code SMS ou WhatsApp, commandes, adresses, favoris, fidélité, garanties, avoirs, mes données), prix en promotion et codes promo, rayons Mode, Quincaillerie et Électro, rubrique Sponsorisé, fiche article avec avis vérifiés, question à la boutique et signalement, vitrine des boutiques avec note, panier, commande, suivi (livreur sur la carte, avis, réclamation, réponses des boutiques), demande de démo (« Vendre sur BNB »).
 
 **Console** : vue d’ensemble, finances, rapports et exports, boutiques, validations en trois étapes (documents chiffrés à vérifier), abonnements, demandes de démo, commandes, livreurs et livraisons, boosts, litiges (remboursement Vippi, récupération sur les versements), modération des articles, portefeuille BNB · Vippi, SMS et WhatsApp, forfaits et réglages, équipe, journal d’audit.
+
+## Gestion de la boutique
+
+- **Clôture de caisse** : ouverture avec le fond de caisse, dépenses (transport, électricité, carburant du groupe…), comptage le soir. BNB calcule l’argent attendu dans le tiroir ; un écart doit être expliqué et, à partir de 5 $, le propriétaire reçoit un SMS. Rapport de la journée imprimable (Z).
+- **Ventes à crédit et acomptes** : **désactivées par défaut**. Seul le super-admin les active (Console, Forfaits et réglages : pour toutes les boutiques, ou pour les boutiques choisies depuis leur fiche). Ensuite : paiement « Crédit » en caisse avec un acompte, plafond par client sur tout le compte, échéance, rappels par SMS, remboursements notés dans la caisse du jour.
+- **Retours et échanges** : depuis le n° du ticket ou de la commande ; remboursement, avoir (bon d’achat valable dans tous les établissements, code envoyé par SMS) ou échange immédiat ; remise en stock ; un appareil repris libère son numéro de série.
+- **Inventaire** : comptage physique (tout le stock ou une catégorie), écarts corrigés à la validation sans perdre les ventes faites pendant le comptage ; corrections motivées (casse, vol, perte, périmé…) avec leur valeur.
+- **Promotions** : réductions automatiques (pourcentage, montant, lot « 3 achetés, 1 offert »), sur tout le magasin, des catégories ou des articles, au Market et/ou en caisse ; codes promo avec achat minimum et nombre d’utilisations.
+- **Factures normalisées** (boutiques assujetties à la TVA) : chaque vente en caisse et chaque commande livrée a sa facture (HT, TVA 16 %, TTC). Mode e-DEF : la boutique normalise la facture sur la plateforme de la DGI puis recopie ses références (n°, code DEF, code de sécurité, QR code) ; la facture imprimée les porte. Mode connecteur : envoi automatique à un DEF ou SFE homologué (`BNB_DEF_API_URL`, à adapter au format fourni par la DGI dans `bnb/fiscal.py`).
+- **Caisse sans connexion** : si Internet coupe, la caisse continue sur l’appareil ; les ventes sont envoyées au serveur au retour du réseau, sans doublon, avec les prix et le stock recalculés. La page de caisse gardée sur l’appareil est effacée à la déconnexion.
+
+## Comptes clients et sécurité des accès
+
+- **Compte client** : le client se connecte avec son numéro et un code reçu par SMS ou WhatsApp, sans mot de passe. Tout ce qui est déjà lié à son numéro apparaît (commandes, garanties, points de fidélité, avoirs, crédits). Il garde ses adresses et ses favoris, choisit de recevoir ou non les offres, télécharge ses données et peut supprimer son compte. Acheter sans compte reste possible. Sans fournisseur de SMS, les comptes ne s’ouvrent pas en production ; sur un PC d’essai (`BNB_DEBUG=1`), le code s’affiche à l’écran.
+- **Double vérification** (Espace boutique et Console, page « Sécurité du compte ») : application d’authentification (Google Authenticator, Microsoft Authenticator…), 8 codes de secours. Le super-admin peut la rendre obligatoire pour toute l’équipe BNB.
+- **Appareils connectés** : liste des appareils, déconnexion à distance, SMS d’alerte à la connexion depuis un nouvel appareil.
+- **Vos données personnelles** : page publique `/confidentialite/` (données gardées, usages, protections, droits).
 
 ## Rapports et export des données
 

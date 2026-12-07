@@ -58,10 +58,14 @@ def cloture(request, shop):
         t = {k: dec(v) for k, v in (s.totals or {}).items()} if s.closed_at else cash.summary(s)
         return render(request, 'bnb/shop/cloture_z.html', ctx(request, shop, s=s, t=t, expenses=s.expenses.all()))
     s = cash.current(shop)
+    t = cash.summary(s) if s else None
+    rows = [('Ventes en espèces', t['especes'], False), ('Crédits remboursés en espèces', t['credit_especes'], False),
+            ('Ventes à crédit (non encaissées)', t['credit'], False), ('Payé avec des avoirs', t['avoirs'], False),
+            ('Retours remboursés en espèces', t['retours_especes'], True), ('Remises (fidélité, codes promo)', t['remises'], False)] if t else []
     month = timezone.localdate().replace(day=1)
     exp = Expense.objects.filter(shop=shop)
     by_cat = exp.filter(at__date__gte=month).values('cat').annotate(t=Sum('amount')).order_by('-t')
-    return render(request, 'bnb/shop/cloture.html', ctx(request, shop, s=s, t=cash.summary(s) if s else None, history=shop.cash_sessions.filter(closed_at__isnull=False)[:15],
+    return render(request, 'bnb/shop/cloture.html', ctx(request, shop, s=s, t=t, rows=rows, history=shop.cash_sessions.filter(closed_at__isnull=False)[:15],
                                                       expenses=exp.select_related('session')[:30], cats=C.EXPENSE_CATS, epay=C.EXPENSE_PAY,
                                                       by_cat=[(dict(C.EXPENSE_CATS).get(x['cat'], x['cat']), x['t']) for x in by_cat],
                                                       month_total=sum(x['t'] for x in by_cat), alert=C.CASH_ALERT))

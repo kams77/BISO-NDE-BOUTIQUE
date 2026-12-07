@@ -16,8 +16,8 @@
 {% for l in lines %}{% if l.v.product.serial_tracked %}<label class="f snf"><span>{% icon 'barcode' %}N° de série ou IMEI · {{ l.v.product.name }} <span class="mut small">({{ l.q }} appareil{{ l.q|pluralize }}{% if l.q > 1 %}, séparés par des virgules{% endif %})</span></span><input name="sn_{{ l.v.id }}" value="{{ l.sn }}" required autocomplete="off" placeholder="{% if l.q > 1 %}35698741…, 35698742…{% else %}356987410023456{% endif %}"></label>{% endif %}{% endfor %}
 <label class="f">Client {% if wt %}<span class="mut small">(nom inscrit sur la garantie)</span>{% else %}(facultatif){% endif %}<input name="client" value="{{ mem.name|default:'' }}"></label>
 {% if red.1 %}<label class="chk"><input type="checkbox" name="use" value="1"> Utiliser {{ red.0 }} points : −{{ red.1|money }}</label>{% endif %}
-<div class="grid2 tight"><label class="f">Code promo <span class="mut small">(facultatif)</span><input name="promo" autocomplete="off" placeholder="SOLDES20"></label>
-<label class="f">Avoir <span class="mut small">(facultatif)</span><input name="avoir" value="{{ avoir }}" autocomplete="off" placeholder="AV-…"></label></div>
+<div class="grid2 tight"><label class="f">Code promo (facultatif)<input name="promo" autocomplete="off" placeholder="SOLDES20"></label>
+<label class="f">Avoir (facultatif)<input name="avoir" value="{{ avoir }}" autocomplete="off" placeholder="AV-…"></label></div>
 <label class="f">Paiement<select name="pay" data-paysel>{% for k, n in pospay %}<option value="{{ k }}">{{ n }}</option>{% endfor %}{% if credit_on %}<option value="credit">Crédit (à payer plus tard)</option>{% endif %}</select></label>
 {% if credit_on %}<fieldset class="credbox" data-credit hidden><legend class="small"><b>Vente à crédit</b> · plafond {{ shop.credit_limit|money }} par client, à payer sous {{ shop.credit_days }} jours</legend>
 <label class="f">Téléphone du client<input name="cphone" value="{{ phone }}" inputmode="tel" placeholder="+243 81 234 56 78"></label>

@@ -1457,6 +1457,11 @@ class Customer(models.Model):
     def __str__(self):
         return self.name or self.phone
 
+    @property
+    def phone_display(self):
+        d = self.phone
+        return f'+{d[:3]} {d[3:5]} {d[5:8]} {d[8:]}' if len(d) == 12 and d.startswith('243') else d
+
 
 class CustomerAddress(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='addresses')

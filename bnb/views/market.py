@@ -18,7 +18,7 @@ from .. import documents as D
 from .. import notify
 from .. import services as S
 from ..models import Message, Order, Photo, Product, Review, Shop, Variant
-from ..utils import digits, login_key, norm, phone9, to_int
+from ..utils import digits, intl_phone, login_key, norm, phone9, to_int, wa_app
 
 
 def visible_shops():
@@ -153,7 +153,8 @@ def product(request, pid):
         'p': p, 'variants': vs, 'photos': list(p.photos.all()), 'info': card_info(p), 'others': [card_info(x) for x in others],
         'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'f': {}, 'nav_seg': p.segment,
         'revs': revs[:12], 'avg': avg, 'nrev': n, 'rreasons': C.RREASONS, 'buyer': request.session.get('buyer') or {},
-        'fav': _is_fav(request, p),
+        'fav': _is_fav(request, p), 'sf': shop_facts(p.shop, p),
+        'colors': sorted({v.color for v in vs if v.color and v.qty > 0}),
     })
 
 
@@ -194,14 +195,29 @@ def product_report(request, pid):
     return redirect(reverse('bnb:product', args=[p.id]))
 
 
+def shop_facts(s, product=None):
+    """Tout ce qu'un client veut savoir sur l'établissement : contact, adresse, horaires, avis, livraison, paiements, retours."""
+    avg, n = K.rating(s.reviews.all())
+    pays = [name for k, name in C.PAY_CHOICES if s.accepts(k)]
+    hello = f'Bonjour {s.name}, je vous contacte depuis Boutique nde Biso' + (f' au sujet de « {product.name} ».' if product else '.')
+    return {
+        'avg': avg, 'nrev': n, 'items': market_products([s.id]).count(),
+        'delivered': Order.objects.filter(shop=s, status='livree').count(),
+        'pays': pays, 'pickup': s.accepts('retrait'), 'cod': s.accepts('livraison'), 'mobile': s.accepts('mobile'),
+        'zones': sorted(s.zones or []), 'tel': intl_phone(s.phone), 'wa': wa_app(s.phone, hello),
+        'segments': [name for seg, name, sub in C.SEGMENTS if seg in s.segments],
+        'located': s.lat is not None and s.lng is not None,
+    }
+
+
 def vitrine(request, sid):
     s = get_object_or_404(Shop.objects.select_related('account__plan'), pk=sid)
     if not s.visible():
         raise Http404
     items = sorted(market_products([s.id]), key=lambda p: p.created, reverse=True)
-    avg, n = K.rating(s.reviews.all())
-    return render(request, 'bnb/market/shop.html', {'s': s, 'items': [card_info(p) for p in items], 'f': {}, 'avg': avg, 'nrev': n,
-                                                    'revs': s.reviews.filter(hidden=False)[:6]})
+    facts = shop_facts(s)
+    return render(request, 'bnb/market/shop.html', {'s': s, 'items': [card_info(p) for p in items], 'f': {}, 'avg': facts['avg'],
+                                                    'nrev': facts['nrev'], 'sf': facts, 'revs': s.reviews.filter(hidden=False)[:6]})
 
 
 # ---------------------------------------------------------------- panier

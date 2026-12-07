@@ -13,18 +13,12 @@ from .. import constants as C
 from ..access import can_write, shop_view
 from ..models import Boost, LoyaltyMember, Message, Product, PurchaseOrder, Quote, Review, Supplier, Tailoring, Variant
 from ..services import BnbError
-from ..utils import dec, digits, fmt_money, phone9, to_int
+from ..utils import dec, digits, fmt_money, phone9, to_int, wa_app
 from .shop import back, ctx
 
 
 def _wa(phone):
-    d = digits(phone)
-    if len(d) == 9:
-        d = '243' + d
-    elif d.startswith('0') and len(d) == 10:
-        d = '243' + d[1:]
-    # lien d'application (ouvre WhatsApp sur le téléphone), pas un lien vers un autre site
-    return f'whatsapp://send?phone={d}' if len(d) >= 11 else ''
+    return wa_app(phone)  # lien d'application (ouvre WhatsApp sur le téléphone), pas un lien vers un autre site
 
 
 def _rows(P, n=10, price_key='p'):

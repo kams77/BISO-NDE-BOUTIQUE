@@ -3,6 +3,8 @@
 <form method="post" class="box form">{% csrf_token %}<h2 style="margin:0">Paramètres de {{ shop.name }}</h2>
 <div class="grid2"><label class="f">Nom<input name="name" value="{{ shop.name }}" required></label><label class="f">Téléphone<input name="phone" value="{{ shop.phone }}" inputmode="tel" required></label></div>
 <div class="grid2"><label class="f">Commune<select name="commune">{% for c in communes %}<option{% if c == shop.commune %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label><label class="f">Couleur de l’enseigne<input type="color" name="color" value="{{ shop.color }}"></label></div>
+<div class="grid2"><label class="f">Adresse <span class="mut small">(avenue, numéro, repère)</span><input name="address" value="{{ shop.address }}" maxlength="240" placeholder="Av. du Commerce 41, en face de la Poste"></label><label class="f">Horaires d’ouverture<input name="hours" value="{{ shop.hours }}" maxlength="160" placeholder="Lun–sam 8 h 30–18 h 30 · dim. fermé"></label></div>
+<p class="mut small">L’adresse, les horaires, le téléphone et l’emplacement s’affichent sur la fiche de chacun de vos articles et sur votre vitrine.</p>
 <div class="pickbox"><b class="small">Emplacement sur la carte</b><p class="mut small">Placez le repère sur l’entrée de votre établissement : les livreurs y sont guidés et les clients voient où vous trouver. Touchez la carte ou déplacez le repère.</p>
 {% load l10n %}<input type="hidden" name="lat" value="{{ shop.lat|default_if_none:''|unlocalize }}"><input type="hidden" name="lng" value="{{ shop.lng|default_if_none:''|unlocalize }}">
 {% pickmap shop.lat shop.lng shop.commune shop.id 'lat' 'lng' 'Emplacement de l’établissement' %}

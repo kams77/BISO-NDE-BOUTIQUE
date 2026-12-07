@@ -12,7 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
 
 from bnb import access, apk
-from bnb.models import Agent, Order, Photo, Product
+from bnb.models import Agent, Order, Photo, Product, Shop
 
 from .test_bnb import BnbTestCase
 
@@ -198,3 +198,32 @@ class LiensExternesTests(BnbTestCase):
         r = self.ok('/boutique/boost/')
         self.assertContains(r, 'whatsapp://send?text=')
         self.assertContains(r, 'data-share=')
+
+
+class FicheArticleTests(BnbTestCase):
+    def test_tous_les_details_de_la_boutique_et_de_l_article(self):
+        p = Product.objects.select_related('shop').get(pk='p01')
+        s = p.shop
+        self.assertTrue(s.address and s.hours, 'adresse et horaires de démonstration')
+        r = self.ok('/a/p01/')
+        for txt in (f'Vendu par {s.name}', s.address, s.hours, 'Vérifiée par BNB', 'Paiements acceptés', 'Retrait en boutique',
+                    'Articles en ligne', 'Sur BNB depuis', 'Détails de l’article', 'Disponibilité', 'Itinéraire vers la boutique',
+                    'Voir la boutique', 'Autres articles chez'):
+            self.assertContains(r, txt)
+        self.assertContains(r, 'href="tel:+243')
+        self.assertContains(r, 'href="whatsapp://send?phone=243')
+        self.assertContains(r, 'href="geo:')
+        self.assertContains(r, 'lmap-shop')
+
+    def test_adresse_et_horaires_modifiables_par_la_boutique(self):
+        self.owner()
+        s = Shop.objects.get(pk='s1')
+        data = {'name': s.name, 'phone': s.phone, 'commune': s.commune, 'desc': s.desc, 'color': s.color, 'listed': '1', 'pays': ['mobile', 'retrait'],
+                'address': '  Av.   des Aviateurs 12  ', 'hours': 'Lun–ven 8 h–17 h'}
+        self.client.post('/boutique/parametres/', data)
+        s.refresh_from_db()
+        self.assertEqual((s.address, s.hours), ('Av. des Aviateurs 12', 'Lun–ven 8 h–17 h'))
+        r = self.ok(f'/b/{s.id}/')
+        self.assertContains(r, 'Av. des Aviateurs 12')
+        self.assertContains(r, 'Lun–ven 8 h–17 h')
+        self.assertContains(r, 'Retrait et paiement en boutique')

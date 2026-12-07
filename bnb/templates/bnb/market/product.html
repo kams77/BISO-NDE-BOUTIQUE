@@ -4,7 +4,7 @@
 <section class="mk-sec"><div class="mk-in apage">
 <p class="crumbs"><a href="{% url 'bnb:market' %}">Market</a> › <a href="{% url 'bnb:vitrine' p.shop.id %}">{{ p.shop.name }}</a> › {{ p.name }}</p>
 <div class="pdet"><div class="pgal">{% art p 'big' %}{% if photos|length > 1 %}<div class="thumbs">{% for ph in photos %}<button type="button" class="thumb" data-full="{{ ph.image.url }}" data-credit="{{ ph.credit }}" aria-label="Photo {{ forloop.counter }} sur {{ photos|length }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ ph.small_url }}" alt="" loading="lazy"></button>{% endfor %}</div>{% endif %}{% with c=photos.0 %}<p class="pcredit"{% if not c.credit %} hidden{% endif %}>{{ c.credit }}</p>{% endwith %}</div>
-<div class="pinfo"><p class="shopl"><i style="background:{{ p.shop.color }}"></i><a href="{% url 'bnb:vitrine' p.shop.id %}">{{ p.shop.name }}</a> · {{ p.shop.commune }}</p>
+<div class="pinfo"><p class="shopl"><i style="background:{{ p.shop.color }}"></i><a href="{% url 'bnb:vitrine' p.shop.id %}">{{ p.shop.name }}</a> · {{ p.shop.commune }} · <a href="#boutique">Vérifiée par BNB{% if sf.nrev %} · ★ {{ sf.avg }}{% endif %}</a></p>
 <h1>{{ p.name }}</h1>
 {% if nrev %}<p class="rate"><a href="#avis"><span class="stars" aria-hidden="true">{% for i in '12345' %}{% if forloop.counter <= avg %}★{% else %}☆{% endif %}{% endfor %}</span> {{ avg }} sur 5 · {{ nrev }} avis vérifié{{ nrev|pluralize }}</a></p>{% endif %}
 {% if p.is_el %}<p class="elmeta">{% if p.brand_model %}<b>{{ p.brand_model }}</b>{% endif %}<span class="pill {% if p.condition == 'neuf' %}ok{% else %}warn{% endif %}">{{ p.condition|condname }}</span>{% if p.warranty_months %}<span class="pill blue">{% icon 'shield' %}Garantie {{ p.warranty_months }} mois</span>{% endif %}</p>{% endif %}
@@ -17,9 +17,24 @@
 <div class="oh"><label class="f" style="max-width:140px">Quantité<input type="number" name="q" value="1" min="1" max="999" inputmode="numeric"></label>
 <button class="btn hot"{% if not info.stock %} disabled{% endif %}>{% icon 'bag' %}Ajouter au panier</button></div></form>
 <form method="post" action="{% url 'bnb:compte_favori' p.id %}" class="favf">{% csrf_token %}<button class="btn sm{% if fav %} on{% endif %}" aria-pressed="{% if fav %}true{% else %}false{% endif %}">{% icon 'heart' %}{% if fav %}Dans vos favoris{% else %}Ajouter aux favoris{% endif %}</button></form>
+<div class="specs pdetails"><h3>Détails de l’article</h3><dl>
+{% if p.ref %}<div><dt>Référence</dt><dd>{{ p.ref }}</dd></div>{% endif %}
+<div><dt>Catégorie</dt><dd>{{ p.cat|catname }}{% if p.wax %} · tissu wax{% endif %}</dd></div>
+{% if p.is_el and p.brand_model %}<div><dt>Marque et modèle</dt><dd>{{ p.brand_model }}</dd></div>{% endif %}
+{% if p.is_el %}<div><dt>État</dt><dd>{{ p.condition|condname }}</dd></div>{% endif %}
+{% if info.sizes %}<div><dt>{% if p.is_hw %}Formats{% elif p.is_el %}Versions{% else %}Tailles{% endif %} disponibles</dt><dd>{{ info.sizes }}</dd></div>{% endif %}
+{% if colors %}<div><dt>Couleurs disponibles</dt><dd>{{ colors|join:', ' }}</dd></div>{% endif %}
+<div><dt>Disponibilité</dt><dd>{% if info.stock > 0 %}En stock · {{ info.stock }} {% if p.is_hw %}{{ p.unit|default:'pièce' }}{% else %}pièce{% endif %}{{ info.stock|pluralize }}{% else %}Rupture de stock : demandez le prochain arrivage à la boutique{% endif %}</dd></div>
+{% if p.is_hw %}<div><dt>Vendu par</dt><dd>{{ p.unit|default:'pièce' }}</dd></div>{% endif %}
+<div><dt>Garantie</dt><dd>{% if p.warranty_months %}{{ p.warranty_months }} mois chez {{ p.shop.name }}{% if p.serial_tracked %}, numéro de série noté à la vente{% endif %}{% else %}Pas de garantie annoncée{% endif %}</dd></div>
+<div><dt>Livraison</dt><dd>{% if p.bulky %}Article encombrant : livreur LivBNB en voiture{% else %}Livreur LivBNB, suivi en direct{% endif %}{% if sf.pickup %}, ou retrait en boutique{% endif %}</dd></div>
+<div><dt>Retour</dt><dd>{% if p.shop.return_days %}Sous {% plural p.shop.return_days 'jour' %}, avec le ticket{% else %}Article défectueux seulement{% endif %}</dd></div>
+<div><dt>En ligne depuis le</dt><dd>{{ p.created|fdate }}</dd></div>
+</dl></div>
 {% if p.specs %}<div class="specs"><h3>Caractéristiques</h3><dl>{% for row in p.specs %}<div><dt>{{ row.0 }}</dt><dd>{{ row.1 }}</dd></div>{% endfor %}</dl></div>{% endif %}
 <ul class="guar">{% if p.warranty_months %}<li>{% icon 'shield' %}<span><b>Garantie {{ p.warranty_months }} mois chez {{ p.shop.name }}</b><span>Le numéro de série de votre appareil est noté à la vente. En cas de panne, la boutique le répare ou l’échange ; gardez votre numéro de commande.</span></span></li>{% endif %}<li>{% icon 'wallet' %}<span><b>Paiement gardé par Vippi</b><span>Avec Mobile Money, Vippi garde votre argent jusqu’à la livraison ; BNB ne le touche jamais. Sans livraison sous {{ cfg.escrow_days }} jours, il vous est rendu.</span></span></li><li>{% icon 'truck' %}<span>{% if p.bulky %}<b>Livraison LivBNB en voiture</b><span>Article encombrant : la livraison est confiée à un livreur en voiture, suivi en direct jusqu’à votre porte.</span>{% else %}<b>Livraison LivBNB</b><span>Un livreur proche de vous, suivi en direct jusqu’à votre porte.</span>{% endif %}</span></li></ul>
 </div></div>
+{% with s=p.shop %}{% include 'bnb/market/_shop_card.html' %}{% endwith %}
 <div class="pextra">
 <section class="box" id="avis"><h2>Avis des clients</h2>{% if revs %}<ul class="revs">{% for r in revs %}<li><div class="oh"><b>{{ r.name }}</b><span class="stars" aria-label="{{ r.stars }} sur 5">{% for i in '12345' %}{% if forloop.counter <= r.stars %}★{% else %}☆{% endif %}{% endfor %}</span></div>{% if r.text %}<p>{{ r.text }}</p>{% endif %}<p class="mut small">Achat vérifié · {{ r.created|fdate }}</p>{% if r.reply %}<p class="rreply"><b>Réponse de {{ p.shop.name }} :</b> {{ r.reply }}</p>{% endif %}</li>{% endfor %}</ul>
 {% else %}<p class="mut">Pas encore d’avis sur cet article. Seuls les clients livrés peuvent en donner un, depuis le suivi de leur commande.</p>{% endif %}</section>
@@ -28,6 +43,6 @@
 <label class="f">Votre question<textarea name="text" rows="3" required maxlength="1500" placeholder="Existe-t-il en bleu ? Livrez-vous à Kintambo ?"></textarea></label><div class="acts"><button class="btn pri">{% icon 'send' %}Envoyer la question</button></div></form>
 <details class="rep"><summary class="small">Signaler cet article à BNB</summary><form method="post" action="{% url 'bnb:product_report' p.id %}" class="form">{% csrf_token %}<label class="f">Motif<select name="reason">{% for r in rreasons %}<option>{{ r }}</option>{% endfor %}</select></label><label class="f">Précisions (facultatif)<textarea name="text" rows="2" maxlength="1500"></textarea></label><div class="acts"><button class="btn sm">Envoyer le signalement</button></div></form></details></section>
 </div>
-{% if others %}<div class="mk-sh" style="margin-top:28px"><h2>Chez {{ p.shop.name }}</h2></div><div class="grid">{% for c in others %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% endif %}
+{% if others %}<div class="mk-sh" style="margin-top:28px"><h2>Autres articles chez {{ p.shop.name }}</h2></div><div class="grid">{% for c in others %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% endif %}
 </div></section>
 {% endblock %}

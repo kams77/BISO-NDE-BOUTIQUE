@@ -666,6 +666,8 @@ def parametres(request, shop):
             shop.phone = P['phone'].strip()[:40]
             shop.commune = P.get('commune') if P.get('commune') in C.COMMUNES else shop.commune
             shop.desc = P.get('desc', '').strip()[:600]
+            shop.address = ' '.join(P.get('address', '').split())[:240]
+            shop.hours = ' '.join(P.get('hours', '').split())[:160]
             shop.color = P.get('color', shop.color)[:9]
             shop.listed = P.get('listed') == '1' and not shop.is_depot
             shop.tva = P.get('tva') == '1'

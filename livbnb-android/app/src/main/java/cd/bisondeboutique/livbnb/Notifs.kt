@@ -28,26 +28,36 @@ object Notifs {
         nm.createNotificationChannel(tracking)
     }
 
-    private fun openApp(ctx: Context): PendingIntent {
+    private fun openApp(ctx: Context, mission: Boolean = false): PendingIntent {
         val intent = Intent(ctx, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        return PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            .putExtra(MainActivity.EXTRA_MISSION, mission)
+        return PendingIntent.getActivity(ctx, if (mission) 1 else 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    fun tracking(ctx: Context, agent: String): Notification {
+    /** Notification permanente du partage de position ; status : étape de la mission en cours (texte de BNB). */
+    fun tracking(ctx: Context, agent: String, status: String = ""): Notification {
         createChannels(ctx)
-        val base = ctx.getString(R.string.tracking_text)
+        val base = status.ifBlank { ctx.getString(R.string.tracking_text) }
         val text = if (agent.isBlank()) base else "$agent · $base"
         return Notification.Builder(ctx, CH_TRACKING)
             .setSmallIcon(R.drawable.ic_stat_truck)
             .setContentTitle(ctx.getString(R.string.tracking_title))
             .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setContentIntent(openApp(ctx))
             .build()
     }
 
-    fun mission(ctx: Context, title: String, text: String) {
+    fun updateTracking(ctx: Context, agent: String, status: String) {
+        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        nm.notify(ID_TRACKING, tracking(ctx, agent, status))
+    }
+
+    /** Nouvelle mission : notification sonore, même écran éteint ; key évite de notifier deux fois la même mission. */
+    fun mission(ctx: Context, title: String, text: String, key: String? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -58,10 +68,11 @@ object Notifs {
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
-            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setCategory(Notification.CATEGORY_CALL)
             .setAutoCancel(true)
-            .setContentIntent(openApp(ctx))
+            .setTimeoutAfter(180_000)
+            .setContentIntent(openApp(ctx, true))
             .build()
-        synchronized(this) { nm.notify(nextId++, notification) }
+        synchronized(this) { nm.notify(if (key != null) 1000 + (key.hashCode() and 0xFFFF) else nextId++, notification) }
     }
 }

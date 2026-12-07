@@ -33,8 +33,8 @@ def charge(order):
     raise VippiError('Branchement Vippi réel non configuré.')
 
 
-def refund(order):
-    """Remboursement du client (commande annulée, délai dépassé ou litige)."""
+def refund(order, amount=None):
+    """Remboursement du client (commande annulée, délai dépassé ou litige) ; amount : remboursement partiel."""
     if simulated():
         return {'ok': True, 'ref': _ref('VR')}
     raise VippiError('Branchement Vippi réel non configuré.')

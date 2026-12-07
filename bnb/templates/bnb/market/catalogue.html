@@ -4,15 +4,17 @@
 <section class="mk-sec" id="arts"><div class="mk-in mk-cat">
 <aside class="mk-filt" aria-label="Filtres"><form method="get" class="form">
 <input type="hidden" name="q" value="{{ f.q }}">
-<h3>Rayon</h3><div class="segs" role="group" aria-label="Rayon"><button class="seg" name="seg" value="" aria-pressed="{% if not f.seg %}true{% else %}false{% endif %}">Tout le Market</button><button class="seg" name="seg" value="mode" aria-pressed="{% if f.seg == 'mode' %}true{% else %}false{% endif %}">Mode</button><button class="seg" name="seg" value="quinc" aria-pressed="{% if f.seg == 'quinc' %}true{% else %}false{% endif %}">Quincaillerie</button></div>
-<label class="f">Catégorie<select name="cat" data-autosubmit><option value="">Toutes</option>{% for seg, k, n in mknav %}<option value="{{ k }}"{% if f.cat == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
-<label class="f">Taille ou format<select name="size" data-autosubmit><option value="">Toutes</option>{% for s in sizes %}<option{% if f.size == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<h3>Rayon</h3><div class="segs" role="group" aria-label="Rayon"><button class="seg" name="seg" value="" aria-pressed="{% if not f.seg %}true{% else %}false{% endif %}">Tout le Market</button>{% for k, n, sub in segments %}<button class="seg" name="seg" value="{{ k }}" aria-pressed="{% if f.seg == k %}true{% else %}false{% endif %}">{{ n }}</button>{% endfor %}</div>
+<label class="f">Catégorie<select name="cat" data-autosubmit><option value="">Toutes</option>{% for seg, k, n in mknav %}{% if not f.seg or f.seg == seg %}<option value="{{ k }}"{% if f.cat == k %} selected{% endif %}>{{ n }}</option>{% endif %}{% endfor %}</select></label>
+{% if brands %}<label class="f">Marque<select name="brand" data-autosubmit><option value="">Toutes</option>{% for b in brands %}<option{% if f.brand == b %} selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>{% endif %}
+{% if f.seg == 'electro' %}<label class="f">État<select name="cond" data-autosubmit><option value="">Neuf ou d’occasion</option>{% for k, n in conditions %}<option value="{{ k }}"{% if f.cond == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>{% endif %}
+<label class="f">{% if f.seg == 'electro' %}Version ou capacité{% else %}Taille ou format{% endif %}<select name="size" data-autosubmit><option value="">Toutes</option>{% for s in sizes %}<option{% if f.size == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
 <label class="f">Commune de la boutique<select name="commune" data-autosubmit><option value="">Tout Kinshasa</option>{% for c in communes %}<option{% if f.commune == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
 <label class="f">Prix maximum ($)<input name="max" type="number" min="1" value="{{ f.max }}"></label>
 <label class="f">Trier<select name="sort" data-autosubmit><option value="">Les plus récents</option><option value="asc"{% if f.sort == 'asc' %} selected{% endif %}>Prix croissant</option><option value="desc"{% if f.sort == 'desc' %} selected{% endif %}>Prix décroissant</option></select></label>
 {% if f.shop %}<input type="hidden" name="shop" value="{{ f.shop }}">{% endif %}
 <div class="acts"><button class="btn pri">Appliquer</button><a class="btn" href="{% url 'bnb:catalogue' %}">Effacer</a></div></form></aside>
-<div><div class="mk-sh"><h2>{% if shop %}{{ shop.name }}{% elif cat_name %}{{ cat_name }}{% elif f.q %}« {{ f.q }} »{% else %}Tous les articles{% endif %}<span>{{ count }}</span></h2></div>
+<div><div class="mk-sh"><h2>{% if shop %}{{ shop.name }}{% elif cat_name %}{{ cat_name }}{% elif f.q %}« {{ f.q }} »{% elif seg_name %}{{ seg_name }}{% else %}Tous les articles{% endif %}<span>{{ count }}</span></h2></div>
 {% if items %}<div class="grid">{% for c in items %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'hanger' %}<p>Aucun article ne correspond. Essayez une autre recherche ou effacez les filtres.</p></div>{% endif %}
 </div></div></section>
 {% endblock %}

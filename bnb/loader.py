@@ -6,11 +6,14 @@ from django.db import transaction
 from django.utils import timezone
 
 from . import constants as C
-from .models import (Account, Agent, AuditLog, LegacyDoc, LoyaltyEvent, LoyaltyMember, Order, OrderItem, Plan, PlatformConfig,
-                     Product, Sale, SaleItem, Shop, TeamMember, Transfer, TransferLine, User, Variant, WalletEntry)
+from .models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, LegacyDoc, LoyaltyEvent, LoyaltyMember, Message, Order, OrderItem,
+                     Plan, PlatformConfig, Product, PurchaseLine, PurchaseOrder, Quote, QuoteLine, Recovery, Report, Review, Sale, SaleItem, Shop,
+                     Supplier, Tailoring, TeamMember, Transfer, TransferLine, User, Variant, WalletEntry)
 from .utils import login_key, phone9
 
-LEGACY = ('reviews', 'msgs', 'reports', 'disputes', 'demos', 'suppliers', 'achats', 'devis', 'measures', 'recov', 'boosts')
+# collections de l'ancienne version reprises dans leurs écrans Django (ordre : les litiges avant les récupérations)
+EXTRA = ('reviews', 'msgs', 'reports', 'disputes', 'recov', 'demos', 'suppliers', 'achats', 'devis', 'measures', 'boosts')
+LEGACY = ()
 
 
 def _d(v, default=None):
@@ -76,12 +79,118 @@ class Loader:
             AuditLog.objects.create(t=self.ts(j.get('t')) or timezone.now(), role=j.get('role', '')[:20], actor=str(j.get('actor', ''))[:200],
                                     action=str(j.get('action', ''))[:160], target=str(j.get('target', ''))[:200], detail=str(j.get('detail', ''))[:400])
             self.count('audit')
+        for col in EXTRA:
+            for d in cols.get(col, []):
+                try:
+                    getattr(self, 'x_' + col)(d)
+                except (KeyError, ValueError, TypeError):
+                    LegacyDoc.objects.update_or_create(col=col, doc_id=str(d.get('id', ''))[:64], defaults={'data': d})
+                    self.count('anciennes données')
         for col in LEGACY:
             for d in cols.get(col, []):
                 if d.get('id'):
                     LegacyDoc.objects.update_or_create(col=col, doc_id=str(d['id'])[:64], defaults={'data': d})
                     self.count('anciennes données')
         return self.n
+
+    # -------- écrans repris de l'ancienne version
+
+    def _date(self, ms):
+        t = self.ts(ms)
+        return timezone.localtime(t).date() if t else None
+
+    def _variant(self, pid, vi):
+        return Variant.objects.filter(product_id=pid, position=int(vi or 0)).first() or Variant.objects.filter(product_id=pid).first()
+
+    def x_reviews(self, d):
+        shop = Shop.objects.get(pk=d['shopId'])
+        r = Review.objects.create(id=d['id'], shop=shop, order=Order.objects.filter(pk=d.get('orderId')).first(), name=str(d.get('name', ''))[:160],
+                                  stars=max(1, min(5, int(d.get('stars') or 5))), text=str(d.get('text', ''))[:1500], reply=str(d.get('reply', ''))[:1500],
+                                  reply_at=self.ts(d.get('replyAt')), hidden=bool(d.get('hidden')), created=self.ts(d.get('created')) or timezone.now())
+        r.products.set(Product.objects.filter(pk__in=d.get('pids') or []))
+        self.count('avis')
+
+    def x_msgs(self, d):
+        shop = Shop.objects.get(pk=d['shopId'])
+        Message.objects.create(id=d['id'], shop=shop, product=Product.objects.filter(pk=d.get('pid')).first(),
+                               thread=Message.thread_key(shop.id, d.get('cphone', '')), cname=str(d.get('cname', ''))[:160], cphone=str(d.get('cphone', ''))[:40],
+                               sender='shop' if d.get('from') == 'shop' else 'client', text=str(d.get('text', ''))[:1500], read=bool(d.get('read')),
+                               created=self.ts(d.get('created')) or timezone.now())
+        self.count('messages')
+
+    def x_reports(self, d):
+        p = Product.objects.get(pk=d['pid'])
+        Report.objects.create(id=d['id'], product=p, shop=p.shop, reason=str(d.get('reason', 'Autre'))[:80], text=str(d.get('text', ''))[:1500],
+                              phone=str(d.get('phone', ''))[:40], status=d.get('status') if d.get('status') in ('ouvert', 'traite', 'rejete') else 'ouvert',
+                              created=self.ts(d.get('created')) or timezone.now())
+        self.count('signalements')
+
+    def x_disputes(self, d):
+        o = Order.objects.get(pk=d['orderId'])
+        Dispute.objects.create(id=d['id'], order=o, shop=o.shop, reason=str(d.get('reason', 'Autre'))[:80], text=str(d.get('text', ''))[:2000],
+                               name=str(d.get('name', o.customer_name))[:160], phone=str(d.get('phone', o.customer_phone))[:40],
+                               status='resolu' if d.get('status') == 'resolu' else 'ouvert', resolution=str(d.get('resolution', ''))[:12],
+                               refund=_d(d.get('refund'), Decimal('0')), note=str(d.get('note', ''))[:500], closed_at=self.ts(d.get('closedAt')),
+                               decided_by=str(d.get('by', ''))[:160], created=self.ts(d.get('created')) or timezone.now())
+        self.count('litiges')
+
+    def x_recov(self, d):
+        shop = Shop.objects.get(pk=d['shopId'])
+        Recovery.objects.create(id=d['id'], shop=shop, dispute=Dispute.objects.filter(pk=d.get('disputeId')).first(),
+                                order=Order.objects.filter(pk=d.get('orderId')).first(), amount=_d(d.get('amount'), Decimal('0')),
+                                recovered=_d(d.get('recovered'), Decimal('0')), status='solde' if d.get('status') in ('solde', 'termine') else 'en_cours',
+                                created=self.ts(d.get('created')) or timezone.now())
+        self.count('récupérations')
+
+    def x_demos(self, d):
+        DemoRequest.objects.create(id=d['id'], name=str(d.get('name', ''))[:160], email=str(d.get('email', ''))[:254], country=str(d.get('country', 'CD'))[:2],
+                                   phone=str(d.get('phone', ''))[:40], type=str(d.get('type', 'detail'))[:20], size=str(d.get('size', '1'))[:6],
+                                   plan=str(d.get('plan', 'essentiel'))[:20], status=d.get('status') if d.get('status') in dict(C.DEMO_STATUS) else 'nouvelle',
+                                   note=str(d.get('note', ''))[:500], created=self.ts(d.get('created')) or timezone.now())
+        self.count('demandes de démo')
+
+    def x_suppliers(self, d):
+        Supplier.objects.create(id=d['id'], shop=Shop.objects.get(pk=d['shopId']), name=str(d.get('name', ''))[:160], phone=str(d.get('phone', ''))[:40],
+                                commune=str(d.get('commune', ''))[:60], delay=int(d.get('delay') or 2))
+        self.count('fournisseurs')
+
+    def x_achats(self, d):
+        shop = Shop.objects.get(pk=d['shopId'])
+        po = PurchaseOrder.objects.create(id=d['id'], num=str(d.get('num', ''))[:30] or d['id'], shop=shop, supplier=Supplier.objects.filter(pk=d.get('supplierId')).first(),
+                                          status=d.get('status') if d.get('status') in dict(C.PO_STATUS) else 'envoye', created=self.ts(d.get('created')) or timezone.now(),
+                                          received_at=self.ts(d.get('receivedAt')))
+        for ln in d.get('lines') or []:
+            v = self._variant(ln.get('pid'), ln.get('vi'))
+            PurchaseLine.objects.create(po=po, variant=v, product=v.product if v else None, name=str(ln.get('name', ''))[:200], spec=str(ln.get('spec', ''))[:120],
+                                        qty=int(ln.get('q') or 0), cost=_d(ln.get('k'), Decimal('0')), qty_received=int(ln.get('q') or 0) if po.status == 'recu' else 0)
+        self.count('bons de commande')
+
+    def x_devis(self, d):
+        shop = Shop.objects.get(pk=d['shopId'])
+        st = d.get('status') if d.get('status') in dict(C.QUOTE_STATUS) else 'en_attente'
+        q = Quote.objects.create(id=d['id'], num=str(d.get('num', ''))[:30] or d['id'], shop=shop, client=str(d.get('client', ''))[:160], phone=str(d.get('phone', ''))[:40],
+                                 site=str(d.get('site', ''))[:200], remise=_d(d.get('remise'), Decimal('0')), status=st,
+                                 valid_until=self._date(d.get('validUntil')) or timezone.localdate(), created=self.ts(d.get('created')) or timezone.now())
+        for ln in d.get('lines') or []:
+            v = self._variant(ln.get('pid'), ln.get('vi'))
+            QuoteLine.objects.create(quote=q, variant=v, product=v.product if v else None, name=str(ln.get('name', ''))[:200], spec=str(ln.get('spec', ''))[:120],
+                                     unit=str(ln.get('unit', ''))[:20], qty=int(ln.get('q') or 1), unit_price=_d(ln.get('u'), Decimal('0')))
+        self.count('devis')
+
+    def x_measures(self, d):
+        Tailoring.objects.create(id=d['id'], shop=Shop.objects.get(pk=d['shopId']), client=str(d.get('client', ''))[:160], phone=str(d.get('phone', ''))[:40],
+                                 garment=str(d.get('garment', ''))[:200], measures={k: int((d.get('m') or {}).get(k) or 0) for k, _ in C.MKEYS},
+                                 price=_d(d.get('price'), Decimal('0')), deposit=_d(d.get('deposit'), Decimal('0')), due=self._date(d.get('due')),
+                                 status=d.get('status') if d.get('status') in dict(C.TAILOR_STATUS) else 'mesures', created=self.ts(d.get('created')) or timezone.now())
+        self.count('sur mesure')
+
+    def x_boosts(self, d):
+        shop = Shop.objects.get(pk=d['shopId'])
+        Boost.objects.create(id=d['id'], shop=shop, product=Product.objects.filter(pk=d.get('pid')).first() if d.get('target') != 'shop' else None,
+                             pack=str(d.get('pack', 'w1'))[:6], days=int(d.get('days') or 7), networks=list(d.get('nets') or d.get('networks') or []),
+                             status=d.get('status') if d.get('status') in dict(C.BOOST_STATUS) else 'demande', start=self.ts(d.get('start')), end=self.ts(d.get('end')),
+                             note=str(d.get('note', ''))[:300], created=self.ts(d.get('created')) or timezone.now())
+        self.count('boosts')
 
     # -------- documents
 

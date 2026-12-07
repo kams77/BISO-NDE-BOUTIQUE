@@ -1,0 +1,47 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb l10n %}
+{% block module %}
+<div class="oh"><div><h2>Garanties et SAV</h2><p class="mut small">Chaque appareil vendu avec une garantie est enregistré avec son numéro de série ou son IMEI. Retrouvez-le quand le client revient, puis suivez la réparation jusqu’à la remise.</p></div><a class="btn pri" href="?new=1#nouvelle">{% icon 'plus' %}Nouvelle prise en charge</a></div>
+<div class="kpis">{% include 'bnb/partials/kpi.html' with label='Garanties en cours' value=n_active lead=1 sub='tous les établissements du compte' %}{% include 'bnb/partials/kpi.html' with label='Se terminent sous 30 jours' value=n_soon %}{% include 'bnb/partials/kpi.html' with label='Appareils en atelier' value=open_r|length sub='prises en charge en cours' %}{% include 'bnb/partials/kpi.html' with label='Rendus ou échangés' value=n_done30 sub='30 derniers jours' %}</div>
+
+<div class="savg">
+{% if wsel or new or form %}<section class="box" id="nouvelle"><h3>Nouvelle prise en charge</h3>
+<form method="post" class="form">{% csrf_token %}<input type="hidden" name="act" value="open"><input type="hidden" name="back_q" value="{{ q }}">
+{% if wsel %}<input type="hidden" name="w" value="{{ wsel.id }}"><input type="hidden" name="back_w" value="{{ wsel.id }}">
+<div class="wbox">{% icon 'shield' %}<div><b>{{ wsel.name }}</b>{% if wsel.variant %} <span class="mut small">{{ wsel.variant }}</span>{% endif %}<p class="small">N° <span class="num">{{ wsel.serial|default:'non noté' }}</span> · {{ wsel.source }} · {{ wsel.shop.name }}</p>
+<p class="small">{% if wsel.is_active %}<span class="pill ok">Sous garantie jusqu’au {{ wsel.end|date:'d/m/Y' }}</span> réparation ou échange sans frais pour le client.{% else %}<span class="pill bad">Garantie terminée le {{ wsel.end|date:'d/m/Y' }}</span> indiquez le devis accepté par le client.{% endif %}</p></div></div>
+{% else %}<input type="hidden" name="back_new" value="1"><p class="mut small">Appareil sans garantie retrouvée (acheté ailleurs ou garantie perdue) : la réparation est payante, sur devis.</p>
+<div class="grid2"><label class="f">Appareil<input name="name" value="{{ form.name }}" placeholder="Téléphone Tecno Spark 20, frigo LG…" required></label><label class="f">N° de série ou IMEI (facultatif)<input name="serial" value="{{ form.serial }}" autocomplete="off"></label></div>{% endif %}
+<div class="grid2"><label class="f">Client<input name="client" value="{{ form.client|default:wsel.client }}" required></label><label class="f">Téléphone<input name="phone" value="{{ form.phone|default:wsel.phone }}" inputmode="tel" placeholder="+243 81 234 56 78" required></label></div>
+<label class="f">Panne décrite par le client<textarea name="problem" rows="3" required placeholder="Ne s’allume plus, écran fissuré, ne refroidit plus…">{{ form.problem }}</textarea></label>
+{% if not wsel or not wsel.is_active %}<label class="f">Devis accepté par le client ($)<input name="quote" type="number" step="0.5" min="0" value="{{ form.quote }}" placeholder="0 si à établir après diagnostic"></label>{% endif %}
+<div class="acts"><button class="btn pri"{% if not shop.writable %} disabled{% endif %}>Enregistrer le dépôt de l’appareil</button><a class="btn" href="{% url 'bnb:shop_module' 'sav' %}">Annuler</a></div></form>
+</section>{% endif %}
+<section class="box"><h3>Retrouver un appareil</h3><p class="mut small">Le client rapporte un appareil en panne ? Cherchez son numéro de série ou son téléphone, puis touchez « Prise en charge ». Appareil sans garantie : <a href="?new=1#nouvelle">prise en charge hors garantie</a>.</p>
+<form method="get" class="sbar savq">{% icon 'search' %}<input type="search" name="q" value="{{ q }}" placeholder="N° de série, IMEI, téléphone ou nom du client" aria-label="Rechercher une garantie"><button class="btn sm pri">Chercher</button></form>
+{% if found %}<table class="stack savt"><thead><tr><th>Appareil</th><th>N° de série</th><th>Client</th><th>Garantie</th><th></th></tr></thead><tbody>
+{% for w in found %}<tr{% if wsel.id == w.id %} class="on"{% endif %}><td data-l="Appareil"><b>{{ w.name }}</b>{% if w.variant %}<br><span class="mut small">{{ w.variant }}</span>{% endif %}<br><span class="mut small">{{ w.source }} · {{ w.shop.name }}</span></td>
+<td data-l="N° de série">{% if w.serial %}<span class="num">{{ w.serial }}</span>{% elif not w.product.serial_tracked %}<span class="mut">—</span>{% else %}<form method="post" class="snfix">{% csrf_token %}<input type="hidden" name="act" value="serial"><input type="hidden" name="w" value="{{ w.id }}"><input type="hidden" name="back_q" value="{{ q }}"><input name="serial" placeholder="À compléter" aria-label="Numéro de série de {{ w.name }}" autocomplete="off"><button class="btn sm">OK</button></form>{% endif %}</td>
+<td data-l="Client">{{ w.client|default:'—' }}{% if w.phone %}<br><span class="num mut small">{{ w.phone }}</span>{% endif %}</td>
+<td data-l="Garantie">{% if w.is_active %}<span class="pill ok">Jusqu’au {{ w.end|date:'d/m/Y' }}</span>{% else %}<span class="pill bad">Terminée le {{ w.end|date:'d/m/Y' }}</span>{% endif %}<br><span class="mut small">{{ w.months }} mois depuis le {{ w.start|date:'d/m/Y' }}</span></td>
+<td><a class="btn sm" href="?w={{ w.id }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}#nouvelle">Prise en charge</a></td></tr>{% endfor %}</tbody></table>
+{% elif q %}<div class="empty">{% icon 'barcode' %}<p>Aucune garantie pour « {{ q }} ». Vérifiez le numéro, ou ouvrez une prise en charge hors garantie.</p></div>
+{% else %}<p class="mut">Aucun appareil vendu avec garantie pour le moment. Les garanties se créent à la caisse et à la livraison des commandes.</p>{% endif %}
+{% if not q and found %}<p class="mut small">Dernières garanties ouvertes. Cherchez par numéro ou par téléphone pour retrouver un appareil plus ancien.</p>{% endif %}
+</section>
+
+
+</div>
+
+<section class="box"><div class="oh"><h3>Appareils en atelier</h3><span class="mut small">{{ open_r|length }} en cours</span></div>
+{% if open_r %}<div class="rows">{% for r in open_r %}<article class="ocard savc"><div class="oh"><div><b class="num">{{ r.num }}</b> <span class="mut small">déposé le {{ r.created|fdt }}</span></div><span class="pill {{ r.status|savc }}">{{ r.status|savname }}</span></div>
+<p><b>{{ r.name }}</b>{% if r.serial %} · n° <span class="num">{{ r.serial }}</span>{% endif %}</p>
+<p class="small">{{ r.client }} · <span class="num">{{ r.phone }}</span> · {% if r.under_warranty %}<span class="pill ok">Sous garantie</span>{% elif r.quote %}<span class="pill warn">Hors garantie · devis {{ r.quote|money }}</span>{% else %}<span class="pill warn">Hors garantie · devis à établir</span>{% endif %}</p>
+<p class="small mut">Panne : {{ r.problem }}</p>{% if r.note %}<p class="small">Note : {{ r.note }}</p>{% endif %}
+<ol class="savh">{% for h in r.hist %}<li><span class="num mut">{{ h.t|isofdt }}</span> {{ h.s|savname }}{% if h.n %} · {{ h.n }}{% endif %} <span class="mut">({{ h.by }})</span></li>{% endfor %}</ol>
+<form method="post" class="form savact">{% csrf_token %}<input type="hidden" name="act" value="step"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="back_q" value="{{ q }}">
+<div class="grid2"><label class="f">Note pour le client ou l’atelier<input name="note" placeholder="Écran remplacé, carte mère changée…"></label>{% for k, n in r.next_steps %}{% if k == 'echange' %}<label class="f">N° de l’appareil neuf remis (si échange)<input name="new_serial" autocomplete="off" placeholder="IMEI ou n° de série"></label>{% endif %}{% endfor %}</div>
+<div class="acts">{% for k, n in r.next_steps %}<button class="btn sm{% if forloop.first %} pri{% endif %}" name="k" value="{{ k }}"{% if k == 'refuse' %} data-confirm="Refuser la prise en charge de {{ r.num }} ?"{% endif %}>{% if k == 'reparation' %}Mettre en réparation{% elif k == 'pret' %}Réparé : prêt à rendre{% elif k == 'rendu' %}Rendu au client{% elif k == 'echange' %}Échanger contre un neuf{% else %}Refuser{% endif %}</button>{% endfor %}</div></form></article>{% endfor %}</div>
+{% else %}<p class="mut">Aucun appareil en atelier.</p>{% endif %}</section>
+
+{% if done %}<details class="box"><summary><b>Terminées récemment</b> <span class="mut small">{{ done|length }}</span></summary><ul class="items">{% for r in done %}<li><span><b class="num">{{ r.num }}</b> · {{ r.name }} <span class="mut small">{{ r.client }}{% if r.note %} · {{ r.note }}{% endif %}</span></span><span class="pill {{ r.status|savc }}">{{ r.status|savname }}</span></li>{% endfor %}</ul></details>{% endif %}
+{% endblock %}

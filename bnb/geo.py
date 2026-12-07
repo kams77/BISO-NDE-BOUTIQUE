@@ -51,11 +51,75 @@ def agent_pos(a):
 
 
 def shop_ll(s):
+    if s.lat is not None and s.lng is not None:
+        return {'lat': s.lat, 'lng': s.lng}
     return ll_of(s.commune, s.id)
 
 
 def dest_ll(o):
+    if o.dest_lat is not None and o.dest_lng is not None:
+        return {'lat': o.dest_lat, 'lng': o.dest_lng}
     return ll_of(o.customer_commune, o.id)
+
+
+KIN_CENTER = {'lat': -4.33, 'lng': 15.31}
+
+
+def valid_kin(lat, lng):
+    """Position acceptée pour une boutique ou une livraison : à moins de 120 km du centre de Kinshasa."""
+    try:
+        lat, lng = float(lat), float(lng)
+    except (TypeError, ValueError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180) or km_between(KIN_CENTER, {'lat': lat, 'lng': lng}) > 120:
+        return None
+    return round(lat, 6), round(lng, 6)
+
+
+NAV_MODE = {'moto': 'two-wheeler', 'voiture': 'driving', 'velo': 'bicycling', 'pied': 'walking'}
+
+
+def nav_url(p, vehicle='moto'):
+    """Itinéraire Google Maps (l'application LivBNB l'ouvre dans la navigation guidée de Google Maps)."""
+    return (f'https://www.google.com/maps/dir/?api=1&destination={p["lat"]:.6f},{p["lng"]:.6f}'
+            f'&travelmode={NAV_MODE.get(vehicle, "driving")}')
+
+
+def _pt(p, name, sub=''):
+    return {'lat': round(p['lat'], 6), 'lng': round(p['lng'], 6), 'name': name, 'sub': sub}
+
+
+def map_order(o, who='client'):
+    """Données de la carte d'une livraison : boutique, client, livreur et étape en cours."""
+    x = liv_state(o)
+    a = o.agent
+    d = {'id': f'o-{o.id}', 'kind': 'order', 'who': who, 'leg': x['leg'], 'liv': o.liv,
+         'shop': _pt(x['sp'], o.shop.name, o.shop.commune),
+         'dest': _pt(x['d'], 'Vous' if who == 'client' else o.customer_name,
+                     o.customer_commune + (f' · {o.customer_addr}' if o.customer_addr and who != 'client' else '')),
+         'exact': o.dest_lat is not None}
+    if a and o.liv in ('proposee', 'acceptee', 'enroute', 'recue'):
+        pos = agent_pos(a) if o.liv == 'proposee' else x['pos']
+        d['agent'] = dict(_pt(pos, a.name, (C.VEH.get(a.vehicle) or ['Moto'])[0]), veh=a.vehicle, gps=bool(x['gps'] or (o.liv == 'proposee' and a.gps_on())))
+    if x['leg'] == 1:
+        d['from'] = _pt(x['f'], 'Départ')
+    return d
+
+
+def map_fleet(agents, orders=(), shops=()):
+    """Carte des livreurs (position, en ligne ou non) et des livraisons en cours."""
+    out = {'id': 'fleet', 'kind': 'fleet', 'agents': [], 'missions': [], 'shops': []}
+    for a in agents:
+        p = agent_pos(a)
+        out['agents'].append(dict(_pt(p, a.name, (C.VEH.get(a.vehicle) or ['Moto'])[0]), veh=a.vehicle, online=a.online, gps=a.gps_on(),
+                                  st=a.status))
+    for o in orders:
+        x = liv_state(o)
+        out['missions'].append({'num': o.num, 'liv': o.liv, 'leg': x['leg'], 'shop': _pt(x['sp'], o.shop.name), 'dest': _pt(x['d'], o.customer_name),
+                                'pos': _pt(x['pos'], o.agent.name if o.agent else '')})
+    for s in shops:
+        out['shops'].append(_pt(shop_ll(s), s.name, s.commune))
+    return out
 
 
 def speed(a):
@@ -126,7 +190,7 @@ def liv_txt(o, who='shop'):
         'enroute': f'{n} est arrivé à destination' if x['k'] >= 1 else f'{n} est en route vers ' + ('vous' if who == 'client' else o.customer_commune) + f' ({eta_txt(x["eta"])})',
         'recue': 'Vous avez confirmé la réception. Le livreur valide la livraison.' if who == 'client' else f'Le client a confirmé la réception : {n} doit valider',
         'validee': 'Livraison validée par le client et le livreur : BNB a confirmé la transaction',
-        'aucun': 'Aucun livreur disponible pour le moment',
+        'aucun': ('Aucun livreur en voiture disponible pour le moment (article encombrant)' if st == 'aucun' and o.bulky else 'Aucun livreur disponible pour le moment'),
     }.get(st, '')
 
 

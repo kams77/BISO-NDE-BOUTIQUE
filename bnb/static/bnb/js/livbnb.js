@@ -12,6 +12,11 @@
       if(!want&&on)n.stopTracking();
       var m=document.querySelector('[data-mission][data-state="proposee"]');
       if(m&&last!==m.dataset.mission){last=m.dataset.mission;n.notify('Nouvelle mission LivBNB',m.dataset.num+' · '+m.dataset.shop+' → '+m.dataset.commune)}
+      // application 2.1 : écran allumé pendant une livraison, alerte économie de batterie
+      var busy=!!document.querySelector('[data-mission][data-state]:not([data-state="proposee"])');
+      if(typeof n.keepScreenOn==='function')n.keepScreenOn(busy);
+      var bt=document.getElementById('lvbatt');
+      if(bt&&typeof n.batteryOk==='function')bt.hidden=!want||n.batteryOk();
     }catch(e){}
   }
   document.addEventListener('DOMContentLoaded',function(){

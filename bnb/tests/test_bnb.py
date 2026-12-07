@@ -5,9 +5,11 @@ from decimal import Decimal
 from django.core.management import call_command
 from django.test import TestCase
 
+from bnb import geo
 from bnb import services as S
 from bnb import vippi
-from bnb.models import (Agent, LoyaltyMember, Order, Product, Sale, Shop, Transfer, User, ValidationStep, Variant, WalletEntry)
+from bnb.models import (Agent, LoyaltyMember, Order, Product, Repair, Sale, Shop, Transfer, User, ValidationStep, Variant, WalletEntry,
+                        Warranty)
 from bnb.utils import login_key
 
 PW = 'Kin2026!demo'
@@ -17,6 +19,10 @@ class BnbTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command('bnb_demo', password=PW, verbosity=0)
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()  # limites d'envoi et de connexion remises à zéro entre deux tests
 
     def user(self, phone):
         return User.objects.get(username=login_key(phone))
@@ -273,3 +279,251 @@ class LivBnbTests(BnbTestCase):
         self.assertEqual(r.status_code, 200)
         o.refresh_from_db()
         self.assertTrue(o.paid)
+
+
+class ElectroTests(BnbTestCase):
+    """Rayon Électro : électroménager, téléphones, numéros de série, garanties, SAV et livraison des articles encombrants."""
+    OWNER = '+243 97 555 0808'
+
+    def vid(self, name, size, color):
+        return Variant.objects.get(product__name=name, size=size, color=color)
+
+    def test_rayon_electro_au_market(self):
+        r = self.ok('/')
+        self.assertContains(r, 'Électro')
+        r = self.ok('/articles/?seg=electro')
+        self.assertContains(r, 'Galaxy A15')
+        self.assertContains(r, 'Réfrigérateur combiné 300 L')
+        self.assertNotContains(r, 'Robe portefeuille')
+        self.assertContains(r, 'Garantie 12 mois')
+        r = self.ok('/articles/?seg=electro&brand=Samsung')
+        self.assertContains(r, 'Galaxy A15')
+        self.assertNotContains(r, 'Spark 20')
+        r = self.ok('/articles/?seg=electro&cond=reconditionne')
+        self.assertContains(r, 'iPhone 12')
+        self.assertNotContains(r, 'Galaxy A15')
+        p = Product.objects.get(name='Réfrigérateur combiné 300 L')
+        r = self.ok(f'/a/{p.id}/')
+        self.assertContains(r, 'Caractéristiques')
+        self.assertContains(r, 'Garantie 24 mois')
+        self.assertContains(r, 'Livraison LivBNB en voiture')
+        self.assertContains(r, 'Version et couleur')
+
+    def test_inscription_boutique_electro(self):
+        r = self.client.post('/creer/', {'name': 'Kin Électro Test', 'owner': 'Rachel Test', 'phone': '+243 81 777 0009', 'commune': 'Limete',
+                                         'type': 'electro', 'sector': 'telephonie', 'plan': 'essentiel', 'pays': ['mobile', 'retrait'],
+                                         'password': 'MotDePasse2026', 'password2': 'MotDePasse2026'})
+        self.assertRedirects(r, '/boutique/', fetch_redirect_response=False)
+        s = Shop.objects.get(name='Kin Électro Test')
+        self.assertEqual((s.type, s.segment), ('electro', 'electro'))
+        r = self.ok('/boutique/sav/')
+        self.assertContains(r, 'Garanties et SAV')
+        r = self.ok('/boutique/articles/nouveau/')
+        self.assertContains(r, 'Numéro de série ou IMEI')
+        self.assertNotContains(r, 'Tissu wax')
+
+    def test_module_sav_reserve_aux_boutiques_electro(self):
+        self.owner()
+        r = self.client.get('/boutique/sav/')
+        self.assertRedirects(r, '/boutique/tableau/', fetch_redirect_response=False)
+
+    def test_article_electro_enregistre(self):
+        self.owner(self.OWNER, 's12')
+        r = self.client.post('/boutique/articles/nouveau/', {
+            'name': 'Bouilloire 1,7 L', 'cat': 'petitmenager', 'kind': 'mixeur', 'color': '#ef4444', 'price': '19.50', 'el': '1',
+            'brand': 'Philips', 'model': 'HD9350', 'condition': 'neuf', 'warranty_months': '12', 'bulky': '',
+            'specs': 'Capacité : 1,7 L\nPuissance : 2 200 W\n', 'v_size': ['1,7 L'], 'v_color': ['Inox'], 'v_qty': ['8'], 'v_price': [''],
+            'published': '1'})
+        self.assertEqual(r.status_code, 302)
+        p = Product.objects.get(name='Bouilloire 1,7 L')
+        self.assertEqual((p.brand, p.model, p.warranty_months, p.serial_tracked, p.segment), ('Philips', 'HD9350', 12, False, 'electro'))
+        self.assertEqual(p.specs, [['Capacité', '1,7 L'], ['Puissance', '2 200 W']])
+        html = self.ok(f'/boutique/articles/{p.id}/').content.decode()
+        self.assertIn('Capacité : 1,7 L', html)
+
+    def test_caisse_imei_obligatoire_et_garantie(self):
+        self.owner(self.OWNER, 's13')
+        v = self.vid('Galaxy A15', '128 Go', 'Bleu')
+        q0 = v.qty
+        self.client.post('/boutique/caisse/', {'act': 'add', 'v': v.id})
+        n = Sale.objects.count()
+        self.client.post('/boutique/caisse/', {'act': 'pay', 'pay': 'especes', 'client': 'Joël K.', 'phone': ''})
+        self.assertEqual(Sale.objects.count(), n, 'vente refusée sans IMEI')
+        r = self.client.post('/boutique/caisse/', {'act': 'pay', 'pay': 'especes', 'client': 'Joël K.', 'phone': '', f'sn_{v.id}': '352611093399001'})
+        sale = Sale.objects.order_by('-created').first()
+        self.assertRedirects(r, f'/boutique/ticket/{sale.id}/', fetch_redirect_response=False)
+        w = Warranty.objects.get(sale=sale)
+        self.assertEqual((w.serial, w.months, w.client), ('352611093399001', 12, 'Joël K.'))
+        self.assertTrue(w.is_active)
+        v.refresh_from_db()
+        self.assertEqual(v.qty, q0 - 1)
+        r = self.ok(f'/boutique/ticket/{sale.id}/')
+        self.assertContains(r, '352611093399001')
+        self.assertContains(r, 'Garantie')
+        # le même numéro ne se vend pas deux fois
+        with self.assertRaises(S.BnbError):
+            S.pos_sale(Shop.objects.get(pk='s13'), [(v.id, 1)], 'especes', serials={v.id: '352611093399001'})
+
+    def test_commande_numeros_de_serie_puis_garantie(self):
+        v = self.vid('Smart TV LED', '43 pouces', 'Noir')
+        o = S.place_orders([(v.id, 1)], {'name': 'Aline M.', 'phone': '+243 81 999 0101', 'commune': 'Kalamu'}, 'retrait')[0]
+        self.owner(self.OWNER, 's13')
+        self.client.post('/boutique/commandes/', {'act': 'step', 'id': o.id, 'k': 'confirmee'})
+        it = o.items.get()
+        self.client.post('/boutique/commandes/', {'act': 'serials', 'id': o.id, f'sn_{it.pk}': 'hs43a4-778812'})
+        it.refresh_from_db()
+        self.assertEqual(it.serials, 'HS43A4-778812')
+        self.client.post('/boutique/commandes/', {'act': 'step', 'id': o.id, 'k': 'expediee'})
+        self.client.post('/boutique/commandes/', {'act': 'step', 'id': o.id, 'k': 'livree'})
+        o.refresh_from_db()
+        self.assertEqual(o.status, 'livree')
+        w = Warranty.objects.get(order=o)
+        self.assertEqual((w.serial, w.months, w.phone), ('HS43A4-778812', 12, '+243 81 999 0101'))
+        c = self.client_class()
+        r = c.get('/suivi/?tel=%2B243819990101')
+        self.assertContains(r, 'HS43A4-778812')
+
+    def test_sav_garantie_reparation_echange_et_hors_garantie(self):
+        self.owner(self.OWNER, 's13')
+        w = Warranty.objects.get(serial='356938104512347')
+        r = self.ok('/boutique/sav/?q=356938104512347')
+        self.assertContains(r, 'Smartphone Spark 20')
+        r = self.ok('/boutique/sav/?q=%2B243895551205')
+        self.assertContains(r, '356938104512347')
+        self.client.post('/boutique/sav/', {'act': 'open', 'w': w.id, 'problem': 'Écran noir au démarrage.'})
+        rep = Repair.objects.get(warranty=w)
+        self.assertTrue(rep.under_warranty)
+        self.assertEqual((rep.client, rep.status, rep.quote), ('Daniel N.', 'recu', Decimal('0')))
+        # échange : le numéro de l'appareil neuf est obligatoire, puis reprend la garantie
+        with self.assertRaises(S.BnbError):
+            S.repair_step(rep, 'echange', 'Carte mère hors service')
+        self.client.post('/boutique/sav/', {'act': 'step', 'id': rep.id, 'k': 'echange', 'note': 'Carte mère hors service', 'new_serial': '356938104577777'})
+        rep.refresh_from_db()
+        w.refresh_from_db()
+        self.assertEqual((rep.status, w.serial), ('echange', '356938104577777'))
+        self.assertEqual([h['s'] for h in rep.hist], ['recu', 'echange'])
+        # hors garantie, sur devis ; refus sans raison impossible
+        self.client.post('/boutique/sav/', {'act': 'open', 'name': 'Tablette Lenovo', 'client': 'Rose B.', 'phone': '+243 82 444 1000',
+                                            'problem': 'Batterie gonflée', 'quote': '30'})
+        hg = Repair.objects.get(name='Tablette Lenovo')
+        self.assertEqual((hg.under_warranty, hg.quote), (False, Decimal('30.00')))
+        with self.assertRaises(S.BnbError):
+            S.repair_step(hg, 'refuse', '')
+        for k in ('reparation', 'pret', 'rendu'):
+            self.client.post('/boutique/sav/', {'act': 'step', 'id': hg.id, 'k': k, 'note': ''})
+        hg.refresh_from_db()
+        self.assertEqual(hg.status, 'rendu')
+        self.ok('/boutique/sav/')
+        # une autre boutique ne voit pas ces prises en charge
+        self.owner()
+        self.assertEqual(self.client.post('/boutique/commandes/', {'act': 'serials', 'id': Order.objects.filter(shop_id='s13').first().id}).status_code, 404)
+
+    def test_livraison_encombrante_reservee_aux_livreurs_en_voiture(self):
+        o = Order.objects.get(customer_name='Nadine T.', shop_id='s12')
+        self.assertTrue(o.bulky)
+        self.assertEqual(o.liv, 'aucun')
+        Agent.objects.filter(vehicle='voiture').update(online=True)
+        o.tried = []
+        S.dispatch(o)
+        o.refresh_from_db()
+        self.assertEqual((o.liv, o.agent.vehicle), ('proposee', 'voiture'))
+
+    def test_dessins_des_appareils(self):
+        from pathlib import Path
+        from bnb import constants as C
+        js = (Path(__file__).resolve().parents[1] / 'static' / 'bnb' / 'js' / 'bnb.js').read_text(encoding='utf-8')
+        for k in C.EL_KINDS:
+            self.assertIn(f' {k}:(c,d)=>', js)
+
+
+class CarteTests(BnbTestCase):
+    """Vraie carte : emplacements réels, cartes de suivi, carte des livreurs, mission envoyée à l'application Android."""
+
+    def mission(self):
+        o = Order.objects.filter(liv='proposee').select_related('agent', 'shop').first()
+        self.assertIsNotNone(o, 'une mission proposée dans la démonstration')
+        return o
+
+    def login_shop_of(self, o):
+        u = User.objects.filter(account=o.shop.account, role='proprietaire').first()
+        self.client.force_login(u)
+        self.client.post('/boutique/etablissement/', {'shop': o.shop_id})
+
+    def test_bibliotheque_de_cartes_presente(self):
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / 'static' / 'bnb'
+        self.assertTrue((base / 'vendor' / 'leaflet' / 'leaflet.js').exists())
+        self.assertTrue((base / 'js' / 'bnb-map.js').exists())
+        self.assertContains(self.ok('/'), 'bnb-map.js')
+
+    def test_emplacement_de_la_boutique(self):
+        self.owner()
+        s = Shop.objects.get(pk='s1')
+        data = {'name': s.name, 'phone': s.phone, 'commune': s.commune, 'desc': s.desc, 'color': s.color, 'listed': '1', 'pays': ['mobile'],
+                'lat': '-4.3105', 'lng': '15.2987'}
+        self.client.post('/boutique/parametres/', data)
+        s.refresh_from_db()
+        self.assertEqual((s.lat, s.lng), (-4.3105, 15.2987))
+        self.assertEqual(geo.shop_ll(s), {'lat': -4.3105, 'lng': 15.2987})
+        html = self.ok('/boutique/parametres/').content.decode()
+        self.assertIn('value="-4.3105"', html)
+        self.assertContains(self.ok('/b/s1/'), 'Itinéraire vers la boutique')
+        # une position hors de Kinshasa (Paris) est refusée : retour au centre de la commune
+        self.client.post('/boutique/parametres/', dict(data, lat='48.8566', lng='2.3522'))
+        s.refresh_from_db()
+        self.assertIsNone(s.lat)
+
+    def test_position_de_livraison_du_client(self):
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=2).first()
+        o = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'addr': 'Av. Kasa-Vubu 14', 'lat': '-4.3221', 'lng': '15.3011'}, 'mobile', 'M-Pesa')[0]
+        self.assertEqual((o.dest_lat, o.dest_lng), (-4.3221, 15.3011))
+        self.assertEqual(geo.dest_ll(o), {'lat': -4.3221, 'lng': 15.3011})
+        o2 = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Lingwala', 'addr': 'Av. Kasa-Vubu 14', 'lat': '5', 'lng': '5'}, 'mobile', 'M-Pesa')[0]
+        self.assertIsNone(o2.dest_lat)
+        r = self.client.get('/commande/')
+        self.assertEqual(r.status_code, 302)  # panier vide : retour au panier
+
+    def test_carte_de_suivi_client_et_itineraire_livreur(self):
+        o = self.mission()
+        S.agent_accept(o.agent, o)
+        r = self.client.get('/suivi/', {'tel': o.customer_phone})
+        self.assertContains(r, 'lmap lmap-client')
+        self.assertContains(r, '&quot;kind&quot;: &quot;order&quot;')
+        c = self.client_class()
+        c.post('/livbnb/', {'act': 'login', 'agent': o.agent_id, 'code': o.agent.code})
+        r = c.get('/livbnb/etat/')
+        self.assertContains(r, 'lmap lmap-agent')
+        self.assertContains(r, 'https://www.google.com/maps/dir/?api=1&amp;destination=')
+        self.assertContains(r, 'Itinéraire vers la boutique')
+
+    def test_api_position_renvoie_la_mission(self):
+        from bnb import access
+        o = self.mission()
+        a = o.agent
+        Agent.objects.filter(pk=a.pk).update(online=True)
+        r = self.client.post('/api/livbnb/position/', data=json.dumps({'lat': -4.33, 'lng': 15.31, 'acc': 12}), content_type='application/json',
+                             HTTP_AUTHORIZATION='Bearer ' + access.agent_token(a))
+        self.assertEqual(r.status_code, 200)
+        d = r.json()
+        self.assertTrue(d['online'])
+        self.assertEqual((d['mission']['num'], d['mission']['state']), (o.num, 'proposee'))
+        self.assertEqual(d['mission']['expires'], 180)
+        idle = Agent.objects.exclude(pk=a.pk).filter(status='actif').exclude(orders__liv__in=['proposee', 'acceptee', 'enroute', 'recue']).first()
+        r = self.client.post('/api/livbnb/position/', data=json.dumps({'lat': -4.33, 'lng': 15.31}), content_type='application/json',
+                             HTTP_AUTHORIZATION='Bearer ' + access.agent_token(idle))
+        self.assertIsNone(r.json()['mission'])
+
+    def test_cartes_cote_boutique_et_console(self):
+        o = self.mission()
+        S.agent_accept(o.agent, o)
+        self.login_shop_of(o)
+        self.assertContains(self.ok('/boutique/livreurs/'), 'lmap lmap-fleet')
+        self.assertContains(self.ok('/boutique/livreurs/?carte=1'), 'lmap lmap-fleet')
+        r = self.ok('/boutique/commandes/')
+        self.assertContains(r, f'/boutique/commandes/{o.id}/livraison/')
+        self.assertContains(self.ok(f'/boutique/commandes/{o.id}/livraison/'), 'lmap lmap-shop')
+        other = Order.objects.exclude(shop=o.shop).first()
+        self.assertEqual(self.client.get(f'/boutique/commandes/{other.id}/livraison/').status_code, 404)
+        self.client.force_login(self.user('+243 81 555 0900'))
+        self.assertContains(self.ok('/console/livreurs/'), 'lmap lmap-fleet')
+        self.assertContains(self.ok('/console/livreurs/?carte=1'), o.num)

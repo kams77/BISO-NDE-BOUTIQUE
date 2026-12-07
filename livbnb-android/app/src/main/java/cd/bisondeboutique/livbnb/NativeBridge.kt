@@ -37,6 +37,21 @@ class NativeBridge(private val act: MainActivity) {
         act.runOnUiThread { act.stopTracking() }
     }
 
+    /** Écran toujours allumé pendant une livraison (la page l'active et le désactive). */
+    @JavascriptInterface
+    fun keepScreenOn(on: Boolean) {
+        act.runOnUiThread { act.keepScreenOn(on) }
+    }
+
+    /** false : Android peut couper LivBNB écran éteint ; la page propose alors openBatterySettings(). */
+    @JavascriptInterface
+    fun batteryOk(): Boolean = act.batteryOk()
+
+    @JavascriptInterface
+    fun openBatterySettings() {
+        act.runOnUiThread { act.openBatterySettings() }
+    }
+
     @JavascriptInterface
     fun notify(title: String?, text: String?) {
         Notifs.mission(act, title ?: "LivBNB", text ?: "")

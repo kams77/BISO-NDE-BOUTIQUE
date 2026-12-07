@@ -17,6 +17,7 @@
 {% else %}
 <div class="lvtop"><span class="lvav">{{ a.name|slice:':2'|upper }}</span><span class="lvwho"><b>{{ a.name }}</b><small>{{ veh|get:a.vehicle|first }} · {{ a.owner_label }}</small></span>
 <form method="post">{% csrf_token %}<input type="hidden" name="act" value="online"><button class="lvtog{% if a.online %} on{% endif %}" role="switch" aria-checked="{% if a.online %}true{% else %}false{% endif %}"{% if m %} disabled{% endif %}><i></i>{% if a.online %}En ligne{% else %}Hors ligne{% endif %}</button></form></div>
+<p class="lvbatt" id="lvbatt" hidden>{% icon 'alert' %}<span>Votre téléphone peut couper LivBNB écran éteint et vous faire perdre des missions.<br><button type="button" class="lvbtn" data-native="openBatterySettings">Autoriser LivBNB sans restriction de batterie</button></span></p>
 <div class="lvbody" id="lvbody" data-agent="{{ a.name }}" data-online="{% if a.online %}1{% endif %}" data-token="{{ token }}" data-api="{% url 'bnb:api_position' %}"{% if tab != 'hist' %} data-poll="{% url 'bnb:livbnb_state' %}" data-every="4"{% endif %}>
 {% if tab == 'hist' %}<h3 class="lvh3">Mes livraisons validées</h3>{% if hist %}<ul class="lvhist">{% for o in hist %}<li><b>{{ o.num }}</b><span>{{ o.shop.name }} → {{ o.customer_commune }}</span><small class="num">{{ o.validated_at|fdt }} · {{ o.total|money }}</small></li>{% endfor %}</ul>{% else %}<p class="lvmut">Aucune livraison validée pour l’instant.</p>{% endif %}
 {% else %}{% include 'bnb/livbnb/_mission.html' %}{% endif %}</div>

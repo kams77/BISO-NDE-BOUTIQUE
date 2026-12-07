@@ -5,6 +5,10 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
+from django.db import transaction
+
+from ...demo_electro import extras as demo_extras
+from ...demo_electro import load as load_electro
 from ...loader import Loader
 from ...models import Shop
 
@@ -24,6 +28,11 @@ class Command(BaseCommand):
         cols = {k: v for k, v in data.items() if isinstance(v, list)}
         ld = Loader(shift_ms=shift, password=o['password'])
         n = ld.load(data.get('config'), cols)
+        with transaction.atomic():  # rayon Électro : électroménager, téléphones, garanties et SAV
+            for k, v in load_electro(o['password'], ld.logins).items():
+                n[k] = n.get(k, 0) + v
+            for k, v in demo_extras().items():
+                n[k] = n.get(k, 0) + v
         self.stdout.write(self.style.SUCCESS('Données de démonstration chargées : ' + ', '.join(f'{v} {k}' for k, v in n.items())))
         self.stdout.write(f'Mot de passe de tous les accès : {o["password"]}')
         for name, login, role in ld.logins:

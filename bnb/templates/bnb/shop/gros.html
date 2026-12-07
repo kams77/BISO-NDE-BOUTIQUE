@@ -1,0 +1,13 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb l10n %}
+{% block module %}
+<div class="oh"><div><h2>Prix de gros</h2><p class="mut small">Prix réduit appliqué automatiquement, sur le Market et en caisse, à partir d’une quantité. Indiquez un prix de gros ou une remise en %. {{ n_on }} article{{ n_on|pluralize }} avec prix de gros.</p></div></div>
+<div class="box scroll">{% if prods %}<table class="stack grost"><thead><tr><th>Article</th><th>Prix normal</th><th>À partir de</th><th>Prix de gros</th><th>ou remise</th><th></th></tr></thead><tbody>
+{% for p in prods %}<tr><td data-l="Article"><b>{{ p.name }}</b>{% if not p.published %} <span class="pill">Non publié</span>{% endif %}</td><td data-l="Prix normal" class="num">{{ p.price|money }}{% if p.unit %} / {{ p.unit }}{% endif %}</td>
+<td colspan="4"><form method="post" class="grosf">{% csrf_token %}<input type="hidden" name="id" value="{{ p.id }}">
+<label><span class="sr">Quantité minimale</span><input name="gros_min" type="number" min="0" value="{{ p.gros_min|default_if_none:'' }}" placeholder="Qté"></label>
+<label><span class="sr">Prix de gros</span><input name="gros_price" type="number" step="0.01" min="0" value="{{ p.gros_price|default_if_none:''|unlocalize }}" placeholder="$"></label>
+<label><span class="sr">Remise en %</span><input name="gros_pct" type="number" step="0.5" min="0" max="89" value="{{ p.gros_pct|default_if_none:''|unlocalize }}" placeholder="%"></label>
+<button class="btn sm"{% if not shop.writable %} disabled{% endif %}>Enregistrer</button></form></td></tr>{% endfor %}</tbody></table>
+{% else %}<div class="empty">{% icon 'layers' %}<p>Ajoutez d’abord des articles.</p></div>{% endif %}</div>
+<p class="mut small">Exemple : ciment à 10,50 $ le sac, 9,80 $ dès 50 sacs. Laissez la quantité vide pour retirer le prix de gros.</p>
+{% endblock %}

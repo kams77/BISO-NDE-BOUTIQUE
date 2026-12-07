@@ -3,7 +3,7 @@
 <section class="mk-hero"><div class="mk-in"><div class="mk-stage"><i class="mk-wax" aria-hidden="true"></i>
 <div class="mk-stxt"><p class="mk-kick">{% icon 'shield' %}{% plural shops|length 'établissement vérifié' 'établissements vérifiés' %} à Kinshasa</p>
 <h1>Achetez en confiance dans les boutiques de Kin.</h1>
-<p class="lede">Mode et quincaillerie : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money via Vippi, votre argent reste chez Vippi jusqu’à la livraison.</p>
+<p class="lede">Mode, quincaillerie et électro : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money via Vippi, votre argent reste chez Vippi jusqu’à la livraison.</p>
 <div class="mk-ctas"><a class="mk-btn pri" href="{% url 'bnb:catalogue' %}">Voir les articles</a><a class="mk-btn ghost" href="{% url 'bnb:track' %}">{% icon 'truck' %}Suivre une commande</a></div>
 <div class="hstats"><span><b>{{ n_products }}</b>articles en ligne</span><span><b>{{ shops|length }}</b>établissements</span><span><b>{{ n_communes }}</b>communes</span></div></div>
 <div class="mk-pick" role="group" aria-label="À la une">{% for p in pick %}<a class="mk-pk" href="{% url 'bnb:product' p.id %}" aria-label="Voir {{ p.name }}">{% art p 'h' %}<span><b>{{ p.name }}</b><span><em class="num">{{ p.min_price|money }}</em>{{ p.shop.name }}</span></span></a>{% endfor %}</div></div></div></section>
@@ -18,6 +18,9 @@
 </div></section>
 <section class="mk-sec mk-alt"><div class="mk-in"><div class="mk-sh"><h2>Boutiques vérifiées<span>{{ shops|length }}</span></h2><p>Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market.</p></div>
 <div class="shops mk-shops" aria-label="Établissements">{% for s in shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span class="sci"><b>{{ s.name }}<span class="vtick" title="Établissement vérifié par BNB">{% icon 'check' %}</span></b><span class="mut small">{{ s.type_name }} · {{ s.commune }}</span><span class="small cnt">{% plural s.n_market 'article' %}</span></span></a>{% endfor %}</div></div></section>
+{% if spons or spons_shops %}<section class="mk-sec" id="sponsorise"><div class="mk-in"><div class="mk-sh"><h2>Sponsorisé</h2><p>Boutiques et articles mis en avant par BNB.</p></div>
+{% if spons_shops %}<div class="shops mk-shops">{% for s in spons_shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span class="sci"><b>{{ s.name }}</b><span class="mut small">{{ s.type_name }} · {{ s.commune }}</span></span></a>{% endfor %}</div>{% endif %}
+{% if spons %}<div class="grid">{% for c in spons %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% endif %}</div></section>{% endif %}
 <section class="mk-sec" id="arts"><div class="mk-in"><div class="mk-sh"><h2>Nouveautés</h2><p><a class="link" href="{% url 'bnb:catalogue' %}">Voir tous les articles</a></p></div>
 <div class="grid">{% for c in latest %}{% include 'bnb/partials/card.html' %}{% endfor %}</div></div></section>
 {% endblock %}

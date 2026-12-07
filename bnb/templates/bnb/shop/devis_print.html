@@ -1,0 +1,9 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block title %}Devis {{ q.num }} · {{ shop.name }}{% endblock %}
+{% block bodyclass %}bo{% endblock %}{% block bnav %}{% endblock %}
+{% block body %}<main class="receipt devisp"><div class="oh"><div><h1>Devis {{ q.num }}</h1><p class="mut">{{ shop.name }} · {{ shop.commune }} · Tél. {{ shop.phone }}</p></div><p class="small" style="text-align:right">Établi le {{ q.created|fdate }}<br>Valable jusqu’au {{ q.valid_until|date:'d/m/Y' }}</p></div>
+<p><b>Client :</b> {{ q.client }}{% if q.phone %} · {{ q.phone }}{% endif %}{% if q.site %}<br><b>Chantier :</b> {{ q.site }}{% endif %}</p>
+<table class="dvt"><thead><tr><th>Article</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>{% for ln in q.lines.all %}<tr><td>{{ ln.name }}<br><span class="mut small">{{ ln.spec }}</span></td><td class="num">{{ ln.qty }} {{ ln.unit }}</td><td class="num">{{ ln.unit_price|money }}</td><td class="num">{{ ln.line_total|money }}</td></tr>{% endfor %}</tbody></table>
+<div class="qtot"><span>Sous-total</span><b class="num">{{ q.sub|money }}</b>{% if q.remise %}<span>Remise {{ q.remise|floatformat:'-2' }} %</span><b class="num">−{{ q.discount|money }}</b>{% endif %}<span>Total</span><b class="num big">{{ q.total|money }}</b><span class="mut">soit</span><span class="num mut">{{ q.total|fc }}</span></div>
+{% if q.note %}<p class="small">{{ q.note }}</p>{% endif %}<p class="mut small">Prix en dollars américains. Paiement en boutique, par Mobile Money ou à la livraison. Devis établi via Boutique nde Biso.</p>
+<div class="acts noprint"><button class="btn pri" type="button" data-print>Imprimer ou enregistrer en PDF</button><a class="btn" href="{% url 'bnb:shop_module' 'devis' %}?id={{ q.id }}">Retour</a></div></main>{% endblock %}

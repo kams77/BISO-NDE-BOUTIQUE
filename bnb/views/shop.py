@@ -12,11 +12,13 @@ from django.views.decorators.http import require_POST
 
 from .. import access
 from .. import constants as C
+from .. import geo
+from .. import images
 from .. import services as S
 from .. import vippi
 from ..access import can_write, shop_view
-from ..models import (Agent, LoyaltyMember, Order, Photo, Plan, Product, Sale, Shop, TeamMember, Transfer, User, Variant,
-                      WalletEntry)
+from ..models import (Agent, LoyaltyMember, Order, Photo, Plan, Product, Repair, Sale, Shop, TeamMember, Transfer, User, Variant,
+                      WalletEntry, Warranty)
 from ..utils import dec, digits, fmt_money, phone9, plural, to_int
 
 
@@ -61,7 +63,11 @@ def ctx(request, shop, **kw):
         'space': 'Espace boutique', 'shop': shop, 'shops': list(request.user.shops_allowed()), 'state': shop.state(),
         'balance': shop.balance(), 'banners': banners(shop), 'acct': acct,
         'can_wallet': request.user.role in C.MGR,
-        'badges': {'commandes': shop.orders.filter(status='nouvelle').count(), 'transferts': Transfer.objects.filter(to_shop=shop, status='envoye').count()},
+        'badges': {'commandes': shop.orders.filter(status='nouvelle').count() + shop.disputes.filter(status='ouvert').count(),
+                   'transferts': Transfer.objects.filter(to_shop=shop, status='envoye').count(),
+                   'messages': shop.messages.filter(sender='client', read=False).count(),
+                   'avis': shop.reviews.filter(reply='', hidden=False).count(),
+                   'devis': shop.quotes.filter(status='accepte').count()},
         'plan_needed': Plan.objects.filter(key=m.get('plan')).first() if m.get('plan') else None,
     }
     d.update(kw)
@@ -131,6 +137,14 @@ def commandes(request, shop):
             if act == 'step':
                 S.order_step(o, request.POST.get('k'), request.user)
                 messages.success(request, f'{o.num} : {dict(C.ORDER_STATUS)[request.POST.get("k")].lower()}.')
+            elif act == 'dispute_reply':
+                from .. import commerce as K
+                dsp = get_object_or_404(o.disputes, pk=request.POST.get('d'))
+                K.dispute_shop_reply(dsp, request.POST.get('text', ''))
+                messages.success(request, f'{o.num} : réponse transmise au support BNB.')
+            elif act == 'serials':
+                S.order_serials(o, request.POST)
+                messages.success(request, f'{o.num} : numéros de série enregistrés.')
             elif act == 'retry':
                 o.tried = []
                 S.dispatch(o)
@@ -175,12 +189,15 @@ def caisse(request, shop):
         elif act == 'pay':
             try:
                 sale = S.pos_sale(shop, [(int(k), q) for k, q in ticket.items()], request.POST.get('pay', 'especes'),
-                                  request.POST.get('client', ''), request.POST.get('phone', ''), request.POST.get('use') == '1', request.user)
+                                  request.POST.get('client', ''), request.POST.get('phone', ''), request.POST.get('use') == '1', request.user,
+                                  serials={int(k): request.POST.get(f'sn_{k}', '') for k in ticket})
             except S.BnbError as e:
                 messages.error(request, str(e))
+                request.session[f'sn:{shop.id}'] = {k: request.POST.get(f'sn_{k}', '')[:400] for k in ticket}
             else:
                 ticket = {}
                 request.session[key] = ticket
+                request.session.pop(f'sn:{shop.id}', None)
                 return redirect('bnb:shop_receipt', sid=sale.id)
         request.session[key] = ticket
         return back(request, 'caisse', q=request.GET.get('q', ''))
@@ -194,14 +211,15 @@ def caisse(request, shop):
         v = vs.get(int(k))
         if v:
             u = v.product.unit_price(v, n)
-            lines.append({'v': v, 'q': n, 'u': u, 't': u * n})
+            lines.append({'v': v, 'q': n, 'u': u, 't': u * n, 'sn': (request.session.get(f'sn:{shop.id}') or {}).get(k, '')})
     total = sum((x['t'] for x in lines), Decimal('0'))
     phone = request.GET.get('tel', '')
     mem = S.ly_member(acct, phone) if acct.loyalty_on() and len(phone9(phone)) >= 9 else None
     red = S.ly_redeem(acct, mem.points, total) if mem else (0, Decimal('0'))
     return render(request, 'bnb/shop/caisse.html', ctx(request, shop, prods=prods[:60], q=q, lines=lines, total=total, pospay=C.POS_PAY,
                                                      ly=acct.loyalty_on(), phone=phone, mem=mem, red=red,
-                                                     inticket={int(k): n for k, n in ticket.items()}))
+                                                     inticket={int(k): n for k, n in ticket.items()},
+                                                     wt=any(x['v'].product.warranty_months for x in lines)))
 
 
 def receipt(request, sid):
@@ -242,6 +260,19 @@ def _product_form(request, shop, p):
     p.gros_price = dec(P.get('gros_price'), None)
     p.gros_pct = dec(P.get('gros_pct'), None)
     p.published = P.get('published') == '1'
+    if P.get('el') == '1':
+        p.brand = P.get('brand', '').strip()[:60]
+        p.model = P.get('model', '').strip()[:80]
+        p.condition = P.get('condition') if P.get('condition') in dict(C.CONDITIONS) else 'neuf'
+        p.warranty_months = max(0, min(120, to_int(P.get('warranty_months'), 0)))
+        p.serial_tracked = P.get('serial_tracked') == '1'
+        p.bulky = P.get('bulky') == '1'
+        specs = []
+        for line in P.get('specs', '').splitlines()[:30]:
+            a, _, b = line.partition(':')
+            if a.strip():
+                specs.append([a.strip()[:60], b.strip()[:120]])
+        p.specs = specs
     if p.price <= 0:
         raise S.BnbError('Indiquez un prix.')
     sizes, colors, qtys, prices = P.getlist('v_size'), P.getlist('v_color'), P.getlist('v_qty'), P.getlist('v_price')
@@ -294,21 +325,29 @@ def article_edit(request, shop, pid=None):
                 p.variants.exclude(id__in=keep).delete()
                 n = p.photos.count()
                 for f in files[:max(0, 6 - n)]:
-                    if f.size > 8 * 1024 * 1024 or not (f.content_type or '').startswith('image/'):
-                        raise S.BnbError('Photo refusée : image JPG, PNG ou WebP de 8 Mo au plus.')
-                    Photo.objects.create(product=p, image=f, position=n)
+                    try:
+                        main, small = images.process(f)  # vraie image vérifiée, réduite, sans métadonnées
+                    except images.BadImage as e:
+                        raise S.BnbError(str(e))
+                    Photo.objects.create(product=p, image=main, thumb=small, position=n)
                     n += 1
         except S.BnbError as e:
             messages.error(request, str(e))
             return redirect('bnb:shop_article', pid=p.pk) if p.pk else back(request, 'articles')
         messages.success(request, 'Article enregistré.' + (' Il est publié sur le Market.' if p.published and shop.visible() else ''))
         return back(request, 'articles')
-    cats = C.HCATS if shop.type == 'quincaillerie' else C.CATS[1:]
-    kinds = C.HKINDS if shop.type == 'quincaillerie' else C.KINDS
+    segs = shop.segments
+    cats = [c for sg in segs for c in C.SEG_CATS[sg]]
+    kinds = [k for sg in segs for k in C.SEG_KINDS[sg]]
+    el = 'electro' in segs
+    if not p.pk and el and request.method == 'GET':
+        # appareils : garantie d'un an et suivi par numéro de série par défaut
+        p.cat, p.kind, p.color, p.warranty_months, p.serial_tracked = 'electromenager', 'frigo', '#e5e7eb', 12, True
     variants = list(p.variants.all()) if p.pk else []
     return render(request, 'bnb/shop/article_edit.html', ctx(request, shop, p=p, variants=variants + [None] * max(1, 4 - len(variants)),
                                                            photos=list(p.photos.all()) if p.pk else [], cats=cats, kinds=kinds, units=C.UNITS,
-                                                           gros_ok=shop.type in C.GROS_TYPES))
+                                                           gros_ok=shop.type in C.GROS_TYPES or shop.is_depot, el=el, mode='mode' in segs,
+                                                           conditions=C.CONDITIONS, serial_kinds=C.SERIAL_KINDS, bulky_kinds=C.BULKY_KINDS))
 
 
 # ---------------------------------------------------------------- transferts
@@ -510,9 +549,20 @@ def livreurs(request, shop):
             a.save()
             messages.success(request, f'{a.name} : {"nouveau code " + a.code if act == "code" else "suspendu" if act == "suspend" else "réactivé"}.')
         return back(request, 'livreurs')
-    mine = acct.agents.all()
-    active = Order.objects.filter(shop__account=acct, liv__in=C.ACTIVE_LIV).exclude(status='annulee').select_related('agent', 'shop')
-    return render(request, 'bnb/shop/livreurs.html', ctx(request, shop, agents=mine, active=active, veh=C.VEH, communes=C.COMMUNES))
+    mine, active, fleet, shops = _fleet(acct)
+    if request.GET.get('carte') == '1':  # carte rafraîchie toutes les 8 secondes
+        return render(request, 'bnb/partials/fleet.html', {'fleet': fleet, 'active': active, 'shops': shops})
+    return render(request, 'bnb/shop/livreurs.html', ctx(request, shop, agents=mine, active=active, veh=C.VEH, communes=C.COMMUNES,
+                                                       fleet=fleet, shops=shops))
+
+
+def _fleet(acct):
+    S.expire_offers()
+    mine = list(acct.agents.all())
+    active = list(Order.objects.filter(shop__account=acct, liv__in=C.ACTIVE_LIV).exclude(status='annulee').select_related('agent', 'shop'))
+    fleet = mine + [o.agent for o in active if o.agent and o.agent.account_id != acct.id and o.agent not in mine]
+    shops = list(acct.shops.exclude(type='depot'))
+    return mine, active, fleet, shops
 
 
 # ---------------------------------------------------------------- équipe
@@ -587,13 +637,78 @@ def parametres(request, shop):
             shop.tva = P.get('tva') == '1'
             shop.pays = [x for x in P.getlist('pays') if x in dict(C.PAY_CHOICES)] or ['mobile']
             shop.zones = [x for x in P.getlist('zones') if x in C.COMMUNES]
+            pos = geo.valid_kin(P.get('lat'), P.get('lng')) if P.get('lat') and P.get('lng') else None
+            shop.lat, shop.lng = pos if pos else (None, None)
             shop.save()
             messages.success(request, 'Paramètres enregistrés.')
         return back(request, 'parametres')
     return render(request, 'bnb/shop/parametres.html', ctx(request, shop, communes=C.COMMUNES, paychoices=C.PAY_CHOICES))
 
 
+# ---------------------------------------------------------------- garanties et SAV (électroménager, électronique)
+
+@shop_view('commandes')
+def shop_liv(request, shop, oid):
+    """Bloc LivBNB d'une commande (état et carte), rafraîchi toutes les 6 secondes dans Commandes en ligne."""
+    S.expire_offers()
+    o = get_object_or_404(Order.objects.select_related('shop', 'agent'), pk=oid, shop=shop)
+    return render(request, 'bnb/partials/shop_liv.html', {'o': o, 'actions': can_write(request, shop)})
+
+
+@shop_view('sav')
+def sav(request, shop):
+    from urllib.parse import urlencode
+    acct = shop.account
+    if request.method == 'POST' and can_write(request, shop):
+        act = request.POST.get('act')
+        try:
+            if act == 'open':
+                w = Warranty.objects.filter(pk=request.POST.get('w'), shop__account=acct).first() if request.POST.get('w') else None
+                r = S.repair_open(shop, request.POST, request.user, warranty=w)
+                messages.success(request, f'{r.num} ouverte : {r.name}' + (' (sous garantie).' if r.under_warranty else ' (hors garantie).'))
+            elif act == 'step':
+                r = get_object_or_404(Repair, pk=request.POST.get('id'), shop=shop)
+                r = S.repair_step(r, request.POST.get('k'), request.POST.get('note', ''), request.user, request.POST.get('new_serial', ''))
+                messages.success(request, f'{r.num} : {dict(C.SAV_STATUS)[r.status].lower()}.')
+            elif act == 'serial':
+                w = get_object_or_404(Warranty, pk=request.POST.get('w'), shop__account=acct)
+                S.warranty_set_serial(w, request.POST.get('serial', ''), request.user)
+                messages.success(request, f'Numéro enregistré : {w.name}.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+            if act == 'open':
+                request.session['sav_form'] = {k: request.POST.get(k, '')[:400] for k in ('name', 'serial', 'client', 'phone', 'problem', 'quote')}
+        else:
+            request.session.pop('sav_form', None)
+        url = reverse('bnb:shop_module', args=['sav'])
+        q = {k: request.POST.get('back_' + k) for k in ('q', 'w', 'new') if request.POST.get('back_' + k)}
+        if act == 'open' and not request.session.get('sav_form'):
+            q.pop('w', None), q.pop('new', None)
+        return redirect(url + ('?' + urlencode(q) if q else ''))
+    q = request.GET.get('q', '').strip()
+    today = timezone.localdate()
+    allw = list(Warranty.objects.filter(shop__account=acct).select_related('shop', 'order', 'sale'))
+    active = [w for w in allw if w.active(today)]
+    soon = [w for w in active if (w.end - today).days <= 30]
+    found = list(S.find_warranties(acct, q)[:40]) if q else sorted(allw, key=lambda w: w.created, reverse=True)[:10]
+    wsel = Warranty.objects.filter(pk=request.GET.get('w'), shop__account=acct).select_related('shop').first() if request.GET.get('w') else None
+    repairs = shop.repairs.select_related('warranty')
+    open_r = list(repairs.filter(status__in=C.SAV_OPEN))
+    done = list(repairs.exclude(status__in=C.SAV_OPEN)[:12])
+    m30 = timezone.now() - timedelta(days=30)
+    return render(request, 'bnb/shop/sav.html', ctx(request, shop, q=q, found=found, wsel=wsel, new=request.GET.get('new') == '1',
+                                                  n_active=len(active), n_soon=len(soon), open_r=open_r, done=done,
+                                                  n_done30=repairs.exclude(status__in=C.SAV_OPEN).filter(updated__gte=m30).count(),
+                                                  form=request.session.pop('sav_form', None) or {}, today=today))
+
+
 MODULES = {
     'tableau': tableau, 'commandes': commandes, 'caisse': caisse, 'articles': articles, 'transferts': transferts, 'fidelite': fidelite,
     'etabs': etabs, 'portefeuille': portefeuille, 'livreurs': livreurs, 'equipe': equipe, 'forfait': forfait, 'parametres': parametres,
+    'sav': sav,
 }
+
+from . import shop_more as _more  # noqa: E402  (modules ajoutés : ils réutilisent ctx et back définis plus haut)
+
+MODULES.update({'clients': _more.clients, 'gros': _more.gros, 'devis': _more.devis, 'appro': _more.appro, 'surmesure': _more.surmesure,
+                'messages': _more.messages_view, 'avis': _more.avis, 'boost': _more.boost, 'rapports': _more.rapports})

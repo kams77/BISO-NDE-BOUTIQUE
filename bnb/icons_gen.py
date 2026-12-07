@@ -50,6 +50,11 @@ ICONS = {'alert': 'M12 3l10 18H2zM12 10v5M12 18h.01',
  'till': 'M4 10h16v10H4zM7 10V5h10v5M8 14h2M12 14h2M8 17h8',
  'truck': 'M2 6h12v10H2zM14 10h4l3 3v3h-7M6.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
  'wallet': 'M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16.5 14h.01',
- 'wrench': 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'}
+ 'wrench': 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
+ 'tv': 'M3 5h18v12H3zM8 21h8M12 17v4',
+ 'laptop': 'M5 5h14v10H5zM2 19h20l-2-4H4z',
+ 'plug': 'M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5',
+ 'fridge': 'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3',
+ 'barcode': 'M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14'}
 
 LOGO = '<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#d9480f"/><text x="22" y="26.5" text-anchor="middle" font-family="Poppins,Inter,system-ui,sans-serif" font-weight="800" font-size="16" letter-spacing="-.4" fill="#fff">BNB</text><rect x="12" y="31" width="20" height="3.5" rx="1.75" fill="#ffcb2e"/></svg>'

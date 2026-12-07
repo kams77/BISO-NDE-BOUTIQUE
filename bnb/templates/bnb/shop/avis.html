@@ -1,0 +1,10 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<div class="oh"><div><h2>Avis clients</h2><p class="mut small">Seuls les clients livrés peuvent noter leur commande, une seule fois : les avis sont vérifiés. Répondez-y, votre réponse s’affiche sous l’avis sur le Market.</p></div></div>
+<div class="kpis">{% include 'bnb/partials/kpi.html' with label='Note moyenne' value=avg|default:'—' lead=1 sub=n|stringformat:'d'|add:' avis' %}{% include 'bnb/partials/kpi.html' with label='Sans réponse' value=todo %}</div>
+{% if revs %}<div class="box"><ul class="rdist">{% for s, k in dist %}<li><span>{{ s }} ★</span><i style="--w:{% if n %}{% widthratio k n 100 %}{% else %}0{% endif %}%"></i><b class="num">{{ k }}</b></li>{% endfor %}</ul></div>
+<div class="rows">{% for r in revs %}<article class="box ocard"><div class="oh"><span><b>{{ r.name }}</b> <span class="stars" aria-label="{{ r.stars }} sur 5">{% for i in '12345' %}{% if forloop.counter <= r.stars %}★{% else %}☆{% endif %}{% endfor %}</span></span><span class="mut small">{% if r.order %}{{ r.order.num }} · {% endif %}{{ r.created|fdate }}{% if r.hidden %} · <span class="pill bad">Masqué par BNB</span>{% endif %}</span></div>
+{% if r.text %}<p>{{ r.text }}</p>{% endif %}<p class="small mut">{% for p in r.products.all %}{{ p.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+<form method="post" class="form">{% csrf_token %}<input type="hidden" name="id" value="{{ r.id }}"><label class="f">Réponse de la boutique<textarea name="reply" rows="2" placeholder="Merci pour votre avis…">{{ r.reply }}</textarea></label><div class="acts"><button class="btn sm{% if not r.reply %} pri{% endif %}">{% if r.reply %}Modifier la réponse{% else %}Publier la réponse{% endif %}</button></div></form></article>{% endfor %}</div>
+{% else %}<div class="box"><div class="empty">{% icon 'star' %}<p>Pas encore d’avis. Après la livraison, vos clients peuvent noter leur commande depuis leur suivi.</p></div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,74 @@
+# Mise en ligne de BNB sur un serveur (VPS) : base PostgreSQL, application Django, HTTPS automatique (Caddy)
+# et sauvegarde quotidienne. Guide : DEPLOIEMENT.md
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${BNB_DB_NAME:-bnb}
+      POSTGRES_USER: ${BNB_DB_USER:-bnb}
+      POSTGRES_PASSWORD: ${BNB_DB_PASSWORD:?Indiquez BNB_DB_PASSWORD dans .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BNB_DB: postgresql
+      BNB_DB_HOST: db
+      BNB_DB_PORT: "5432"
+      BNB_DEBUG: "0"
+      BNB_SERVE_MEDIA: "0"
+    volumes:
+      - media:/app/media
+      - backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      BNB_DOMAIN: ${BNB_DOMAIN:?Indiquez BNB_DOMAIN dans .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+  backup:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BNB_DB: postgresql
+      BNB_DB_HOST: db
+      BNB_DB_PORT: "5432"
+      BNB_DEBUG: "0"
+    entrypoint: ["sh", "-c"]
+    command: ["while true; do python manage.py bnb_backup --keep ${BNB_BACKUP_KEEP:-14}; sleep 86400; done"]
+    volumes:
+      - media:/app/media:ro
+      - backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  media:
+  backups:
+  caddy_data:
+  caddy_config:

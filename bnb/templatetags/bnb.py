@@ -129,7 +129,8 @@ def art(p, cls=''):
     """Photo de l'article, ou son dessin (vêtement ou matériel) tracé par le navigateur."""
     ph = p.first_photo() if hasattr(p, 'first_photo') else None
     if ph:
-        return format_html('<span class="art {} isph"><img src="{}" alt="" loading="lazy" decoding="async"></span>', cls, ph.image.url)
+        url = ph.image.url if cls in ('big', 'h') else ph.small_url  # vignette légère dans les listes
+        return format_html('<span class="art {} isph"><img src="{}" alt="" loading="lazy" decoding="async"></span>', cls, url)
     data = p.art() if hasattr(p, 'art') else p
     return format_html('<span class="art {}" data-art="{}" data-cls="{}"></span>', cls, json.dumps(data), cls)
 
@@ -162,3 +163,91 @@ def jsonattr(v):
 @register.filter
 def times100(v):
     return int(round(float(v or 0) * 100))
+
+
+@register.filter
+def navseg(f, fallback=''):
+    """Rayon actif dans la barre des catégories : choisi, déduit de la catégorie, ou celui de l'article affiché."""
+    f = f or {}
+    return f.get('seg') or C.CAT_SEG.get(f.get('cat') or '') or fallback or ''
+
+
+@register.filter
+def condname(v):
+    return dict(C.CONDITIONS).get(v, '')
+
+
+@register.filter
+def savname(v):
+    return dict(C.SAV_STATUS).get(v, v)
+
+
+@register.filter
+def savc(v):
+    return C.SAV_CLASS.get(v, '')
+
+
+@register.filter
+def snitems(o):
+    """Lignes d'une commande dont l'appareil a une garantie ou un numéro de série à noter."""
+    return [it for it in o.items.all() if it.product and (it.product.serial_tracked or it.product.warranty_months)]
+
+
+@register.filter
+def isofdt(v):
+    """Date enregistrée en texte ISO dans un historique (JSON) → « 6 déc., 14:32 »."""
+    from datetime import datetime
+    try:
+        return _fdt(datetime.fromisoformat(str(v)))
+    except (TypeError, ValueError):
+        return ''
+
+
+def _mapdiv(data, cls, aria, fallback=''):
+    import json
+    from django.utils.html import escape
+    return mark_safe(f'<div class="lmap {cls}" role="region" aria-label="{escape(aria)}" data-map="{escape(json.dumps(data, ensure_ascii=False))}">'
+                     f'{fallback}</div>')
+
+
+@register.simple_tag
+def livemap(order, who='client', aria='Carte de la livraison'):
+    """Vraie carte (OpenStreetMap) de la livraison ; le plan schématique reste affiché si la carte ne peut pas se charger."""
+    return _mapdiv(geo.map_order(order, who), 'lmap-' + who, aria, geo.kin_map(order, aria))
+
+
+@register.simple_tag
+def fleetmap(agents, orders=(), shops=(), aria='Carte des livreurs'):
+    agents = list(agents)
+    return _mapdiv(geo.map_fleet(agents, orders, shops), 'lmap-fleet', aria, geo.kin_map(None, aria, agents=agents))
+
+
+@register.simple_tag
+def pickmap(lat, lng, commune='Gombe', key='', name_lat='lat', name_lng='lng', aria='Choisir l’emplacement sur la carte'):
+    """Carte où l'on place un repère (boutique, adresse de livraison) ; remplit les champs cachés name_lat et name_lng."""
+    try:
+        p, ok = {'lat': float(lat), 'lng': float(lng)}, True
+    except (TypeError, ValueError):
+        p, ok = geo.ll_of(commune, key or commune), False
+    data = {'id': 'pick-' + name_lat, 'kind': 'pick', 'lat': round(p['lat'], 6), 'lng': round(p['lng'], 6), 'set': ok,
+            'in_lat': name_lat, 'in_lng': name_lng}
+    return _mapdiv(data, 'lmap-pick', aria, '<p class="lmap-off">La carte se charge avec une connexion Internet.</p>')
+
+
+@register.simple_tag
+def navurl(order, target='shop'):
+    """Lien d'itinéraire Google Maps vers la boutique ou le client, adapté au véhicule du livreur."""
+    p = geo.shop_ll(order.shop) if target == 'shop' else geo.dest_ll(order)
+    return geo.nav_url(p, order.agent.vehicle if order.agent else 'moto')
+
+
+@register.simple_tag
+def shopnav(shop):
+    return geo.nav_url(geo.shop_ll(shop), 'driving')
+
+
+@register.simple_tag
+def shopmap(shop):
+    p = geo.shop_ll(shop)
+    data = {'id': 'shop-' + shop.id, 'kind': 'fleet', 'agents': [], 'missions': [], 'shops': [geo._pt(p, shop.name, shop.commune)]}
+    return _mapdiv(data, 'lmap-shop', 'Emplacement de ' + shop.name, '')

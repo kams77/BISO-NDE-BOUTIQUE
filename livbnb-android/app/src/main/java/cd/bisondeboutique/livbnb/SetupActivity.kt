@@ -34,6 +34,7 @@ class SetupActivity : Activity() {
         ok = findViewById(R.id.ok)
         anyway = findViewById(R.id.anyway)
         Prefs.serverUrl(this)?.let { input.setText(it) }
+        findViewById<TextView>(R.id.version).text = getString(R.string.setup_version, BuildConfig.VERSION_NAME)
         ok.setOnClickListener { check() }
         anyway.setOnClickListener { candidate?.let { save(it) } }
         input.setOnEditorActionListener { _, actionId, _ ->
@@ -75,6 +76,7 @@ class SetupActivity : Activity() {
         var conn: HttpURLConnection? = null
         return try {
             val c = URL(url + "api/ping/").openConnection() as HttpURLConnection
+            c.setRequestProperty("User-Agent", "LivBNB-Android/" + BuildConfig.VERSION_NAME)
             conn = c
             c.connectTimeout = 8_000
             c.readTimeout = 8_000

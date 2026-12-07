@@ -23,7 +23,8 @@ def _wa(phone):
         d = '243' + d
     elif d.startswith('0') and len(d) == 10:
         d = '243' + d[1:]
-    return f'https://wa.me/{d}' if len(d) >= 11 else ''
+    # lien d'application (ouvre WhatsApp sur le téléphone), pas un lien vers un autre site
+    return f'whatsapp://send?phone={d}' if len(d) >= 11 else ''
 
 
 def _rows(P, n=10, price_key='p'):
@@ -269,12 +270,12 @@ def boost(request, shop):
     for p in prods:
         p.url = base + reverse('bnb:product', args=[p.id])
         txt = f'{p.name} à {fmt_money(p.price)} chez {shop.name} ({shop.commune}). Commandez sur Boutique nde Biso : {p.url}'
-        p.wa_share = 'https://wa.me/?text=' + urlquote(txt)
-        p.fb_share = 'https://www.facebook.com/sharer/sharer.php?u=' + urlquote(p.url)
+        p.share_text = txt
+        p.wa_share = 'whatsapp://send?text=' + urlquote(txt)
     stxt = f'Découvrez {shop.name} ({shop.type_name.lower()}, {shop.commune}) sur Boutique nde Biso : {shop_url}'
     quota, used = K.boost_quota(acct), K.boosts_used(acct)
-    return render(request, 'bnb/shop/boost.html', ctx(request, shop, shop_url=shop_url, shop_wa='https://wa.me/?text=' + urlquote(stxt),
-                                                    shop_fb='https://www.facebook.com/sharer/sharer.php?u=' + urlquote(shop_url), prods=prods,
+    return render(request, 'bnb/shop/boost.html', ctx(request, shop, shop_url=shop_url, shop_text=stxt,
+                                                    shop_wa='whatsapp://send?text=' + urlquote(stxt), prods=prods,
                                                     quota=quota, used=used, left=max(0, quota - used), packs=C.BOOST_PACKS, nets=C.BOOST_NETWORKS,
                                                     boosts=shop.boosts.select_related('product'), bclass=C.BOOST_CLASS, bstatus=dict(C.BOOST_STATUS)))
 

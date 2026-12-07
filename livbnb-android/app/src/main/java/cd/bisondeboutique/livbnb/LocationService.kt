@@ -11,6 +11,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -24,6 +25,8 @@ import java.util.concurrent.Executors
 /**
  * Service au premier plan : lit le GPS du téléphone pendant que le livreur est en ligne
  * et envoie sa position au serveur BNB (/api/livbnb/position/), avec le jeton remis au livreur par BNB.
+ *
+ * Si Android arrête puis relance le service (mémoire pleine), il reprend seul avec le jeton enregistré (Prefs).
  */
 class LocationService : Service(), LocationListener {
 
@@ -40,13 +43,14 @@ class LocationService : Service(), LocationListener {
 
         @Volatile var running = false
         @Volatile var lastFix = 0L
+        @Volatile var lastSentOk = 0L
         @Volatile var lastError = ""
     }
 
     private var lm: LocationManager? = null
     private val net = Executors.newSingleThreadExecutor()
     private var server = ""
-    private var token = ""
+    @Volatile private var token = ""
     private var api = DEFAULT_API
     private var lastSent = 0L
     private var agent = ""
@@ -68,10 +72,20 @@ class LocationService : Service(), LocationListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         server = intent?.getStringExtra(EXTRA_SERVER) ?: Prefs.serverUrl(this) ?: ""
-        intent?.getStringExtra(EXTRA_AGENT)?.let { agent = it }
-        intent?.getStringExtra(EXTRA_TOKEN)?.let { if (it.isNotEmpty()) token = it }
-        intent?.getStringExtra(EXTRA_API)?.let { if (it.isNotEmpty()) api = it }
-        val notification = Notifs.tracking(this, agent)
+        if (intent?.hasExtra(EXTRA_TOKEN) == true) {
+            intent.getStringExtra(EXTRA_AGENT)?.let { agent = it }
+            intent.getStringExtra(EXTRA_TOKEN)?.let { if (it.isNotEmpty()) token = it }
+            intent.getStringExtra(EXTRA_API)?.let { if (it.isNotEmpty()) api = it }
+            if (token.isNotEmpty()) Prefs.setTracking(this, agent, token, api)
+        } else if (token.isEmpty()) {
+            // relance par Android (START_STICKY) : pas d'intent, on reprend le suivi enregistré
+            Prefs.tracking(this)?.let {
+                agent = it.agent
+                token = it.token
+                if (it.api.isNotEmpty()) api = it.api
+            }
+        }
+        val notification = Notifs.tracking(this, agent, status)
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(Notifs.ID_TRACKING, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
@@ -79,12 +93,17 @@ class LocationService : Service(), LocationListener {
                 startForeground(Notifs.ID_TRACKING, notification)
             }
         } catch (e: Exception) {
+            // Android 14 et plus : impossible de démarrer le GPS en arrière-plan sans l'application ouverte
             lastError = e.message ?: "service"
             stopSelf()
             return START_NOT_STICKY
         }
-        if (server.isEmpty() || !hasPermission()) {
-            lastError = if (server.isEmpty()) "serveur" else "permission"
+        if (server.isEmpty() || !hasPermission() || token.isEmpty()) {
+            lastError = when {
+                server.isEmpty() -> "serveur"
+                token.isEmpty() -> "session"
+                else -> "permission"
+            }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -104,22 +123,23 @@ class LocationService : Service(), LocationListener {
     private fun startUpdates() {
         val manager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         lm = manager
+        val providers = mutableListOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+        if (Build.VERSION.SDK_INT >= 31 && manager.hasProvider(LocationManager.FUSED_PROVIDER)) providers.add(LocationManager.FUSED_PROVIDER)
         var best: Location? = null
-        for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
+        for (provider in providers) {
             try {
-                if (manager.isProviderEnabled(provider)) {
-                    manager.requestLocationUpdates(provider, MIN_TIME_MS, MIN_DISTANCE_M, this, Looper.getMainLooper())
-                }
-                val last = manager.getLastKnownLocation(provider)
+                // demandé même si le fournisseur est coupé : les positions arrivent dès que le livreur rallume la localisation
+                manager.requestLocationUpdates(provider, MIN_TIME_MS, MIN_DISTANCE_M, this, Looper.getMainLooper())
+                val known = manager.getLastKnownLocation(provider)
                 val current = best
-                if (last != null && (current == null || last.time > current.time)) best = last
+                if (known != null && (current == null || known.time > current.time)) best = known
             } catch (e: SecurityException) {
                 lastError = "permission"
             } catch (e: IllegalArgumentException) {
                 // fournisseur absent sur ce téléphone
             }
         }
-        best?.let { onLocationChanged(it) }
+        best?.let { if (System.currentTimeMillis() - it.time < 10 * 60_000) onLocationChanged(it) }
     }
 
     override fun onLocationChanged(location: Location) {
@@ -130,6 +150,15 @@ class LocationService : Service(), LocationListener {
         if (SystemClock.elapsedRealtime() - lastSent < MIN_SEND_MS) return
         push(last ?: location)
     }
+
+    // Android 8 à 10 appellent ces trois méthodes sans implémentation par défaut : sans elles, l'application
+    // s'arrête (AbstractMethodError) dès que le livreur coupe ou rallume la localisation.
+    @Deprecated("Android 10 et moins")
+    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+
+    override fun onProviderEnabled(provider: String) {}
+
+    override fun onProviderDisabled(provider: String) {}
 
     private fun push(location: Location) {
         lastSent = SystemClock.elapsedRealtime()
@@ -145,24 +174,30 @@ class LocationService : Service(), LocationListener {
         }
     }
 
-    /** Réponse de BNB : { online, mission: { id, num, state, shop, commune, km, text } }. */
+    /** Réponse de BNB : { online, token?, mission: { id, num, state, shop, commune, km, text } }. Sur le fil principal. */
     private fun handle(code: Int, text: String) {
         if (code == 401) {
+            // session terminée ou livreur suspendu : plus de suivi tant qu'il ne s'est pas reconnecté
             lastError = "session"
-            main.post { stopSelf() }
+            Prefs.clearTracking(this)
+            stopSelf()
             return
         }
         val j = try { JSONObject(text) } catch (e: Exception) { return }
+        j.optString("token").takeIf { it.isNotEmpty() && it != token }?.let {
+            token = it
+            Prefs.setToken(this, it)
+        }
         if (!j.optBoolean("online", true)) {
             // le livreur est passé hors ligne (ou s'est déconnecté) : plus besoin du GPS
-            main.post { stopSelf() }
+            stopSelf()
             return
         }
         val m = j.optJSONObject("mission")
         val st = if (m == null) getString(R.string.tracking_waiting) else m.optString("num") + " · " + m.optString("text")
         if (st != status) {
             status = st
-            main.post { Notifs.updateTracking(this, agent, st) }
+            Notifs.updateTracking(this, agent, st)
         }
         if (m != null && m.optString("state") == "proposee") {
             val id = m.optString("id")
@@ -170,7 +205,7 @@ class LocationService : Service(), LocationListener {
                 notified = id
                 if (!MainActivity.visible) {
                     val body = getString(R.string.mission_text, m.optString("num"), m.optString("shop"), m.optString("commune"), m.optDouble("km", 0.0))
-                    main.post { Notifs.mission(this, getString(R.string.mission_title), body, id) }
+                    Notifs.mission(this, getString(R.string.mission_title), body, id)
                 }
             }
         }
@@ -188,18 +223,20 @@ class LocationService : Service(), LocationListener {
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("X-BNB", "1")
-            if (token.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer " + token)
+            c.setRequestProperty("User-Agent", "LivBNB-Android/" + BuildConfig.VERSION_NAME)
+            if (token.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $token")
             val cookie = CookieManager.getInstance().getCookie(server)
             if (cookie != null) c.setRequestProperty("Cookie", cookie)
             c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
             lastError = if (code in 200..299) "" else "HTTP $code"
+            if (code in 200..299) lastSentOk = System.currentTimeMillis()
             val text = try {
                 (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
             } catch (e: Exception) {
                 ""
             }
-            handle(code, text)
+            main.post { if (running) handle(code, text) }
         } catch (e: Exception) {
             lastError = e.message ?: "réseau"
         } finally {

@@ -41,7 +41,7 @@ python manage.py bnb_import bnb-export-2026-12-06.json --password MotDePasseProv
 
 Les avis, litiges, messages, boosts, devis et fournisseurs de l’ancienne version sont repris dans leurs écrans.
 
-Les articles de démonstration ont de vraies photos, sous licence libre (Wikimedia Commons) : l’auteur et la licence sont affichés sous chaque photo. `bnb_demo --sans-photos` garde les dessins. Si la démo est déjà chargée sans photos : `python manage.py bnb_photos_demo` les ajoute sans rien effacer.
+Les articles de démonstration ont de vraies photos, sous licence libre (Wikimedia Commons) : l’auteur et la licence sont écrits sous chaque photo (en texte, sans lien vers un autre site), et une douzaine d’articles ont une galerie de 2 ou 3 photos. `bnb_demo --sans-photos` garde les dessins. Si la démo est déjà chargée sans photos : `python manage.py bnb_photos_demo` les ajoute sans rien effacer.
 
 ### Tester avec un téléphone
 
@@ -84,6 +84,8 @@ Le type d’établissement « Électroménager et électronique » ouvre le rayo
 - Le client ne voit le suivi que des commandes passées avec son numéro ; dès qu’un fournisseur SMS ou WhatsApp est branché, il doit aussi saisir le code reçu sur ce numéro.
 - Politique de contenu (CSP) stricte : aucun script venu d’ailleurs ne peut s’exécuter dans les pages ; permissions du navigateur limitées.
 - Photos vérifiées par le serveur : un fichier qui n’est pas une vraie image est refusé ; chaque photo est réenregistrée en JPEG, sans ses métadonnées (position GPS du téléphone).
+- Photos des articles : facultatives, 5 au plus par article. La première (« Photo principale ») s’affiche dans les listes du Market, les autres dans la galerie de la fiche ; « Mettre en premier » change la photo principale. Sans photo, l’article garde son dessin.
+- Aucun lien vers un autre site dans les pages : crédits des photos en texte, itinéraires par l’application de cartes du téléphone (lien `geo:`), WhatsApp par l’application (`whatsapp://`), partage par le menu « Partager » du téléphone.
 - Formulaires publics (questions, avis, réclamations, signalements, démos) limités par adresse, contre les envois en masse.
 - Documents légaux des établissements (RCCM, Id. Nat., NIF, pièce d’identité, patente…) chiffrés en AES-256-GCM dès l’envoi, dans un dossier privé que le site ne sert jamais. Seule l’équipe de validation (super-admin, modération, finance) peut les ouvrir ; chaque ouverture est inscrite au journal d’audit ; la boutique elle-même ne peut plus les télécharger. Le vrai format de chaque fichier est vérifié (PDF, JPG, PNG, WEBP, HEIC, Word, ODT ; 10 Mo au plus) et un même fichier envoyé par deux comptes est signalé.
 - La position GPS des livreurs est envoyée avec un jeton signé, valable 7 jours.
@@ -115,7 +117,7 @@ Sans Docker : `pip install -r requirements.txt gunicorn`, `BNB_STATIC_MANIFEST=1
 Les livraisons se suivent sur une vraie carte (OpenStreetMap, bibliothèque Leaflet 1.9.4 livrée dans `bnb/static/bnb/vendor/leaflet/`) :
 
 - **client** (« Suivre une commande ») : la boutique, son adresse et le livreur qui avance, avec l’itinéraire par la route ;
-- **livreur** (LivBNB) : la mission sur la carte, et les boutons « Itinéraire vers la boutique » et « Itinéraire vers le client » qui ouvrent Google Maps (navigation guidée dans l’application Android) ;
+- **livreur** (LivBNB) : la mission sur la carte, et les boutons « Itinéraire vers la boutique » et « Itinéraire vers le client » qui ouvrent l’application de cartes du téléphone (navigation guidée Google Maps dans l’application Android) ;
 - **boutique** : chaque livraison en cours dans Commandes en ligne (mise à jour toutes les 6 secondes) et la carte de ses livreurs dans Livreurs (toutes les 8 secondes) ;
 - **Console** : tous les livreurs et toutes les livraisons en cours.
 
@@ -125,7 +127,7 @@ Réglages (`.env`) : `BNB_MAP_TILES` (fond de carte, OpenStreetMap par défaut),
 
 ## Application Android des livreurs
 
-Le dossier `livbnb-android/` contient l’application LivBNB 2.1 en Kotlin : l’écran `/livbnb/` en plein écran, le GPS réel du téléphone (envoyé à `/api/livbnb/position/`, même à l’arrêt), les nouvelles missions notifiées même écran éteint, la navigation guidée Google Maps, l’écran allumé pendant une livraison et l’exemption d’économie de batterie. GitHub construit l’APK à chaque modification (onglet **Actions**, workflow **LivBNB Android**). Déposez le fichier sur le serveur dans `media/telechargements/livbnb.apk` : l’écran de connexion de LivBNB propose alors son téléchargement. Détails : `livbnb-android/README.md`.
+Le dossier `livbnb-android/` contient l’application LivBNB 3.0 en Kotlin (version finale, signée) : l’écran `/livbnb/` en plein écran, le GPS réel du téléphone (envoyé à `/api/livbnb/position/`, même à l’arrêt), les nouvelles missions notifiées même écran éteint, la navigation guidée, l’écran allumé pendant une livraison, l’exemption d’économie de batterie et la mise à jour depuis le serveur. GitHub construit l’APK à chaque modification (onglet **Actions**, workflow **LivBNB Android**) et l’essaie sur deux émulateurs (workflow **LivBNB essai Android**). Déposez-le sur le serveur avec `python manage.py bnb_livbnb_apk livbnb.apk` : l’écran de connexion de LivBNB propose son téléchargement, et les téléphones qui ont déjà l’application reçoivent la mise à jour. Détails, signature et installation : `livbnb-android/README.md`.
 
 ## Tests automatiques
 
@@ -149,7 +151,7 @@ Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de D
 | `bnb/static/bnb/` | Feuille de style, icônes, petits scripts d’affichage |
 | `bnb/reports.py`, `bnb/exports.py` | Rapports (calculs) et exports Excel, PDF, CSV, ZIP |
 | `bnb/vault.py`, `bnb/documents.py` | Chiffrement et vérification des documents légaux |
-| `bnb/management/commands/` | `bnb_demo`, `bnb_import`, `bnb_init`, `bnb_backup`, `bnb_restore`, `bnb_photos`, `bnb_resumes`, `bnb_cle_documents` |
+| `bnb/management/commands/` | `bnb_demo`, `bnb_import`, `bnb_init`, `bnb_backup`, `bnb_restore`, `bnb_photos`, `bnb_photos_demo`, `bnb_resumes`, `bnb_cle_documents`, `bnb_livbnb_apk` |
 | `bnb/tests/` | Tests automatiques |
 
 ## Tous les écrans

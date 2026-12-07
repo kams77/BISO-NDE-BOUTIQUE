@@ -21,8 +21,16 @@
   }
   document.addEventListener('DOMContentLoaded',function(){
     if(N()||standalone)document.body.classList.add('lvapp');
-    if(N()){document.querySelectorAll('[data-web-only]').forEach(function(x){x.hidden=true});var p=document.querySelector('.lvnative');if(p)p.hidden=false}
+    if(N()){document.querySelectorAll('[data-web-only]').forEach(function(x){x.hidden=true});var p=document.querySelector('.lvnative');if(p)p.hidden=false;
+      try{var v=N().version();document.querySelectorAll('[data-appver]').forEach(function(x){x.textContent=v})}catch(_){}
+      // mise à jour de l'application : l'APK du serveur est plus récent que celui du téléphone
+      var up=document.getElementById('lvupd');
+      if(up){var n=N(),fresh=typeof n.versionCode==='function'&&typeof n.installUpdate==='function',mine=3;try{if(fresh)mine=n.versionCode()}catch(_){}
+        if(+up.dataset.code>mine){up.hidden=false;up.querySelectorAll('[data-upd-new]').forEach(function(x){x.hidden=!fresh});up.querySelectorAll('[data-upd-old]').forEach(function(x){x.hidden=fresh})}}}
     document.addEventListener('click',function(e){var t=e.target.closest('[data-native]');if(t&&N()){try{N()[t.dataset.native]()}catch(_){}}});
+    // itinéraire : navigation guidée de l'application (le lien geo: reste pour le navigateur du téléphone)
+    document.addEventListener('click',function(e){var t=e.target.closest('[data-nav]'),n=N();if(!t||!n||typeof n.navigate!=='function')return;var q=t.dataset.nav.split(',');e.preventDefault();try{n.navigate(+q[0],+q[1],t.dataset.mode||'d',t.dataset.label||'')}catch(_){}});
+    document.addEventListener('click',function(e){var t=e.target.closest('[data-update]'),n=N(),up=document.getElementById('lvupd');if(!t||!n||!up)return;try{n.installUpdate(up.dataset.url);t.disabled=true;t.textContent='Téléchargement en cours…'}catch(_){}});
     if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});
     sync();setInterval(sync,3000);window.addEventListener('bnb:poll',sync);
   });

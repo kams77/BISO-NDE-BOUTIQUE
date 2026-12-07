@@ -1,5 +1,6 @@
 """Positions, trajets et carte schématique de Kinshasa (suivi des livraisons LivBNB)."""
 import math
+from urllib.parse import quote
 
 from django.utils import timezone
 from django.utils.html import escape
@@ -76,13 +77,17 @@ def valid_kin(lat, lng):
     return round(lat, 6), round(lng, 6)
 
 
-NAV_MODE = {'moto': 'two-wheeler', 'voiture': 'driving', 'velo': 'bicycling', 'pied': 'walking'}
+# Modes de la navigation guidée (Google Maps sur le téléphone) : l = deux-roues, d = voiture, b = vélo, w = à pied
+NAV_MODE = {'moto': 'l', 'voiture': 'd', 'velo': 'b', 'pied': 'w'}
 
 
-def nav_url(p, vehicle='moto'):
-    """Itinéraire Google Maps (l'application LivBNB l'ouvre dans la navigation guidée de Google Maps)."""
-    return (f'https://www.google.com/maps/dir/?api=1&destination={p["lat"]:.6f},{p["lng"]:.6f}'
-            f'&travelmode={NAV_MODE.get(vehicle, "driving")}')
+def nav_url(p, vehicle='moto', label=''):
+    """Lien « geo: » : ouvre l'application de cartes du téléphone sur la destination (aucun lien vers un autre site).
+
+    L'application LivBNB lit data-nav et lance directement la navigation guidée, dans le mode du véhicule."""
+    q = f'{p["lat"]:.6f},{p["lng"]:.6f}'
+    lab = ''.join(ch for ch in label if ch not in '()&?#')[:60].strip()
+    return f'geo:{q}?q={q}' + (f'({quote(lab)})' if lab else '')
 
 
 def _pt(p, name, sub=''):

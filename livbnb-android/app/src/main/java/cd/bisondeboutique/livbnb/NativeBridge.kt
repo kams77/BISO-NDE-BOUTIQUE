@@ -16,6 +16,10 @@ class NativeBridge(private val act: MainActivity) {
     @JavascriptInterface
     fun version(): String = BuildConfig.VERSION_NAME
 
+    /** Numéro de version (versionCode) : la page propose la mise à jour quand le serveur en a une plus récente. */
+    @JavascriptInterface
+    fun versionCode(): Int = BuildConfig.VERSION_CODE
+
     @JavascriptInterface
     fun server(): String = Prefs.serverUrl(act) ?: ""
 
@@ -25,6 +29,10 @@ class NativeBridge(private val act: MainActivity) {
     /** "ok", "wait", "off" (localisation coupée), "denied" (refusée) ou "ask". */
     @JavascriptInterface
     fun gpsState(): String = act.gpsState()
+
+    /** Dernier envoi de position accepté par le serveur (millisecondes depuis 1970, 0 si aucun). */
+    @JavascriptInterface
+    fun lastSent(): Long = LocationService.lastSentOk
 
     /** agent : nom du livreur ; token : jeton de position remis par BNB ; api : chemin de l'API de position. */
     @JavascriptInterface
@@ -50,6 +58,19 @@ class NativeBridge(private val act: MainActivity) {
     @JavascriptInterface
     fun openBatterySettings() {
         act.runOnUiThread { act.openBatterySettings() }
+    }
+
+    /** Navigation guidée vers lat, lng ; mode : l (deux-roues), d (voiture), b (vélo), w (à pied). */
+    @JavascriptInterface
+    fun navigate(lat: Double, lng: Double, mode: String?, label: String?) {
+        act.runOnUiThread { act.navigate(lat, lng, mode ?: "d", label ?: "") }
+    }
+
+    /** Télécharge et installe la nouvelle version de l'application (adresse de l'APK sur le serveur BNB). */
+    @JavascriptInterface
+    fun installUpdate(url: String?) {
+        if (url.isNullOrBlank()) return
+        act.runOnUiThread { act.installUpdate(url) }
     }
 
     @JavascriptInterface

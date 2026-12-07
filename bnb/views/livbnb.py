@@ -2,13 +2,13 @@
 import json
 
 from django.contrib import messages
-from django.core.files.storage import default_storage
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .. import access
+from .. import apk as A
 from .. import constants as C
 from .. import geo
 from .. import services as S
@@ -73,7 +73,7 @@ def page(request):
         'tab': request.GET.get('t', 'mission'),
         'agents': Agent.objects.exclude(status='suspendu').select_related('account').order_by('name') if not agent else [],
         'token': access.agent_token(agent) if agent else '',
-        'apk': default_storage.exists('telechargements/livbnb.apk'),
+        'apk': A.current(),
         'simx': C.SIMX,
     })
     return render(request, 'bnb/livbnb/page.html', d)
@@ -88,8 +88,12 @@ def state(request):
 
 
 def ping(request):
-    """Vérification de l'adresse du serveur par l'application Android."""
-    return JsonResponse({'bnb': True, 'app': 'Boutique nde Biso', 'livbnb': '/livbnb/'})
+    """Vérification de l'adresse du serveur par l'application Android ; version de l'APK déposé sur le serveur."""
+    d = {'bnb': True, 'app': 'Boutique nde Biso', 'livbnb': '/livbnb/'}
+    info = A.current()
+    if info:
+        d['apk'] = {'code': info['code'], 'name': info['name'], 'url': info['url']}
+    return JsonResponse(d)
 
 
 @csrf_exempt
@@ -97,7 +101,8 @@ def ping(request):
 def position(request):
     """Position GPS envoyée par l'application Android (jeton « Bearer » remis à la connexion du livreur)."""
     auth = request.headers.get('Authorization', '')
-    agent = access.agent_from_token(auth[7:].strip()) if auth.startswith('Bearer ') else access.current_agent(request)
+    tok = auth[7:].strip() if auth.startswith('Bearer ') else ''
+    agent = (access.agent_from_token(tok) if tok else None) or access.current_agent(request)
     if not agent:
         return JsonResponse({'error': 'login_required', 'message': 'Connectez-vous à LivBNB.'}, status=401)
     try:
@@ -107,7 +112,10 @@ def position(request):
         return JsonResponse({'error': 'invalid-argument', 'message': 'Position invalide.'}, status=400)
     except S.BnbError as e:
         return JsonResponse({'error': 'invalid-argument', 'message': str(e)}, status=400)
-    return JsonResponse({'ok': True, 'online': agent.online, 'mission': mission_brief(agent)})
+    d = {'ok': True, 'online': agent.online, 'mission': mission_brief(agent)}
+    if not tok or not access.token_recent(tok):
+        d['token'] = access.agent_token(agent)  # jeton renouvelé : le suivi continue au-delà de 7 jours
+    return JsonResponse(d)
 
 
 def mission_brief(agent):

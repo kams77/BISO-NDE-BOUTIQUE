@@ -3,7 +3,7 @@
 {% block main %}
 <section class="mk-sec"><div class="mk-in apage">
 <p class="crumbs"><a href="{% url 'bnb:market' %}">Market</a> › <a href="{% url 'bnb:vitrine' p.shop.id %}">{{ p.shop.name }}</a> › {{ p.name }}</p>
-<div class="pdet"><div class="pgal">{% art p 'big' %}{% if photos|length > 1 %}<div class="thumbs">{% for ph in photos %}<img src="{{ ph.small_url }}" data-full="{{ ph.image.url }}" alt="" loading="lazy">{% endfor %}</div>{% endif %}{% with c=photos.0 %}{% if c.credit %}<p class="pcredit">{% if c.credit_url %}<a href="{{ c.credit_url }}" target="_blank" rel="noopener">{{ c.credit }}</a>{% else %}{{ c.credit }}{% endif %}</p>{% endif %}{% endwith %}</div>
+<div class="pdet"><div class="pgal">{% art p 'big' %}{% if photos|length > 1 %}<div class="thumbs">{% for ph in photos %}<button type="button" class="thumb" data-full="{{ ph.image.url }}" data-credit="{{ ph.credit }}" aria-label="Photo {{ forloop.counter }} sur {{ photos|length }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ ph.small_url }}" alt="" loading="lazy"></button>{% endfor %}</div>{% endif %}{% with c=photos.0 %}<p class="pcredit"{% if not c.credit %} hidden{% endif %}>{{ c.credit }}</p>{% endwith %}</div>
 <div class="pinfo"><p class="shopl"><i style="background:{{ p.shop.color }}"></i><a href="{% url 'bnb:vitrine' p.shop.id %}">{{ p.shop.name }}</a> · {{ p.shop.commune }}</p>
 <h1>{{ p.name }}</h1>
 {% if nrev %}<p class="rate"><a href="#avis"><span class="stars" aria-hidden="true">{% for i in '12345' %}{% if forloop.counter <= avg %}★{% else %}☆{% endif %}{% endfor %}</span> {{ avg }} sur 5 · {{ nrev }} avis vérifié{{ nrev|pluralize }}</a></p>{% endif %}

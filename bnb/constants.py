@@ -248,6 +248,7 @@ RETURN_REASONS = ['Taille ou modèle à échanger', 'Article défectueux', 'Ne c
 RETURN_KINDS = [('avoir', 'Avoir (bon d’achat)'), ('especes', 'Remboursé en espèces'), ('mobile', 'Remboursé par Mobile Money'),
                 ('echange', 'Échange immédiat')]
 AVOIR_DAYS = 180
+MAX_PHOTOS = 5  # photos par article, toutes facultatives (sans photo, l'article garde son dessin)
 
 # ---------------------------------------------------------------- promotions
 PROMO_KINDS = [('pct', 'Pourcentage'), ('montant', 'Montant par article'), ('lot', 'Lot (X achetés, Y offerts)')]

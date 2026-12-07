@@ -18,3 +18,7 @@ livbnb-android/local.properties
 *.jks
 .DS_Store
 prive/
+# Essai LivBNB sur émulateur (GitHub Actions)
+e2e/
+e2e-shots/
+server.log

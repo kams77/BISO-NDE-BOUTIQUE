@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+/** Réglage lu dans gradle.properties, -P… ou une variable d'environnement (GitHub Actions). */
+fun setting(name: String): String? =
+    (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: System.getenv(name)?.takeIf { it.isNotBlank() }
+
+// Clé de signature de la version finale : jamais dans le dépôt (voir README, « Signature »).
+val keystorePath = setting("LIVBNB_KEYSTORE")
+val signed = keystorePath != null && file(keystorePath).exists()
+
 android {
     namespace = "cd.bisondeboutique.livbnb"
     compileSdk = 35
@@ -11,14 +19,41 @@ android {
         applicationId = "cd.bisondeboutique.livbnb"
         minSdk = 26          // Android 8.0 et plus récent
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "3.0.0"
+        // Adresse du serveur BNB intégrée à l'application (facultatif) : le livreur n'a rien à saisir au premier lancement.
+        val server = (setting("LIVBNB_SERVER") ?: "").replace("\"", "")
+        buildConfigField("String", "DEFAULT_SERVER", "\"$server\"")
+        manifestPlaceholders["appLabel"] = "LivBNB"
+        // Essai automatique sur émulateur seulement (workflow « LivBNB essai Android ») : jamais dans la version distribuée
+        buildConfigField("boolean", "WEB_DEBUG", if (setting("LIVBNB_WEB_DEBUG") == "1") "true" else "false")
+    }
+
+    signingConfigs {
+        if (signed) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = setting("LIVBNB_KEYSTORE_PASSWORD")
+                keyAlias = setting("LIVBNB_KEY_ALIAS") ?: "livbnb"
+                keyPassword = setting("LIVBNB_KEY_PASSWORD") ?: setting("LIVBNB_KEYSTORE_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (signed) signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            manifestPlaceholders["appLabel"] = "LivBNB test"
         }
     }
 
@@ -33,5 +68,11 @@ android {
 
     buildFeatures {
         buildConfig = true
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+        warningsAsErrors = false
     }
 }

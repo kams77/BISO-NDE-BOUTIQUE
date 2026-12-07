@@ -1,0 +1,119 @@
+# Essai de bout en bout de LivBNB Tracker sur émulateur Android (Android 10 et Android 15) avec un serveur BNB de démonstration :
+# connexion du livreur, mission, position GPS reçue par le serveur, itinéraire, arrière-plan, mise à jour, serveur injoignable.
+# Les captures d'écran et le rapport se téléchargent dans l'onglet Actions (Artifacts « livbnb-essai-api… »).
+name: LivBNB essai Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [django]
+    paths:
+      - 'livbnb-android/**'
+      - 'tools/livbnb-e2e/**'
+      - 'bnb/views/livbnb.py'
+      - 'bnb/templates/bnb/livbnb/**'
+      - 'bnb/static/bnb/js/livbnb.js'
+      - '.github/workflows/livbnb-e2e.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Construire la version finale (non signée) et la version d'essai
+        working-directory: livbnb-android
+        run: |
+          chmod +x gradlew
+          mkdir -p ../e2e
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../e2e/livbnb-final-non-signe.apk
+          # essai : serveur de l'émulateur intégré, WebView pilotable par DevTools ; même code minifié (R8) que la version finale
+          LIVBNB_SERVER=http://10.0.2.2:8000/ LIVBNB_WEB_DEBUG=1 ./gradlew --no-daemon assembleRelease
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/essai.jks" -storepass essai1234 -keypass essai1234 -alias essai \
+            -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Essai LivBNB" >/dev/null
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/essai.jks" --ks-pass pass:essai1234 --out ../e2e/livbnb-e2e.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/aapt2" dump badging ../e2e/livbnb-final-non-signe.apk | head -3
+          cp "$BT/lib/apksigner.jar" ../e2e/
+          "$BT/zipalign" -c -v 4 ../e2e/livbnb-final-non-signe.apk | tail -1
+          ls -la ../e2e
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livbnb-e2e
+          path: e2e/
+
+      - name: Version finale non signée sur la branche livbnb-build (signature hors de GitHub)
+        run: |
+          cd e2e
+          git init -q -b livbnb-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add livbnb-final-non-signe.apk apksigner.jar
+          git commit -qm "LivBNB : version finale non signée ($GITHUB_SHA)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" livbnb-build
+
+  essai:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: livbnb-e2e
+          path: e2e
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Serveur BNB de démonstration
+        run: |
+          pip install -r requirements.txt websocket-client
+          python manage.py migrate --noinput
+          python manage.py bnb_demo --sans-photos
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Essai sur l'émulateur Android (API ${{ matrix.api }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash tools/livbnb-e2e/run.sh ${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: livbnb-essai-api${{ matrix.api }}
+          path: e2e-shots/
+      - name: Captures sur la branche livbnb-essai-api${{ matrix.api }}
+        if: always()
+        run: |
+          [ -d e2e-shots ] || exit 0
+          cd e2e-shots
+          git init -q -b livbnb-essai-api${{ matrix.api }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Essai LivBNB API ${{ matrix.api }} ($GITHUB_SHA)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" livbnb-essai-api${{ matrix.api }}

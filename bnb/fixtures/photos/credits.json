@@ -90,6 +90,13 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Portland_Type_1_paper_bags_of_Taiwan_Cement_on_Fu_2nd_Street_20180501.jpg"
  },
+ "ciment-2": {
+  "title": "File:Portland Cement Bags.jpg",
+  "author": "KVDP",
+  "license": "Public domain",
+  "license_url": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Portland_Cement_Bags.jpg"
+ },
  "clim": {
   "title": "File:Split-type Koppel air conditioner at Gateway Hotel.jpg",
   "author": "Curpharar",
@@ -139,6 +146,13 @@
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "source": "https://commons.wikimedia.org/wiki/File:JBL_Charge_4_2v2.jpg"
  },
+ "enceinte-2": {
+  "title": "File:JBL Charge 4 1v2.jpg",
+  "author": "Singlespeedfahrer",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:JBL_Charge_4_1v2.jpg"
+ },
  "ensemble-pagne": {
   "title": "File:South African dress by Noxolo Dyobiso.jpg",
   "author": "Ethan Doyle White",
@@ -152,6 +166,20 @@
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Zwarte_lakleren_pumps_met_veterversiering,_hoge_naaldhak_en_zeer_spitse_neus,_objectnr_69480-1-2.JPG"
+ },
+ "escarpins-2": {
+  "title": "File:Pumps-CircularHead-BlackLeather-3inchHeel.jpg",
+  "author": "SoHome Jacaranda Lilau",
+  "license": "Public domain",
+  "license_url": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Pumps-CircularHead-BlackLeather-3inchHeel.jpg"
+ },
+ "escarpins-3": {
+  "title": "File:Zwarte lakleren pumps met dikke plateauzool en zeer hoge blokhak, objectnr 69410-1-2.JPG",
+  "author": "Museum Rotterdam",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Zwarte_lakleren_pumps_met_dikke_plateauzool_en_zeer_hoge_blokhak,_objectnr_69410-1-2.JPG"
  },
  "fer-beton": {
   "title": "File:A bunch of rebar up close.jpg",
@@ -181,6 +209,20 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A40_und_Samsung_Galaxy_A15_20240529_HOF7494_RAW-Export_cens_(cropped).png"
  },
+ "galaxy-a15-2": {
+  "title": "File:Samsung Galaxy A15 5G 2024 (1) (cropped).jpg",
+  "author": "Captainmorlypogi1959",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A15_5G_2024_(1)_(cropped).jpg"
+ },
+ "galaxy-a15-3": {
+  "title": "File:Samsung Galaxy A15 20240529 HOF7502 RAW-Export cens.png",
+  "author": "PantheraLeo1359531",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A15_20240529_HOF7502_RAW-Export_cens.png"
+ },
  "gilet-brode": {
   "title": "File:Embroidered Waistcoat by an unknown artist.jpg",
   "author": "APK",
@@ -202,6 +244,13 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:A_red_iPhone_12.jpg"
  },
+ "iphone12-2": {
+  "title": "File:Iphone-12-product--red.png",
+  "author": "Raphaël Poupon",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Iphone-12-product--red.png"
+ },
  "jean-brut": {
   "title": "File:RawDenim-2 (33958570758).jpg",
   "author": "Ajay Suresh from New York, NY, USA",
@@ -215,6 +264,20 @@
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Skirt,_formal_(AM_2017.66.15-4).jpg"
+ },
+ "jupe-crayon-2": {
+  "title": "File:Skirt, formal (AM 2017.66.15-1).jpg",
+  "author": "Lincoln Tailors",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Skirt,_formal_(AM_2017.66.15-1).jpg"
+ },
+ "jupe-crayon-3": {
+  "title": "File:Skirt, formal (AM 2017.66.15-3).jpg",
+  "author": "Lincoln Tailors",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Skirt,_formal_(AM_2017.66.15-3).jpg"
  },
  "jupe-plissee": {
   "title": "File:20250509 Batik pleated skirt in the Sichuan University Museum.jpg",
@@ -230,6 +293,20 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:HP_Laptop_Notebook.png"
  },
+ "laptop-2": {
+  "title": "File:HP laptop keyboard.jpg",
+  "author": "Gugalcrom123",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:HP_laptop_keyboard.jpg"
+ },
+ "laptop-3": {
+  "title": "File:HP Laptop 15-da1xxx.jpg",
+  "author": "খাঁ শুভেন্দু",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:HP_Laptop_15-da1xxx.jpg"
+ },
  "lave-linge": {
   "title": "File:Washing Machine Beko.jpg",
   "author": "zzpza",
@@ -237,12 +314,26 @@
   "license_url": "https://creativecommons.org/licenses/by/2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Washing_Machine_Beko.jpg"
  },
+ "lave-linge-2": {
+  "title": "File:Drum of a washing machine (Bosch Maxx WFO 2440).jpg",
+  "author": "Petar Milošević",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Drum_of_a_washing_machine_(Bosch_Maxx_WFO_2440).jpg"
+ },
  "marteau": {
   "title": "File:Claw-hammer.jpg",
   "author": "Evan-Amos",
   "license": "Public domain",
   "license_url": "",
   "source": "https://commons.wikimedia.org/wiki/File:Claw-hammer.jpg"
+ },
+ "marteau-2": {
+  "title": "File:Magnum 25116 claw hammer.jpg",
+  "author": "Santeri Viinamäki",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Magnum_25116_claw_hammer.jpg"
  },
  "microondes": {
   "title": "File:Microwave oven flashon.jpg",
@@ -258,6 +349,13 @@
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "source": "https://commons.wikimedia.org/wiki/File:A_Penny_Loafer.jpg"
  },
+ "mocassins-2": {
+  "title": "File:Brown JK loafers with 5cm heel (20200202020202).jpg",
+  "author": "N509FZ",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Brown_JK_loafers_with_5cm_heel_(20200202020202).jpg"
+ },
  "onduleur": {
   "title": "File:APC Back-UPS ES525.jpg",
   "author": "MSDN.WhiteKnight",
@@ -271,6 +369,13 @@
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Waxprints_in_a_West_African_Shop.jpg"
+ },
+ "pagne-wax-2": {
+  "title": "File:Wax print.jpeg",
+  "author": "M_nunoo",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Wax_print.jpeg"
  },
  "pantalon-pinces": {
   "title": "File:Trousers MET 40.482 front CP4.jpg",
@@ -362,6 +467,13 @@
   "license": "CC BY 3.0",
   "license_url": "https://creativecommons.org/licenses/by/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Camon_12_Air_back.jpg"
+ },
+ "tecno-2": {
+  "title": "File:Camon 12 Air Unboxing back.jpg",
+  "author": "TECHNICAL RAJU GURU",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Camon_12_Air_Unboxing_back.jpg"
  },
  "tole": {
   "title": "File:Corrugated iron (AM 2016.25.1-8).jpg",

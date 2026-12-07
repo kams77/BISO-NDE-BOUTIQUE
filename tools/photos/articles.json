@@ -1,0 +1,188 @@
+{
+ "robe-wax": {
+  "q": "wax print dress"
+ },
+ "chemise-lin-mao": {
+  "q": "mandarin collar shirt"
+ },
+ "jupe-crayon": {
+  "q": "pencil skirt"
+ },
+ "blazer-femme": {
+  "q": "women blazer jacket"
+ },
+ "sac-cabas": {
+  "q": "leather tote bag"
+ },
+ "tshirt-brode": {
+  "q": "embroidered t-shirt"
+ },
+ "escarpins": {
+  "q": "patent leather pumps"
+ },
+ "ensemble-pagne": {
+  "q": "kitenge dress"
+ },
+ "chemise-wax-mc": {
+  "q": "african print shirt"
+ },
+ "pagne-wax": {
+  "q": "wax print fabric"
+ },
+ "robe-enfant-wax": {
+  "q": "girl african print dress"
+ },
+ "costume-3p": {
+  "q": "three-piece suit"
+ },
+ "chemise-popeline": {
+  "q": "white dress shirt"
+ },
+ "mocassins": {
+  "q": "leather loafers"
+ },
+ "pantalon-pinces": {
+  "q": "pleated trousers"
+ },
+ "veste-croisee-rouge": {
+  "q": "red double-breasted jacket"
+ },
+ "jean-brut": {
+  "q": "raw denim jeans"
+ },
+ "tshirt-uni": {
+  "q": "plain t-shirt"
+ },
+ "baskets-toile": {
+  "q": "canvas sneakers"
+ },
+ "robe-ete": {
+  "q": "summer dress"
+ },
+ "jupe-plissee": {
+  "q": "pleated skirt"
+ },
+ "salopette-enfant": {
+  "q": "children overalls"
+ },
+ "tshirt-enfant": {
+  "q": "children t-shirt"
+ },
+ "chemise-wax-officier": {
+  "q": "ankara shirt"
+ },
+ "chino": {
+  "q": "chino trousers"
+ },
+ "polo": {
+  "q": "polo shirt"
+ },
+ "costume-sur-mesure": {
+  "q": "tailor suit fitting"
+ },
+ "gilet-brode": {
+  "q": "embroidered waistcoat"
+ },
+ "ciment": {
+  "q": "cement bags"
+ },
+ "fer-beton": {
+  "q": "rebar steel bars"
+ },
+ "tole": {
+  "q": "corrugated galvanised iron sheets"
+ },
+ "peinture-murale": {
+  "q": "paint bucket"
+ },
+ "cable": {
+  "q": "electrical wire coil"
+ },
+ "tuyau-pression": {
+  "q": "PVC pipes"
+ },
+ "marteau": {
+  "q": "claw hammer"
+ },
+ "perceuse": {
+  "q": "hammer drill"
+ },
+ "vis-bois": {
+  "q": "wood screws"
+ },
+ "cadenas": {
+  "q": "brass padlock"
+ },
+ "brouette": {
+  "q": "wheelbarrow"
+ },
+ "pointes": {
+  "q": "nails hardware"
+ },
+ "casque": {
+  "q": "hard hat"
+ },
+ "peinture-glycero": {
+  "q": "paint cans"
+ },
+ "tuyau-evac": {
+  "q": "PVC drain pipe"
+ },
+ "frigo": {
+  "q": "fridge freezer"
+ },
+ "congelateur": {
+  "q": "chest freezer"
+ },
+ "lave-linge": {
+  "q": "front-loading washing machine"
+ },
+ "clim": {
+  "q": "split air conditioner"
+ },
+ "cuisiniere": {
+  "q": "gas cooker oven"
+ },
+ "microondes": {
+  "q": "microwave oven"
+ },
+ "ventilateur": {
+  "q": "pedestal fan"
+ },
+ "blender": {
+  "q": "blender kitchen appliance"
+ },
+ "fer-repasser": {
+  "q": "steam iron"
+ },
+ "groupe": {
+  "q": "portable generator"
+ },
+ "solaire": {
+  "q": "solar panel"
+ },
+ "onduleur": {
+  "q": "uninterruptible power supply"
+ },
+ "tecno": {
+  "q": "Tecno smartphone"
+ },
+ "galaxy-a15": {
+  "q": "Samsung Galaxy A15"
+ },
+ "iphone12": {
+  "q": "iPhone 12"
+ },
+ "laptop": {
+  "q": "HP laptop"
+ },
+ "tv": {
+  "q": "LED television"
+ },
+ "enceinte": {
+  "q": "JBL Charge"
+ },
+ "ecouteurs": {
+  "q": "wireless earbuds"
+ }
+}

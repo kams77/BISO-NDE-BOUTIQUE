@@ -1,0 +1,49 @@
+# Photos réelles des articles de démonstration (Wikimedia Commons, licences libres).
+# - articles sans photo choisie : planches de candidates publiées sur la branche « photos-candidats » ;
+# - articles avec photo choisie : photo téléchargée dans bnb/fixtures/photos et ajoutée à la branche.
+name: Photos de la démo
+
+on:
+  push:
+    branches: [django]
+    paths: ['tools/photos/**', '.github/workflows/photos-demo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photos-demo
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - name: Chercher et télécharger
+        run: python tools/photos/commons.py --candidats /tmp/candidats
+      - name: Publier les planches de candidates
+        run: |
+          if [ -d /tmp/candidats ] && [ -n "$(ls -A /tmp/candidats)" ]; then
+            cd /tmp/candidats
+            git init -q && git checkout -q -b photos-candidats
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add . && git commit -qm "Planches de photos candidates"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" photos-candidats
+          fi
+      - name: Ajouter les photos choisies à la branche
+        run: |
+          if [ -n "$(git status --porcelain bnb/fixtures/photos)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bnb/fixtures/photos
+            git commit -m "Photos de la démo ajoutées par GitHub Actions"
+            git pull --rebase -q origin django
+            git push
+          fi

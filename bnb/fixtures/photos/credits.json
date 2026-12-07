@@ -27,6 +27,13 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Two_wheelbarrows.jpg"
  },
+ "cable": {
+  "title": "File:'Twin and Earth' electrical cable. BS 6004, 6mm².jpg",
+  "author": "Alistair1978",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%27Twin_and_Earth%27_electrical_cable._BS_6004,_6mm%C2%B2.jpg"
+ },
  "cadenas": {
   "title": "File:Brass padlock with key.jpg",
   "author": "Shillings1005",
@@ -40,6 +47,13 @@
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Yellow_hard_hat.jpg"
+ },
+ "chemise-lin-mao": {
+  "title": "File:White linen shirt - DPLA - 98a0086f55b5e7cbbdc779ee97df5beb (page 1).jpg",
+  "author": "File URL IIIF manifest Catalog record",
+  "license": "Public domain",
+  "license_url": "",
+  "source": "https://commons.wikimedia.org/wiki/File:White_linen_shirt_-_DPLA_-_98a0086f55b5e7cbbdc779ee97df5beb_(page_1).jpg"
  },
  "chemise-popeline": {
   "title": "File:Arnaud Rousseau Dress Shirt with a Modern Spread Collar.jpg",
@@ -97,6 +111,13 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Bespoke_chalkstripe_suit_sven_krolczik.jpg"
  },
+ "cuisiniere": {
+  "title": "File:Gas stove in the bivouac Bivacco Primalpia - Valle dei Ratti, Sondrio, Lombardy, Italy - 2021-07-06.jpg",
+  "author": "Mænsard vokser",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gas_stove_in_the_bivouac_Bivacco_Primalpia_-_Valle_dei_Ratti,_Sondrio,_Lombardy,_Italy_-_2021-07-06.jpg"
+ },
  "ecouteurs": {
   "title": "File:Yamaha TW-E3A Earbuds Customize, Japan; April 2021 (01).jpg",
   "author": "MIKI Yoshihito. (#mikiyoshihito)",
@@ -110,6 +131,13 @@
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "source": "https://commons.wikimedia.org/wiki/File:JBL_Charge_4_2v2.jpg"
+ },
+ "ensemble-pagne": {
+  "title": "File:South African dress by Noxolo Dyobiso.jpg",
+  "author": "Ethan Doyle White",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:South_African_dress_by_Noxolo_Dyobiso.jpg"
  },
  "escarpins": {
   "title": "File:Zwarte lakleren pumps met veterversiering, hoge naaldhak en zeer spitse neus, objectnr 69480-1-2.JPG",
@@ -286,12 +314,33 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:The_Green_Dress.JPG"
  },
+ "robe-ete": {
+  "title": "File:Summer dress (5634765615).jpg",
+  "author": "USAID Africa Bureau",
+  "license": "Public domain",
+  "license_url": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Summer_dress_(5634765615).jpg"
+ },
+ "robe-wax": {
+  "title": "File:Ghanaian African Print Fashion, Dresses.jpg",
+  "author": "Sadekla Wise Nutifafa",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Ghanaian_African_Print_Fashion,_Dresses.jpg"
+ },
  "sac-cabas": {
   "title": "File:Last Drip Designs Tote Bag.png",
   "author": "Fujisun",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Last_Drip_Designs_Tote_Bag.png"
+ },
+ "salopette-enfant": {
+  "title": "File:Bib-brace.jpg",
+  "author": "User Stuz on en.wikipedia",
+  "license": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Bib-brace.jpg"
  },
  "solaire": {
   "title": "File:Ground mounted solar panels.gk.jpg",
@@ -307,6 +356,13 @@
   "license_url": "https://creativecommons.org/licenses/by/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Camon_12_Air_back.jpg"
  },
+ "tole": {
+  "title": "File:Corrugated iron (AM 2016.25.1-8).jpg",
+  "author": "Southern Cross Galvanized Iron Manufacturing Company (Limited)",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Corrugated_iron_(AM_2016.25.1-8).jpg"
+ },
  "tshirt-brode": {
   "title": "File:T-shirt, playing (AM 2017.66.22-4).jpg",
   "author": "API data Catalogue record Photo",
@@ -320,6 +376,20 @@
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Children%27s_T-shirts_at_Fox_in_Tel_Aviv_Port,_March_2025.jpg"
+ },
+ "tshirt-uni": {
+  "title": "File:Worn T-shirt white.png",
+  "author": "m:User:Taylor_49",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Worn_T-shirt_white.png"
+ },
+ "tuyau-evac": {
+  "title": "File:Dura-Blue PVC Pipe for Underground Water Mains.JPG",
+  "author": "Dwight Burdette",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG"
  },
  "tuyau-pression": {
   "title": "File:Bundled PVC pipes for drainage in Awka.jpg",

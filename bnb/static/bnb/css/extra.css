@@ -242,9 +242,10 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .doclines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .doclines li{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:10px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .doclines li:first-child{border-top:0}
-.doclines .dv{display:grid;gap:6px}
-.doclines .dd{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
-.doclines .dd small{flex-basis:100%}
+.doclines .dval{display:grid;gap:6px}
+.doclines .dkind{display:block;line-height:1.35}
+.doclines .ditem{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.doclines .ditem small{flex-basis:100%}
 .doclines .dacts{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
 .doclines .dno{display:flex;gap:6px}
 .doclines .dno input{min-height:38px;padding:4px 10px;font-size:14px;width:220px}
@@ -274,3 +275,4 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .rtable .empty,.rtable>p{padding:12px 16px}
 .pcredit{margin:6px 2px 0;font-size:11.5px;color:var(--mut);line-height:1.35}
 .pcredit a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.rtabs a{text-decoration:none}

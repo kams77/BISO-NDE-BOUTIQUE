@@ -165,7 +165,8 @@ def report_xlsx(r):
 
 def _p(s):
     """Texte sûr pour les polices standard du PDF (caractères absents remplacés)."""
-    return (str(s) if s is not None else '').encode('cp1252', 'replace').decode('cp1252').replace('&', '&amp;').replace('<', '&lt;')
+    s = (str(s) if s is not None else '').replace('\u202f', '\u00a0').replace('\u2009', ' ').replace('\u2192', '->')
+    return s.encode('cp1252', 'replace').decode('cp1252').replace('&', '&amp;').replace('<', '&lt;')
 
 
 def _chart(r, width):

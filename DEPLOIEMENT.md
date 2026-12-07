@@ -34,9 +34,10 @@ BNB_DOMAIN=bnb.example.cd
 BNB_SECRET_KEY=une-longue-phrase-secrete-que-personne-ne-connait
 BNB_HTTPS=1
 BNB_DB_PASSWORD=un-mot-de-passe-solide-pour-la-base
+BNB_DOCS_KEY=cle-de-chiffrement-des-documents
 ```
 
-Pour une clé secrète au hasard : `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
+Pour une clé secrète au hasard : `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`. Pour la clé des documents légaux des boutiques : `python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip('='))"` (ou, une fois BNB démarré, `docker compose exec web python manage.py bnb_cle_documents`). **Notez ces deux clés dans un endroit sûr hors du serveur** : sans `BNB_DOCS_KEY`, les documents chiffrés ne peuvent plus être ouverts.
 
 Le dépôt GitHub est privé : `git clone` demande votre nom d’utilisateur GitHub et un jeton d’accès personnel (GitHub → Settings → Developer settings → Personal access tokens), à créer pour ce serveur seulement.
 
@@ -49,20 +50,21 @@ docker compose exec web python manage.py bnb_init
 
 `bnb_init` crée le premier super-admin (nom, téléphone, mot de passe). Ouvrez `https://bnb.example.cd` : le certificat HTTPS est obtenu tout seul en une minute. La Console est sur `/console/`.
 
-Quatre services tournent :
+Cinq services tournent :
 
 | Service | Rôle |
 |---|---|
 | `db` | Base PostgreSQL (données dans le volume `db`) |
 | `web` | BNB (Django et gunicorn), met la base à jour à chaque démarrage |
 | `caddy` | HTTPS, compression, photos des articles |
-| `backup` | Sauvegarde quotidienne de la base et des photos |
+| `backup` | Sauvegarde quotidienne de la base, des photos et des documents chiffrés |
+| `taches` | Résumés des ventes par SMS ou WhatsApp, vérifiés toutes les heures |
 
 Pour essayer avec les données de démonstration (pas sur le vrai site) : `docker compose exec web python manage.py bnb_demo`.
 
 ## 5. Sauvegardes
 
-Chaque jour, `backup` crée `bnb-AAAA-MM-JJ_HHMM.zip` (base et photos) et garde les 14 dernières (`BNB_BACKUP_KEEP`). Pour en faire une tout de suite et la copier sur votre PC :
+Chaque jour, `backup` crée `bnb-AAAA-MM-JJ_HHMM.zip` (base, photos et documents des boutiques, toujours chiffrés) et garde les 14 dernières (`BNB_BACKUP_KEEP`). La clé `BNB_DOCS_KEY` n’est jamais dans la sauvegarde : gardez-la à part. Pour en faire une tout de suite et la copier sur votre PC :
 
 ```sh
 docker compose exec web python manage.py bnb_backup
@@ -86,6 +88,8 @@ docker compose up -d --build
 ```
 
 La base est mise à jour automatiquement. Faites une sauvegarde juste avant.
+
+Changer la clé des documents : mettez `BNB_DOCS_KEY=nouvelle_cle,ancienne_cle` dans `.env`, `docker compose up -d`, puis `docker compose exec web python manage.py bnb_cle_documents --rechiffrer` ; ensuite seulement, retirez l’ancienne clé.
 
 ## 7. Brancher les SMS et WhatsApp
 

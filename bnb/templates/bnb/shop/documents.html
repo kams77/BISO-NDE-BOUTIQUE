@@ -5,12 +5,12 @@
 <div class="rows doclist">{% for r in rows %}{% with d=r.doc %}
 <article class="box docrow{% if d.status == 'refaire' %} warnrow{% endif %}">
 <div class="oh"><div><b>{{ r.n }}</b>{% if r.required %} <span class="pill">Exigé</span>{% endif %}<br><span class="mut small">{% if r.scope == 'etab' %}Pour {{ shop.name }}{% else %}Commun au compte {{ acct.name }}{% endif %}</span></div>
-<span class="pill {% if d %}{{ d.status_class }}{% elif r.required %}bad{% endif %}">{% if d %}{{ d.status_name }}{% else %}Manquant{% endif %}</span></div>
+<span class="pill {% if d %}{{ d.status_class }}{% elif r.required %}bad{% endif %}">{% if d %}{{ d.status_name }}{% elif r.required %}Manquant{% else %}Facultatif{% endif %}</span></div>
 {% if d %}<p class="small">{% icon 'file' %} {{ d.name }} · {{ d.format_name }}, {{ d.size_txt }} · envoyé le {{ d.created|fdt }}{% if d.uploaded_by %} par {{ d.uploaded_by }}{% endif %}{% if d.status == 'ok' %} · vérifié par BNB le {{ d.reviewed_at|fdate }}{% endif %}{% if r.k == 'autre' and r.docs|length > 1 %} · et {{ r.docs|length|add:'-1' }} autre{{ r.docs|length|add:'-1'|pluralize }}{% endif %}</p>{% endif %}
 {% if d.status == 'refaire' %}<p class="small" style="color:var(--bad)"><b>À refaire :</b> {{ d.note }}</p>{% endif %}
 <form method="post" enctype="multipart/form-data" class="docup">{% csrf_token %}<input type="hidden" name="kind" value="{{ r.k }}">
 <input type="file" name="file" accept="{{ accept }}" required aria-label="{{ r.n }}"{% if r.k == 'autre' %} multiple{% endif %}>
-<button class="btn sm{% if not d or d.status == 'refaire' %} pri{% endif %}">{% icon 'plus' %}{% if r.k == 'autre' %}Ajouter{% elif d %}Remplacer{% else %}Joindre{% endif %}</button></form>
+<button class="btn sm{% if not d and r.required or d.status == 'refaire' %} pri{% endif %}">{% icon 'plus' %}{% if r.k == 'autre' %}Ajouter{% elif d %}Remplacer{% else %}Joindre{% endif %}</button></form>
 </article>{% endwith %}{% endfor %}</div>
 <p class="mut small">{{ formats }}. Une photo nette prise au téléphone convient.</p>
 {% if history %}<details class="box"><summary><b>Documents remplacés</b> <span class="mut small">({{ history|length }})</span></summary><table class="stack"><thead><tr><th>Document</th><th>Fichier</th><th>Envoyé le</th></tr></thead><tbody>{% for d in history %}<tr><td data-l="Document">{{ d.kind_name }}</td><td data-l="Fichier">{{ d.name }}</td><td data-l="Envoyé le">{{ d.created|fdt }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}

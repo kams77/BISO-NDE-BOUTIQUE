@@ -1,9 +1,11 @@
 {
  "robe-wax": {
-  "q": "African print dress"
+  "q": "African print dress",
+  "file": "File:Ghanaian African Print Fashion, Dresses.jpg"
  },
  "chemise-lin-mao": {
-  "q": "linen shirt"
+  "q": "linen shirt",
+  "file": "File:White linen shirt - DPLA - 98a0086f55b5e7cbbdc779ee97df5beb (page 1).jpg"
  },
  "jupe-crayon": {
   "q": "pencil skirt",
@@ -26,7 +28,8 @@
   "file": "File:Zwarte lakleren pumps met veterversiering, hoge naaldhak en zeer spitse neus, objectnr 69480-1-2.JPG"
  },
  "ensemble-pagne": {
-  "q": "liputa"
+  "q": "liputa",
+  "file": "File:South African dress by Noxolo Dyobiso.jpg"
  },
  "chemise-wax-mc": {
   "q": "african print shirt",
@@ -65,21 +68,24 @@
   "file": "File:RawDenim-2 (33958570758).jpg"
  },
  "tshirt-uni": {
-  "q": "white t-shirt"
+  "q": "white t-shirt",
+  "file": "File:Worn T-shirt white.png"
  },
  "baskets-toile": {
   "q": "canvas sneakers",
   "file": "File:Oca-low-washed-black-contrast-thread-canvas-sneaker.png"
  },
  "robe-ete": {
-  "q": "sundress"
+  "q": "sundress",
+  "file": "File:Summer dress (5634765615).jpg"
  },
  "jupe-plissee": {
   "q": "pleated skirt",
   "file": "File:20250509 Batik pleated skirt in the Sichuan University Museum.jpg"
  },
  "salopette-enfant": {
-  "q": "dungarees"
+  "q": "dungarees",
+  "file": "File:Bib-brace.jpg"
  },
  "tshirt-enfant": {
   "q": "children t-shirt",
@@ -114,14 +120,16 @@
   "file": "File:A bunch of rebar up close.jpg"
  },
  "tole": {
-  "q": "corrugated iron roofing"
+  "q": "corrugated iron roofing",
+  "file": "File:Corrugated iron (AM 2016.25.1-8).jpg"
  },
  "peinture-murale": {
   "q": "paint bucket",
   "file": "File:Paint bucket and brush.jpg"
  },
  "cable": {
-  "q": "electrical cable"
+  "q": "electrical cable",
+  "file": "File:'Twin and Earth' electrical cable. BS 6004, 6mm².jpg"
  },
  "tuyau-pression": {
   "q": "PVC pipes",
@@ -160,14 +168,15 @@
   "file": "File:Open Soy Paint Cans (10481725136).jpg"
  },
  "tuyau-evac": {
-  "q": "PVC pipe"
+  "q": "PVC pipe",
+  "file": "File:Dura-Blue PVC Pipe for Underground Water Mains.JPG"
  },
  "frigo": {
   "q": "fridge freezer",
   "file": "File:Panasonic HOME REFRIGERATOR NR-C320WP-N.jpg"
  },
  "congelateur": {
-  "q": "Gefriertruhe"
+  "q": "incategory:\"Chest freezers\""
  },
  "lave-linge": {
   "q": "front-loading washing machine",
@@ -178,7 +187,8 @@
   "file": "File:Split-type Koppel air conditioner at Gateway Hotel.jpg"
  },
  "cuisiniere": {
-  "q": "gas stove"
+  "q": "gas stove",
+  "file": "File:Gas stove in the bivouac Bivacco Primalpia - Valle dei Ratti, Sondrio, Lombardy, Italy - 2021-07-06.jpg"
  },
  "microondes": {
   "q": "microwave oven",

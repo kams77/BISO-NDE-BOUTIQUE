@@ -16,9 +16,9 @@ class ShopModulesTests(BnbTestCase):
     def test_pages_des_nouveaux_modules(self):
         self.owner()  # Maison Elamba, forfait Pro
         for m, txt in [('clients', 'Clients'), ('messages', 'Messages clients'), ('avis', 'Avis clients'), ('boost', 'Partage et boost'),
-                       ('rapports', 'Ventes par jour')]:
+                       ('rapports', 'Panier moyen')]:
             self.assertContains(self.ok(f'/boutique/{m}/'), txt)
-        self.assertEqual(self.ok('/boutique/rapports/?csv=1')['Content-Type'], 'text/csv; charset=utf-8')
+        self.assertEqual(self.ok('/boutique/rapports/?format=csv')['Content-Type'], 'text/csv; charset=utf-8')
         # devis et sur mesure : réservés aux types concernés
         self.assertRedirects(self.client.get('/boutique/devis/'), '/boutique/tableau/', fetch_redirect_response=False)
         self.owner('+243 81 555 0606', 's6')  # quincaillerie

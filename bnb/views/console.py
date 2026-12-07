@@ -347,4 +347,4 @@ MODULES = {
 from . import console_more as _more  # noqa: E402  (modules ajoutés : ils réutilisent ctx et revenues définis plus haut)
 
 MODULES.update({'finances': _more.finances, 'abonnements': _more.abonnements, 'demos': _more.demos, 'boosts': _more.boosts,
-                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes})
+                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes, 'rapports': _more.rapports})

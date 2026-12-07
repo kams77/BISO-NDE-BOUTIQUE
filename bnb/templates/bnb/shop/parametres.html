@@ -14,4 +14,6 @@
 <fieldset><legend class="small"><b>Paiements acceptés</b></legend>{% for k, n in paychoices %}<label class="chk"><input type="checkbox" name="pays" value="{{ k }}"{% if not shop.pays or k in shop.pays %} checked{% endif %}> {{ n }}</label>{% endfor %}</fieldset>
 <fieldset><legend class="small"><b>Communes livrées</b> (aucune cochée = tout Kinshasa)</legend><div class="kchk">{% for c in communes %}<label class="chk"><input type="checkbox" name="zones" value="{{ c }}"{% if c in shop.zones %} checked{% endif %}> {{ c }}</label>{% endfor %}</div></fieldset>
 <div><button class="btn pri"{% if not shop.writable %} disabled{% endif %}>Enregistrer</button></div></form>
+{% if user.role == 'proprietaire' %}<section class="box"><div class="oh"><div><h3>Vos données</h3><p class="small">Tout l’historique de {{ shop.name }} (articles, ventes, commandes, clients, portefeuille…) dans un classeur Excel ou des fichiers CSV, quel que soit votre forfait.</p></div>
+<div class="acts"><a class="btn sm" href="{% url 'bnb:shop_module' 'rapports' %}?donnees=xlsx">{% icon 'down' %}Classeur Excel</a><a class="btn sm" href="{% url 'bnb:shop_module' 'rapports' %}?donnees=zip">{% icon 'down' %}Archive ZIP (CSV)</a></div></div></section>{% endif %}
 {% endblock %}

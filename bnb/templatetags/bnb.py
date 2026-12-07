@@ -251,3 +251,18 @@ def shopmap(shop):
     p = geo.shop_ll(shop)
     data = {'id': 'shop-' + shop.id, 'kind': 'fleet', 'agents': [], 'missions': [], 'shops': [geo._pt(p, shop.name, shop.commune)]}
     return _mapdiv(data, 'lmap-shop', 'Emplacement de ' + shop.name, '')
+
+
+@register.filter
+def rfmt(v, kind):
+    """Valeur d'un rapport mise en forme selon sa colonne (argent, nombre, %, date…)."""
+    from ..exports import fmt
+    return fmt(v, kind)
+
+
+@register.filter
+def kindat(cols, i):
+    try:
+        return cols[int(i)][1]
+    except (IndexError, ValueError, TypeError):
+        return 'text'

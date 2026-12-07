@@ -68,6 +68,22 @@ services:
       db:
         condition: service_healthy
 
+  taches:
+    # résumés des ventes par SMS ou WhatsApp (Rapports > Résumé), vérifiés toutes les heures
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BNB_DB: postgresql
+      BNB_DB_HOST: db
+      BNB_DB_PORT: "5432"
+      BNB_DEBUG: "0"
+    entrypoint: ["sh", "-c"]
+    command: ["while true; do python manage.py bnb_resumes; sleep 3600; done"]
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db:
   media:

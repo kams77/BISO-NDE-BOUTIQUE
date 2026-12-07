@@ -124,6 +124,7 @@ DEPOT_HIDE = ('caisse', 'commandes', 'fidelite', 'livreurs', 'sav', 'devis', 'cl
 CONSOLE_MODULES = [
     ('apercu', 'Vue d’ensemble', 'home', 'Pilotage', ('super', 'finance', 'moderation', 'support')),
     ('finances', 'Finances', 'chart', 'Pilotage', ('super', 'finance')),
+    ('rapports', 'Rapports et exports', 'file', 'Pilotage', ('super', 'finance')),
     ('boutiques', 'Boutiques', 'store', 'Boutiques', ('super', 'moderation', 'support')),
     ('validations', 'Validations', 'shield', 'Boutiques', ('super', 'moderation', 'finance')),
     ('abonnements', 'Abonnements', 'crown', 'Boutiques', ('super', 'finance')),

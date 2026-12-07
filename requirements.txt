@@ -1,6 +1,11 @@
 Django>=5.2,<5.3
 Pillow>=10.0
 whitenoise>=6.6
+# Chiffrement des documents des établissements
+cryptography>=42.0
+# Rapports : classeurs Excel et PDF
+openpyxl>=3.1
+reportlab>=4.0
 # Base MySQL (facultatif) : décommentez
 # PyMySQL>=1.1
 # Base PostgreSQL (facultatif) : décommentez

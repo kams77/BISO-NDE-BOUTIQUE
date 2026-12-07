@@ -64,5 +64,5 @@ jobs:
       - name: Tests
         run: python manage.py test bnb -v 2
 
-      - name: Fichiers statiques
-        run: python manage.py collectstatic --noinput
+      - name: Fichiers statiques (comme en production)
+        run: BNB_STATIC_MANIFEST=1 python manage.py collectstatic --noinput

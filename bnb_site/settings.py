@@ -153,7 +153,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 4 * 1024 * 1024
 # Fichiers statiques : noms avec empreinte, compressés et gardés en cache un an par les navigateurs (après collectstatic)
 if env('BNB_STATIC_MANIFEST', '0') == '1':
     STORAGES = {'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-                'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'}}
+                'staticfiles': {'BACKEND': 'bnb.storage.Statiques'}}
     WHITENOISE_MANIFEST_STRICT = False
 if HTTPS:
     SESSION_COOKIE_SECURE = True

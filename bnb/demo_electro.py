@@ -148,3 +148,29 @@ def load(password, logins):
     S.repair_step(r3, 'rendu', 'Rendu à la cliente, sans frais.', owner)
     return {'comptes': 1, 'établissements': 2, 'articles': len(PRODUCTS), 'garanties': Warranty.objects.filter(shop__account=acct).count(),
             'prises en charge SAV': 3}
+
+
+def extras():
+    """Boosts de démonstration : un en cours (rubrique « Sponsorisé » du Market) et une demande à lancer par l'équipe BNB."""
+    from .models import Boost
+    now = timezone.now()
+    n = 0
+    p = Product.objects.filter(pk='p01').first()
+    if p and not Boost.objects.exists():
+        Boost.objects.create(shop=p.shop, product=p, pack='w1', days=7, networks=['facebook', 'whatsapp'], status='en_cours',
+                             start=now - timedelta(days=2), end=now + timedelta(days=5), created=now - timedelta(days=2, hours=3),
+                             created_by='Chantal M.', decided_by='Sandra K. · Support client', note='Publié sur la page Facebook BNB')
+        n += 1
+        s6 = Shop.objects.filter(pk='s6').first()
+        if s6:
+            Boost.objects.create(shop=s6, product=None, pack='d3', days=3, networks=['facebook', 'tiktok'], created=now - timedelta(hours=5),
+                                 created_by=s6.account.owner)
+            n += 1
+        s13 = Shop.objects.filter(pk='s13').first()
+        g = Product.objects.filter(name='Galaxy A15').first()
+        if s13 and g:
+            Boost.objects.create(shop=s13, product=g, pack='w2', days=14, networks=['facebook', 'instagram', 'whatsapp'], status='en_cours',
+                                 start=now - timedelta(days=1), end=now + timedelta(days=13), created=now - timedelta(days=1, hours=2),
+                                 created_by='Patrick Lumbu', decided_by='Sandra K. · Support client')
+            n += 1
+    return {'boosts': n}

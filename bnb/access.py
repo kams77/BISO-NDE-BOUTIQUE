@@ -27,6 +27,16 @@ def failed(request, key):
     cache.set(k, cache.get(k, 0) + 1, BLOCK_SECONDS)
 
 
+def throttle(request, key, limit=5, seconds=3600):
+    """Formulaires publics (questions, avis, réclamations, signalements, démos) : au plus limit envois par heure et par adresse."""
+    k = f'form:{client_ip(request)}:{key}'
+    n = cache.get(k, 0)
+    if n >= limit:
+        return True
+    cache.set(k, n + 1, seconds)
+    return False
+
+
 def cleared(request, key):
     cache.delete(f'login:{client_ip(request)}:{key}')
 

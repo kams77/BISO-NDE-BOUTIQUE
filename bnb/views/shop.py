@@ -62,7 +62,11 @@ def ctx(request, shop, **kw):
         'space': 'Espace boutique', 'shop': shop, 'shops': list(request.user.shops_allowed()), 'state': shop.state(),
         'balance': shop.balance(), 'banners': banners(shop), 'acct': acct,
         'can_wallet': request.user.role in C.MGR,
-        'badges': {'commandes': shop.orders.filter(status='nouvelle').count(), 'transferts': Transfer.objects.filter(to_shop=shop, status='envoye').count()},
+        'badges': {'commandes': shop.orders.filter(status='nouvelle').count() + shop.disputes.filter(status='ouvert').count(),
+                   'transferts': Transfer.objects.filter(to_shop=shop, status='envoye').count(),
+                   'messages': shop.messages.filter(sender='client', read=False).count(),
+                   'avis': shop.reviews.filter(reply='', hidden=False).count(),
+                   'devis': shop.quotes.filter(status='accepte').count()},
         'plan_needed': Plan.objects.filter(key=m.get('plan')).first() if m.get('plan') else None,
     }
     d.update(kw)
@@ -132,6 +136,11 @@ def commandes(request, shop):
             if act == 'step':
                 S.order_step(o, request.POST.get('k'), request.user)
                 messages.success(request, f'{o.num} : {dict(C.ORDER_STATUS)[request.POST.get("k")].lower()}.')
+            elif act == 'dispute_reply':
+                from .. import commerce as K
+                dsp = get_object_or_404(o.disputes, pk=request.POST.get('d'))
+                K.dispute_shop_reply(dsp, request.POST.get('text', ''))
+                messages.success(request, f'{o.num} : réponse transmise au support BNB.')
             elif act == 'serials':
                 S.order_serials(o, request.POST)
                 messages.success(request, f'{o.num} : numéros de série enregistrés.')
@@ -695,3 +704,8 @@ MODULES = {
     'etabs': etabs, 'portefeuille': portefeuille, 'livreurs': livreurs, 'equipe': equipe, 'forfait': forfait, 'parametres': parametres,
     'sav': sav,
 }
+
+from . import shop_more as _more  # noqa: E402  (modules ajoutés : ils réutilisent ctx et back définis plus haut)
+
+MODULES.update({'clients': _more.clients, 'gros': _more.gros, 'devis': _more.devis, 'appro': _more.appro, 'surmesure': _more.surmesure,
+                'messages': _more.messages_view, 'avis': _more.avis, 'boost': _more.boost, 'rapports': _more.rapports})

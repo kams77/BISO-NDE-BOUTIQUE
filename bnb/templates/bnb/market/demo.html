@@ -1,0 +1,15 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Vendre sur BNB · Demander une démo{% endblock %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in demo">
+<div><h1>Vendez sur Boutique nde Biso</h1><p class="lede">Un Market vérifié pour vos clients de Kinshasa, une caisse, votre stock, vos livreurs et votre portefeuille Vippi, dans un seul outil.</p>
+<ul class="guar"><li>{% icon 'shield' %}<span><b>Boutique vérifiée</b><span>Trois contrôles BNB avant la mise en ligne : vos clients achètent en confiance.</span></span></li><li>{% icon 'wallet' %}<span><b>Paiement protégé</b><span>Mobile Money via Vippi : l’argent est versé dans votre portefeuille à la livraison.</span></span></li><li>{% icon 'truck' %}<span><b>Livreurs LivBNB</b><span>Le livreur le plus proche, suivi en direct sur la carte.</span></span></li><li>{% icon 'till' %}<span><b>Caisse et stock</b><span>Ventes en boutique, stock à jour entre vos établissements, fidélité.</span></span></li></ul>
+<p class="small">Prêt à commencer ? <a href="{% url 'bnb:register' %}">Créez votre boutique</a> : le premier mois est offert.</p></div>
+<form method="post" class="box form"><h2>Demander une démo</h2><p class="mut small">Un conseiller BNB vous rappelle et vous montre BNB avec vos propres articles.</p>{% csrf_token %}
+<label class="f">Votre nom<input name="name" value="{{ data.name|default:'' }}" required autocomplete="name"></label>
+<div class="grid2"><label class="f">Pays<select name="country">{% for c, n, ind in countries %}<option value="{{ c }}"{% if data.country == c %} selected{% endif %}>{{ n }} ({{ ind }})</option>{% endfor %}</select></label><label class="f">Téléphone<input name="phone" value="{{ data.phone|default:'' }}" required inputmode="tel" autocomplete="tel"></label></div>
+<label class="f">E-mail (facultatif)<input name="email" type="email" value="{{ data.email|default:'' }}" autocomplete="email"></label>
+<div class="grid2"><label class="f">Activité<select name="type">{% for k, t in types %}<option value="{{ k }}"{% if data.type == k %} selected{% endif %}>{{ t.n }}</option>{% endfor %}</select></label><label class="f">Taille<select name="size">{% for k, n in sizes %}<option value="{{ k }}"{% if data.size == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label></div>
+<div class="acts"><button class="btn pri wide">Être rappelé par BNB</button></div></form>
+</div></section>
+{% endblock %}

@@ -11,7 +11,8 @@ from .. import constants as C
 from .. import services as S
 from .. import vippi
 from ..access import console_view
-from ..models import Account, Agent, AuditLog, Order, Plan, PlatformConfig, Shop, User, WalletEntry
+from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Plan, PlatformConfig, Report, Shop, User,
+                      WalletEntry)
 from ..utils import dec, digits, to_int
 
 
@@ -20,6 +21,10 @@ def ctx(request, **kw):
     badges = {
         'validations': sum(1 for s in Shop.objects.filter(status='attente') if C.STEP_ROLE.get(s.current_step()) == u.role),
         'livreurs': Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).count(),
+        'litiges': Dispute.objects.filter(status='ouvert').count(),
+        'boosts': Boost.objects.filter(status='demande').count(),
+        'demos': DemoRequest.objects.filter(status='nouvelle').count(),
+        'articles': Report.objects.filter(status='ouvert').count(),
     }
     m30 = timezone.now() - timedelta(days=30)
     d = {'space': 'Console BNB', 'badges': badges, 'rev30': revenues(m30), 'role_desc': C.ADMIN_ROLE_DESC.get(u.role, '')}
@@ -323,3 +328,8 @@ MODULES = {
     'apercu': apercu, 'boutiques': boutiques, 'validations': validations, 'commandes': commandes, 'livreurs': livreurs,
     'portefeuille': portefeuille, 'reglages': reglages, 'equipe': equipe, 'journal': journal,
 }
+
+from . import console_more as _more  # noqa: E402  (modules ajoutés : ils réutilisent ctx et revenues définis plus haut)
+
+MODULES.update({'finances': _more.finances, 'abonnements': _more.abonnements, 'demos': _more.demos, 'boosts': _more.boosts,
+                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes})

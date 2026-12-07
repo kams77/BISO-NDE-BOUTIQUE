@@ -157,6 +157,16 @@ MAP_TILES = env('BNB_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png
 MAP_ATTR = env('BNB_MAP_ATTR', '© contributeurs OpenStreetMap')
 MAP_ROUTER = env('BNB_MAP_ROUTER', 'https://router.project-osrm.org/route/v1/driving/')
 
+# Alertes SMS et WhatsApp (voir bnb/notify.py) ; adresse publique du site pour les liens envoyés
+PUBLIC_URL = env('BNB_PUBLIC_URL', '')
+SMS_PROVIDER = env('BNB_SMS_PROVIDER', 'simulation')
+WHATSAPP_PROVIDER = env('BNB_WHATSAPP_PROVIDER', '')
+NOTIFY_FIRST = env('BNB_NOTIFY_FIRST', 'whatsapp')
+AT_USERNAME, AT_API_KEY, AT_SENDER = env('BNB_AT_USERNAME', ''), env('BNB_AT_API_KEY', ''), env('BNB_AT_SENDER', '')
+TWILIO_SID, TWILIO_TOKEN = env('BNB_TWILIO_SID', ''), env('BNB_TWILIO_TOKEN', '')
+TWILIO_FROM, TWILIO_WA_FROM = env('BNB_TWILIO_FROM', ''), env('BNB_TWILIO_WA_FROM', '')
+WA_TOKEN, WA_PHONE_ID, WA_TEMPLATE = env('BNB_WA_TOKEN', ''), env('BNB_WA_PHONE_ID', ''), env('BNB_WA_TEMPLATE', '')
+
 VIPPI_MODE = env('BNB_VIPPI_MODE', 'simulation')
 VIPPI_SECRET = env('BNB_VIPPI_SECRET', 'simulation-locale')
 

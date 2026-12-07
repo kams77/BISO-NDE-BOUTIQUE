@@ -1,0 +1,9 @@
+{% extends 'bnb/console/base.html' %}{% load bnb %}
+{% block work %}
+<div class="oh"><div><h2>Demandes de démo</h2><p class="mut small">Commerçants qui ont demandé une présentation depuis « Vendre sur BNB ». Rappelez-les, puis notez où vous en êtes.</p></div></div>
+<div class="segs" role="group"><a class="seg" href="?" aria-pressed="{% if not f %}true{% else %}false{% endif %}">Toutes</a>{% for k, n in dstatus %}<a class="seg" href="?f={{ k }}" aria-pressed="{% if f == k %}true{% else %}false{% endif %}">{{ n }}<span class="num">{{ counts|get:k }}</span></a>{% endfor %}</div>
+{% if rows %}<div class="rows">{% for d in rows %}<article class="box ocard"><div class="oh"><span><b>{{ d.name }}</b> · <a class="num" href="tel:{{ d.phone|cut:' ' }}">{{ d.phone }}</a>{% if d.email %} · {{ d.email }}{% endif %}</span><span class="pill {{ dclass|get:d.status }}">{{ d.get_status_display }}</span></div>
+<p class="small">{{ types|get:d.type|get:'n' }} · {{ sizes|get:d.size }} · forfait conseillé : {{ d.plan|capfirst }} · {{ countries|get:d.country }} · reçue le {{ d.created|fdt }}</p>
+<form method="post" class="acts">{% csrf_token %}<input type="hidden" name="id" value="{{ d.id }}"><select name="status" aria-label="État">{% for k, n in dstatus %}<option value="{{ k }}"{% if d.status == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select><input name="note" value="{{ d.note }}" placeholder="Note : rappeler lundi, démo faite à Gombe…" aria-label="Note" style="flex:1;min-width:220px"><button class="btn sm pri">Enregistrer</button></form></article>{% endfor %}</div>
+{% else %}<div class="box"><div class="empty">{% icon 'phone' %}<p>Aucune demande{% if f %} dans cette catégorie{% endif %}.</p></div></div>{% endif %}
+{% endblock %}

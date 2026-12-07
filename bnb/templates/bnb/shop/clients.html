@@ -1,0 +1,10 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<div class="oh"><div><h2>Clients</h2><p class="mut small">Construit à partir des commandes du Market et des ventes en caisse où le téléphone a été noté. {{ total }} client{{ total|pluralize }}.</p></div>
+<form method="get" class="sbar savq">{% icon 'search' %}<input type="search" name="q" value="{{ q }}" placeholder="Nom ou téléphone" aria-label="Chercher un client"><button class="btn sm pri">Chercher</button></form></div>
+<div class="box scroll">{% if rows %}<table class="stack"><thead><tr><th>Client</th><th>Achats</th><th>Total</th><th>Dernier achat</th><th>Fidélité</th><th></th></tr></thead><tbody>
+{% for c in rows %}<tr><td data-l="Client"><b>{{ c.name }}</b><br><span class="num mut small">{{ c.phone }}</span></td><td data-l="Achats">{{ c.n }} <span class="mut small">({{ c.src|join:', ' }})</span></td>
+<td data-l="Total" class="num">{{ c.total|money }}</td><td data-l="Dernier achat">{{ c.last|fdate }}</td><td data-l="Fidélité">{% if c.points is not None %}{{ c.points }} pts{% else %}<span class="mut">—</span>{% endif %}</td>
+<td>{% if c.wa %}<a class="btn sm" href="{{ c.wa }}" target="_blank" rel="noopener">{% icon 'chat' %}WhatsApp</a>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<div class="empty">{% icon 'heart' %}<p>{% if q %}Aucun client pour « {{ q }} ».{% else %}Vos clients apparaîtront ici après leurs premières commandes, ou quand vous notez leur téléphone en caisse.{% endif %}</p></div>{% endif %}</div>
+{% endblock %}

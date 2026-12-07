@@ -95,28 +95,45 @@ MGR = ('proprietaire', 'gerant')
 SHOP_MODULES = [
     ('tableau', 'Tableau de bord', 'home', 'Pilotage', None, None, ALL_SHOP_ROLES),
     ('commandes', 'Commandes en ligne', 'box', 'Pilotage', None, None, ALL_SHOP_ROLES),
+    ('devis', 'Devis', 'file', 'Pilotage', None, ('quincaillerie', 'electro'), ALL_SHOP_ROLES),
+    ('clients', 'Clients', 'heart', 'Pilotage', 'pro', None, MGR),
     ('caisse', 'Caisse', 'till', 'Pilotage', None, None, ALL_SHOP_ROLES),
     ('articles', 'Articles et stock', 'tag', 'Catalogue', None, None, ALL_SHOP_ROLES),
     ('transferts', 'Transferts de stock', 'swap', 'Catalogue', 'pro', None, MGR),
+    ('appro', 'Stock et fournisseurs', 'truck', 'Catalogue', None, ('quincaillerie', 'depot', 'electro'), MGR),
+    ('gros', 'Prix de gros', 'layers', 'Catalogue', None, ('grossiste', 'quincaillerie', 'electro'), MGR),
+    ('surmesure', 'Sur mesure', 'scissors', 'Catalogue', None, ('atelier',), ALL_SHOP_ROLES),
     ('fidelite', 'Fidélité', 'gift', 'Relation client', 'pro', None, MGR),
     ('sav', 'Garanties et SAV', 'shield', 'Relation client', None, ('electro',), ALL_SHOP_ROLES),
+    ('messages', 'Messages clients', 'chat', 'Relation client', None, None, ALL_SHOP_ROLES),
+    ('avis', 'Avis clients', 'star', 'Relation client', None, None, MGR),
     ('etabs', 'Mes établissements', 'store', 'Gestion', None, None, ('proprietaire',)),
     ('portefeuille', 'Portefeuille Vippi', 'wallet', 'Gestion', None, None, MGR),
+    ('boost', 'Partage et boost', 'send', 'Gestion', None, None, MGR),
     ('livreurs', 'Livreurs', 'truck', 'Gestion', None, None, MGR),
     ('equipe', 'Équipe', 'team', 'Gestion', None, None, MGR),
+    ('rapports', 'Rapports', 'chart', 'Gestion', 'pro', None, MGR),
     ('forfait', 'Mon forfait', 'crown', 'Gestion', None, None, ('proprietaire',)),
     ('parametres', 'Paramètres', 'sliders', 'Gestion', None, None, MGR),
 ]
-DEPOT_HIDE = ('caisse', 'commandes', 'fidelite', 'livreurs', 'sav')
+DEPOT_HIDE = ('caisse', 'commandes', 'fidelite', 'livreurs', 'sav', 'devis', 'clients', 'gros', 'surmesure', 'messages', 'avis', 'boost',
+              'rapports')
 
 # Modules de la Console : (clé, nom, icône, groupe, rôles)
 CONSOLE_MODULES = [
     ('apercu', 'Vue d’ensemble', 'home', 'Pilotage', ('super', 'finance', 'moderation', 'support')),
+    ('finances', 'Finances', 'chart', 'Pilotage', ('super', 'finance')),
     ('boutiques', 'Boutiques', 'store', 'Boutiques', ('super', 'moderation', 'support')),
     ('validations', 'Validations', 'shield', 'Boutiques', ('super', 'moderation', 'finance')),
+    ('abonnements', 'Abonnements', 'crown', 'Boutiques', ('super', 'finance')),
+    ('demos', 'Demandes de démo', 'phone', 'Boutiques', ('super', 'moderation', 'support')),
     ('commandes', 'Commandes', 'box', 'Commerce', ('super', 'finance', 'support')),
     ('livreurs', 'Livreurs et livraisons', 'truck', 'Commerce', ('super', 'support')),
+    ('boosts', 'Boosts', 'send', 'Commerce', ('super', 'support', 'finance')),
+    ('litiges', 'Litiges', 'alert', 'Commerce', ('super', 'support')),
+    ('articles', 'Modération des articles', 'tag', 'Commerce', ('super', 'moderation')),
     ('portefeuille', 'Portefeuille BNB · Vippi', 'wallet', 'Argent', ('super', 'finance')),
+    ('alertes', 'SMS et WhatsApp', 'chat', 'Système', ('super', 'support')),
     ('reglages', 'Forfaits et réglages', 'sliders', 'Système', ('super',)),
     ('equipe', 'Équipe BNB', 'team', 'Système', ('super',)),
     ('journal', 'Journal d’audit', 'file', 'Système', ('super', 'finance')),
@@ -139,3 +156,35 @@ CAT_TILES = {'femme': ('robe', '#9f1239'), 'homme': ('chemise', '#1e3a8a'), 'enf
              'securite': ('casque', '#facc15'), 'electromenager': ('frigo', '#cbd5e1'), 'petitmenager': ('mixeur', '#ef4444'),
              'tvaudio': ('tv', '#1e293b'), 'telephonie': ('telephone', '#2563eb'), 'informatique': ('ordi', '#64748b'),
              'energie': ('solaire', '#1d4ed8'), 'acctech': ('ecouteurs', '#111827')}
+
+
+# ---------------------------------------------------------------- devis, achats, sur mesure
+QUOTE_STATUS = [('en_attente', 'En attente du client'), ('accepte', 'Accepté'), ('refuse', 'Refusé'), ('converti', 'Converti en vente')]
+QUOTE_CLASS = {'en_attente': 'warn', 'accepte': 'blue', 'refuse': '', 'converti': 'ok', 'expire': 'bad'}
+QUOTE_DAYS = 15
+PO_STATUS = [('envoye', 'Envoyé au fournisseur'), ('recu', 'Reçu'), ('annule', 'Annulé')]
+PO_CLASS = {'envoye': 'warn', 'recu': 'ok', 'annule': ''}
+TAILOR_STATUS = [('mesures', 'Prise de mesures'), ('confection', 'En confection'), ('essayage', 'Essayage'), ('livree', 'Livrée')]
+TAILOR_CLASS = {'mesures': 'warn', 'confection': 'blue', 'essayage': 'hot', 'livree': 'ok'}
+MKEYS = [('poitrine', 'Poitrine'), ('taille', 'Taille'), ('hanches', 'Hanches'), ('epaules', 'Épaules'), ('longueur', 'Longueur'), ('manche', 'Manche')]
+
+# ---------------------------------------------------------------- boosts
+BOOST_PACKS = [('d3', 'Découverte', 3), ('w1', 'Semaine', 7), ('w2', 'Quinzaine', 14)]
+BOOST_NETWORKS = [('facebook', 'Facebook'), ('instagram', 'Instagram'), ('tiktok', 'TikTok'), ('whatsapp', 'Chaîne WhatsApp BNB')]
+BOOST_STATUS = [('demande', 'En attente de lancement'), ('en_cours', 'En cours'), ('termine', 'Terminé'), ('refuse', 'Refusé'), ('annule', 'Annulé')]
+BOOST_CLASS = {'demande': 'warn', 'en_cours': 'ok', 'termine': '', 'refuse': 'bad', 'annule': ''}
+BOOST_QUOTA = {'essentiel': 1, 'pro': 4, 'entreprise': 15}
+
+# ---------------------------------------------------------------- litiges, signalements, démos
+DREASONS = ['Colis non reçu', 'Article non conforme', 'Article endommagé', 'Autre']
+DISPUTE_DAYS = 14            # réclamation possible jusqu'à 14 jours après la livraison
+RECOVER_PCT = 30             # part de chaque versement retenue pour rembourser un litige déjà payé à la boutique
+RREASONS = ['Contrefaçon', 'Prix ou description trompeurs', 'Photos non conformes', 'Article interdit', 'Demande de paiement hors BNB', 'Autre']
+BREASONS = ['Contrefaçon', 'Prix abusif', 'Description trompeuse', 'Article interdit', 'Photos non conformes']
+DEMO_STATUS = [('nouvelle', 'À rappeler'), ('contactee', 'Contactée'), ('faite', 'Démo faite'), ('convertie', 'Compte ouvert'), ('perdue', 'Sans suite')]
+DEMO_CLASS = {'nouvelle': 'hot', 'contactee': 'blue', 'faite': 'warn', 'convertie': 'ok', 'perdue': ''}
+DSIZES = [('1', '1 établissement'), ('2-3', '2 à 3 établissements'), ('4-15', '4 à 15 établissements'), ('15+', 'Plus de 15 établissements')]
+DPLAN = {'1': 'essentiel', '2-3': 'pro', '4-15': 'entreprise', '15+': 'entreprise'}
+COUNTRIES = [('CD', 'République démocratique du Congo', '+243'), ('CG', 'République du Congo', '+242'), ('AO', 'Angola', '+244'),
+             ('BI', 'Burundi', '+257'), ('RW', 'Rwanda', '+250'), ('UG', 'Ouganda', '+256'), ('CM', 'Cameroun', '+237'),
+             ('CI', 'Côte d’Ivoire', '+225'), ('SN', 'Sénégal', '+221'), ('BE', 'Belgique', '+32'), ('FR', 'France', '+33')]

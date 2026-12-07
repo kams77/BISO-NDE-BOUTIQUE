@@ -9,7 +9,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 from . import constants as C
-from . import geo, vippi
+from . import geo, notify, vippi
 from .models import (Account, Agent, AuditLog, LoyaltyEvent, LoyaltyMember, Order, OrderItem, Plan, PlatformConfig,
                      Product, Repair, Sale, SaleItem, Shop, TeamMember, Transfer, TransferLine, User, ValidationStep, Variant,
                      WalletEntry, Warranty, split_serials)
@@ -190,6 +190,8 @@ def place_orders(lines, customer, pay, operator=''):
     for o in orders:
         if o.pay == 'mobile':
             dispatch(o)
+    for o in orders:
+        notify.event('order_new', order=o)
     return orders
 
 
@@ -224,6 +226,8 @@ def dispatch(o, skip=()):
         o.tried = list(tried)
         o.log('Aucun livreur en voiture disponible (article encombrant)' if o.bulky else 'Aucun livreur disponible')
     o.save()
+    if o.liv == 'proposee' and o.agent and not o.agent.gps_on():
+        notify.event('mission', order=o)  # livreur sans l'application : mission envoyée aussi par SMS
     return o
 
 
@@ -268,6 +272,7 @@ def order_step(o, new, user=None, by_system=False):
         o.save()
     if new == 'confirmee' and o.needs_delivery and o.liv in ('', 'aucun'):
         dispatch(o)
+    notify.event({'confirmee': 'order_confirmed', 'annulee': 'order_cancelled', 'livree': 'delivered'}.get(new, ''), order=o)
     if user is not None:
         audit(user, 'Commande ' + dict(C.ORDER_STATUS)[new].lower(), o.num, o.shop.name) if user.kind == 'admin' else None
     return o
@@ -281,6 +286,8 @@ def _settle(o):
         _open_warranties(o.shop, it, it.serial_list, o.customer_name, o.customer_phone, order=o)
     if o.paid:
         add_entry(o.shop, 'reversement', f'Versé par Vippi après livraison · {o.num}', o.total - o.commission, ref=o.id)
+        from .commerce import withhold_recovery
+        withhold_recovery(o.shop, o.total - o.commission, o.num)
     else:
         add_entry(o.shop, 'commission', f'Commission {o.rate.normalize()} % · {o.num}', -o.commission, ref=o.id)
     acct = o.shop.account
@@ -326,6 +333,7 @@ def agent_take(agent, o):
         _hist(o, 'expediee')
     o.log(f'{agent.name} a pris le colis')
     o.save()
+    notify.event('liv_enroute', order=o)
 
 
 def client_confirm(o):
@@ -604,6 +612,8 @@ def repair_step(r, new, note='', user=None, new_serial=''):
         r.status, r.note, r.updated = new, note[:300], now()
         _rlog(r, new, user, r.note)
         r.save()
+    if new == 'pret':
+        notify.event('repair_ready', msg=r)
     return r
 
 
@@ -743,6 +753,7 @@ def sign_step(shop, user, note=''):
                 acct.save(update_fields=['paid_until'])
             v = {x.step: x for x in shop.validations.all()}
             audit(user, 'Boutique activée · 3 validations', shop.name, f'Modération : {v["mod"].by_name} · Finance : {v["fin"].by_name}' + (f' · {note}' if note else ''))
+            notify.event('shop_active', shop=shop)
         else:
             audit(user, 'Validation · ' + C.STEP_NAME[step], shop.name, note or 'Contrôles conformes')
     return step

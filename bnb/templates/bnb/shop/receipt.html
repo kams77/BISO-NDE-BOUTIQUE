@@ -10,5 +10,5 @@
 {% if sale.phone %}<p class="small">{% icon 'gift' %}<b>Fidélité</b> : +{{ sale.ly_gain }} points{% if member %} · nouveau solde {{ member.points }} points{% endif %}.</p>{% endif %}
 {% with ws=sale.warranties.all %}{% if ws %}<div class="wbox">{% icon 'shield' %}<div><b>Garantie</b>{% regroup ws by name as g %}{% for x in g %}<p class="small">{{ x.grouper }} : {{ x.list.0.months }} mois, jusqu’au {{ x.list.0.end|date:'d/m/Y' }}</p>{% endfor %}<p class="mut small">Présentez ce ticket et l’appareil en boutique en cas de panne.</p></div></div>{% endif %}{% endwith %}
 <p class="mut small">{{ sale.pay|payname }}{% if sale.client %} · {{ sale.client }}{% endif %}. Le stock est déjà mis à jour.</p>
-<div class="acts"><a class="btn pri" href="{% url 'bnb:shop_module' 'caisse' %}">Nouveau ticket</a><button class="btn" onclick="print()">Imprimer</button></div></div>
+<div class="acts"><a class="btn pri" href="{% url 'bnb:shop_module' 'caisse' %}">Nouveau ticket</a><button class="btn" type="button" data-print>Imprimer</button></div></div>
 {% endblock %}

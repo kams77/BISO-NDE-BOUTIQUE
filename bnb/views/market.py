@@ -5,13 +5,16 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .. import access
+from .. import commerce as K
 from .. import constants as C
+from .. import notify
 from .. import services as S
-from ..models import Order, Photo, Product, Shop, Variant
+from ..models import Message, Order, Photo, Product, Review, Shop, Variant
 from ..utils import digits, login_key, norm, phone9, to_int
 
 
@@ -74,9 +77,18 @@ def home(request):
     latest = sorted(allp, key=lambda p: p.created, reverse=True)[:12]
     for s in shops:
         s.n_market = sum(1 for p in allp if p.shop_id == s.id)
+    vis = {sh.id for sh in shops}
+    spons, spons_shops = [], []
+    for b in K.live_boosts():
+        if b.shop_id not in vis:
+            continue
+        if b.product_id and b.product.published and not b.product.blocked:
+            spons.append(card_info(b.product))
+        elif not b.product_id and b.shop not in spons_shops:
+            spons_shops.append(b.shop)
     return render(request, 'bnb/market/home.html', {
         'shops': shops, 'n_products': len(allp), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
-        'rows': rows, 'latest': [card_info(p) for p in latest], 'f': {},
+        'rows': rows, 'latest': [card_info(p) for p in latest], 'f': {}, 'spons': spons[:8], 'spons_shops': spons_shops[:4],
     })
 
 
@@ -132,10 +144,44 @@ def product(request, pid):
         raise Http404
     vs = list(p.variants.all())
     others = market_products([p.shop_id]).exclude(pk=p.pk)[:8]
+    revs = Review.objects.filter(products=p, hidden=False).order_by('-created')
+    avg, n = K.rating(Review.objects.filter(products=p))
     return render(request, 'bnb/market/product.html', {
         'p': p, 'variants': vs, 'photos': list(p.photos.all()), 'info': card_info(p), 'others': [card_info(x) for x in others],
         'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'f': {}, 'nav_seg': p.segment,
+        'revs': revs[:12], 'avg': avg, 'nrev': n, 'rreasons': C.RREASONS, 'buyer': request.session.get('buyer') or {},
     })
+
+
+@require_POST
+def product_ask(request, pid):
+    """Question d'un visiteur à la boutique sur un article."""
+    p = get_object_or_404(Product.objects.select_related('shop'), pk=pid, published=True, blocked=False)
+    if access.throttle(request, 'ask', limit=6):
+        messages.error(request, 'Trop de messages envoyés : réessayez dans une heure.')
+    else:
+        try:
+            m = K.ask(p.shop, p, request.POST.get('name', ''), request.POST.get('phone', ''), request.POST.get('text', ''))
+            request.session['track'] = m.cphone
+            notify.event('question', shop=p.shop, msg=m)
+            messages.success(request, f'Question envoyée à {p.shop.name}. La réponse arrive par SMS ou WhatsApp, et dans « Suivre une commande ».')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+    return redirect(reverse('bnb:product', args=[p.id]) + '#questions')
+
+
+@require_POST
+def product_report(request, pid):
+    p = get_object_or_404(Product, pk=pid)
+    if access.throttle(request, 'report', limit=5):
+        messages.error(request, 'Trop de signalements envoyés : réessayez dans une heure.')
+    else:
+        try:
+            K.report_create(p, request.POST.get('reason', ''), request.POST.get('text', ''), request.POST.get('phone', ''))
+            messages.success(request, 'Merci : l’équipe de modération BNB va vérifier cet article.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+    return redirect(reverse('bnb:product', args=[p.id]))
 
 
 def vitrine(request, sid):
@@ -143,7 +189,9 @@ def vitrine(request, sid):
     if not s.visible():
         raise Http404
     items = sorted(market_products([s.id]), key=lambda p: p.created, reverse=True)
-    return render(request, 'bnb/market/shop.html', {'s': s, 'items': [card_info(p) for p in items], 'f': {}})
+    avg, n = K.rating(s.reviews.all())
+    return render(request, 'bnb/market/shop.html', {'s': s, 'items': [card_info(p) for p in items], 'f': {}, 'avg': avg, 'nrev': n,
+                                                    'revs': s.reviews.filter(hidden=False)[:6]})
 
 
 # ---------------------------------------------------------------- panier
@@ -271,8 +319,65 @@ def track(request):
     if request.GET.get('tel'):
         request.session['track'] = phone
     orders = _track_orders(phone)
+    for o in orders:
+        o.can_review = o.status == 'livree' and not Review.objects.filter(order=o).exists()
+        o.can_dispute = K.can_dispute(o)
+        o.disp = list(o.disputes.all())
+    d = phone9(phone)
+    threads = {}
+    if len(d) >= 9:
+        for m in Message.objects.filter(thread__endswith=':' + d).select_related('shop', 'product').order_by('created'):
+            threads.setdefault(m.thread, {'shop': m.shop, 'msgs': []})['msgs'].append(m)
     return render(request, 'bnb/market/track.html', {'phone': phone, 'orders': orders, 'loyalty': _loyalty(phone), 'f': {},
-                                                     'flow': ['nouvelle', 'confirmee', 'expediee', 'livree']})
+                                                     'flow': ['nouvelle', 'confirmee', 'expediee', 'livree'], 'threads': list(threads.values()),
+                                                     'dreasons': C.DREASONS, 'dispute_days': C.DISPUTE_DAYS})
+
+
+@require_POST
+def track_review(request, oid):
+    o = get_object_or_404(Order.objects.select_related('shop'), pk=oid)
+    phone = request.session.get('track', '')
+    if access.throttle(request, 'review', limit=10):
+        messages.error(request, 'Trop d’envois : réessayez dans une heure.')
+    else:
+        try:
+            K.review_create(o, phone, request.POST.get('stars'), request.POST.get('text', ''))
+            messages.success(request, f'Merci pour votre avis sur {o.shop.name} !')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+    return redirect('bnb:track')
+
+
+@require_POST
+def track_dispute(request, oid):
+    o = get_object_or_404(Order.objects.select_related('shop'), pk=oid)
+    phone = request.session.get('track', '')
+    if access.throttle(request, 'dispute', limit=5):
+        messages.error(request, 'Trop d’envois : réessayez dans une heure.')
+    else:
+        try:
+            dsp = K.dispute_open(o, phone, request.POST.get('reason', ''), request.POST.get('text', ''))
+            notify.event('dispute_open', dispute=dsp)
+            messages.success(request, 'Réclamation envoyée : le support BNB l’examine et vous répond par SMS ou WhatsApp.')
+        except S.BnbError as e:
+            messages.error(request, str(e))
+    return redirect('bnb:track')
+
+
+def demo(request):
+    """« Vendre sur BNB » : demande de démonstration par un commerçant."""
+    if request.method == 'POST':
+        if access.throttle(request, 'demo', limit=4):
+            messages.error(request, 'Trop de demandes envoyées : réessayez dans une heure.')
+        else:
+            try:
+                d = K.demo_create(request.POST)
+                messages.success(request, f'Merci {d.name} : l’équipe BNB vous rappelle au {d.phone} pour vous présenter BNB.')
+                return redirect('bnb:demo')
+            except S.BnbError as e:
+                messages.error(request, str(e))
+    types = [(k, v) for k, v in C.ETYPES.items() if k != 'depot']
+    return render(request, 'bnb/market/demo.html', {'f': {}, 'types': types, 'sizes': C.DSIZES, 'countries': C.COUNTRIES, 'data': request.POST})
 
 
 def track_fragment(request, oid):

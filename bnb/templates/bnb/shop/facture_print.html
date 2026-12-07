@@ -1,0 +1,11 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block title %}{{ inv.num }} · {{ shop.name }}{% endblock %}
+{% block bodyclass %}bo{% endblock %}{% block bnav %}{% endblock %}
+{% block body %}
+<div class="receipt box devisp"><div class="oh"><div><h2 style="margin:0">Facture {{ inv.num }}</h2><p class="small">{{ inv.created|fdt }}</p></div>{% if inv.status != 'normalisee' %}<span class="pill warn">{% if inv.status == 'annulee' %}Annulée{% else %}Document provisoire : facture pas encore normalisée{% endif %}</span>{% endif %}</div>
+<div class="grid2"><div><b>{{ shop.name }}</b><br><span class="small">{{ shop.commune }}, Kinshasa · Tél. {{ shop.phone }}<br>NIF {{ shop.nif|default:'—' }}</span></div><div><b>Client</b><br><span class="small">{{ inv.client }}{% if inv.client_nif %}<br>NIF {{ inv.client_nif }}{% endif %}</span></div></div>
+<table class="dvt"><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire TTC</th><th>Total TTC</th></tr></thead><tbody>{% for i in lines %}<tr><td>{{ i.name }} {{ i.size }}</td><td class="num">{{ i.qty }}</td><td class="num">{{ i.unit_price|money }}</td><td class="num">{{ i.line_total|money }}</td></tr>{% endfor %}</tbody></table>
+<table class="dvt"><tbody><tr><td>Total hors taxe</td><td class="num">{{ inv.total_ht|money }}</td></tr><tr><td>TVA {{ tva_rate }} %</td><td class="num">{{ inv.tva|money }}</td></tr><tr><td><b>Total TTC</b></td><td class="num"><b>{{ inv.total_ttc|money }}</b></td></tr></tbody></table>
+{% if inv.status == 'normalisee' %}<div class="oh"><div class="small"><b>Facture normalisée</b><br>DEF {{ inv.def_code|default:'—' }} · n° {{ inv.def_num }}{% if inv.def_counter %} · compteur {{ inv.def_counter }}{% endif %}{% if inv.def_sig %}<br>Code de sécurité : <span class="num">{{ inv.def_sig }}</span>{% endif %}<br>Normalisée le {{ inv.def_at|fdt }}</div>{% if qr %}<div class="qrbox">{{ qr|safe }}</div>{% endif %}</div>{% endif %}
+<div class="acts noprint"><button class="btn pri" type="button" data-print>Imprimer</button></div></div>
+{% endblock %}

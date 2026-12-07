@@ -1,0 +1,22 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block title %}Sécurité du compte · Boutique nde Biso{% endblock %}
+{% block bodyclass %}dmv{% endblock %}
+{% block body %}
+<div class="dmpage cwpage lgpage"><header class="cwtop"><a class="dmlogo" href="{% url 'bnb:market' %}" aria-label="Retour au Market">{% logo %}<span>Boutique nde Biso</span></a><span></span><span class="dmhelp"><span>Besoin d’aide ?</span><a class="num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></span></header>
+<section class="lgwrap"><div class="cwcard lgcard wide"><p class="cweye">{% if u.kind == 'admin' %}Console BNB{% else %}Espace boutique{% endif %} · {{ u.label }}</p>
+<h1>Sécurité <em>du compte</em></h1>
+{% if required %}<p class="cwlede" style="color:var(--bad)"><b>Obligatoire pour l’équipe BNB :</b> activez la double vérification pour ouvrir la Console.</p>{% endif %}
+<h2 class="sech">Double vérification</h2>
+{% if codes %}<p>Notez ces <b>codes de secours</b> et gardez-les hors du téléphone : chacun ouvre une seule fois votre accès si vous perdez le téléphone.</p><div class="codes">{% for c in codes %}<span class="code-box">{{ c }}</span>{% endfor %}</div><p><button class="btn sm" type="button" data-print>Imprimer les codes</button></p>
+{% elif u.totp_on %}<p><span class="pill ok">Active</span> Un code de votre application est demandé à chaque connexion. Codes de secours restants : {{ n_recovery }}.</p>
+<form method="post" class="lgform">{% csrf_token %}<input type="hidden" name="act" value="disable"><label class="dmf">Mot de passe, pour désactiver<input type="password" name="password" autocomplete="current-password" required></label><button class="btn">Désactiver la double vérification</button></form>
+{% elif secret %}<ol class="small"><li>Installez une application d’authentification (Google Authenticator, Microsoft Authenticator…).</li><li>Scannez ce code, ou saisissez la clé à la main.</li><li>Écrivez le code à 6 chiffres affiché par l’application.</li></ol>
+<div class="qrbox">{{ qr|safe }}</div><p class="small">Clé : <span class="code-box">{{ secret }}</span></p>
+<form method="post" class="lgform">{% csrf_token %}<input type="hidden" name="act" value="enable"><label class="dmf">Code affiché<input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7" autofocus></label><button class="dmcta">Activer{% icon 'chev' %}</button></form>
+{% else %}<p>Avec la double vérification, un mot de passe volé ne suffit plus : il faut aussi le code de votre téléphone. Recommandée pour les propriétaires.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="act" value="begin"><button class="dmcta">Activer la double vérification{% icon 'chev' %}</button></form>{% endif %}
+<h2 class="sech">Appareils connectés</h2>
+<ul class="devl">{% for d in devices %}<li><span><b>{{ d.label }}</b>{% if d.session_key == current %} <span class="pill ok">cet appareil</span>{% endif %}<br><span class="mut small">Connecté le {{ d.created|fdt }} · vu le {{ d.last_seen|fdt }}{% if d.ip %} · {{ d.ip }}{% endif %}</span></span>{% if d.session_key != current %}<form method="post">{% csrf_token %}<input type="hidden" name="act" value="logout_device"><input type="hidden" name="id" value="{{ d.id }}"><button class="btn sm">Déconnecter</button></form>{% endif %}</li>{% empty %}<li class="mut small">Aucun autre appareil.</li>{% endfor %}</ul>
+{% if devices|length > 1 %}<form method="post">{% csrf_token %}<input type="hidden" name="act" value="logout_others"><button class="btn sm" data-confirm="Déconnecter tous les autres appareils ?">Déconnecter tous les autres appareils</button></form>{% endif %}
+<p class="lgalt small"><a class="link" href="{% url 'bnb:password' %}">Changer le mot de passe</a> · <a class="link" href="{{ back }}">Retour</a></p></div></section></div>
+{% endblock %}

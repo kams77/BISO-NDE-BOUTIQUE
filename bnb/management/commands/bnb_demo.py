@@ -10,6 +10,7 @@ from django.db import transaction
 from ...demo_docs import load as load_docs
 from ...demo_photos import attach as attach_photos
 from ...demo_electro import extras as demo_extras
+from ...demo_gestion import load as load_gestion
 from ...demo_electro import load as load_electro
 from ...loader import Loader
 from ...models import Shop
@@ -40,6 +41,8 @@ class Command(BaseCommand):
             n[k] = n.get(k, 0) + v
         if not o['sans_photos']:  # photos réelles des articles (licences libres)
             n['photos'] = attach_photos()
+        for k, v in load_gestion().items():  # promotions, caisse, retours, factures
+            n[k] = n.get(k, 0) + v
         self.stdout.write(self.style.SUCCESS('Données de démonstration chargées : ' + ', '.join(f'{v} {k}' for k, v in n.items())))
         self.stdout.write(f'Mot de passe de tous les accès : {o["password"]}')
         for name, login, role in ld.logins:

@@ -7,4 +7,10 @@
 <div class="box form"><h3>Message aux boutiques et liens</h3><label class="f">Message affiché dans l’Espace boutique<input name="announce_text" value="{{ c.announce_text }}" maxlength="300"></label><label class="chk"><input type="checkbox" name="announce_active" value="1"{% if c.announce_active %} checked{% endif %}> Afficher le message</label>
 <div class="grid2"><label class="f">Téléphone du support<input name="support_phone" value="{{ c.support_phone }}"></label><label class="f">Adresse publique du site<input name="public_url" value="{{ c.public_url }}" placeholder="https://bnb.example.cd/"></label></div></div>
 <div><button class="btn pri">Enregistrer les réglages</button></div></form>
+<form method="post" class="box form">{% csrf_token %}<input type="hidden" name="act" value="credit">
+<h3>Ventes à crédit</h3><p class="small">Les boutiques vendent à crédit et encaissent des acomptes seulement si vous l’activez ici. Le module reste invisible pour elles tant qu’il est désactivé.</p>
+{% for k, n in credit_modes %}<label class="chk"><input type="radio" name="credit_mode" value="{{ k }}"{% if c.credit_mode == k %} checked{% endif %}> {{ n }}</label>{% endfor %}
+<p class="mut small">« Boutiques choisies » : activez ensuite chaque boutique depuis sa fiche (Boutiques). {{ n_credit }} boutique{{ n_credit|pluralize }} choisie{{ n_credit|pluralize }} aujourd’hui.</p>
+<h3>Double vérification</h3><label class="chk"><input type="checkbox" name="require_2fa" value="1"{% if c.require_2fa_console %} checked{% endif %}> Obligatoire pour toute l’équipe BNB (un code de l’application d’authentification à chaque connexion à la Console)</label>
+<div><button class="btn">Enregistrer</button></div></form>
 {% endblock %}

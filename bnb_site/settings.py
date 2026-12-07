@@ -76,6 +76,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'bnb.middleware.SecurityHeadersMiddleware',
+    'bnb.middleware.DeviceMiddleware',
 ]
 try:  # fichiers statiques servis par Django lui-même en production (whitenoise)
     import whitenoise  # noqa: F401
@@ -143,6 +144,9 @@ if len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == 'test':  # l
     PRIVATE_ROOT = Path(__import__('tempfile').gettempdir()) / 'bnb-tests-prive'
     MEDIA_ROOT = Path(__import__('tempfile').gettempdir()) / 'bnb-tests-media'
 DOCS_KEYS = env('BNB_DOCS_KEY')
+# Factures normalisées : connecteur du DEF ou du SFE homologué par la DGI (facultatif, voir bnb/fiscal.py)
+DEF_API_URL = env('BNB_DEF_API_URL')
+DEF_API_TOKEN = env('BNB_DEF_API_TOKEN')
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
 

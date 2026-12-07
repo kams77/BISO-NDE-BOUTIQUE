@@ -106,4 +106,8 @@ function artSvg(p,cls){
     var toast=document.querySelector('.toast');if(toast)setTimeout(function(){toast.classList.add('hide')},5200);
   });
   window.bnbDrawArt=drawArt;
+  // déconnexion : la page de caisse gardée pour le mode sans connexion est effacée de l'appareil
+  document.addEventListener('submit',function(e){var a=e.target.getAttribute('action')||'';if(/\/deconnexion\/$/.test(a)&&navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage('oublier')}});
+  // adresse enregistrée choisie au moment de la commande
+  document.addEventListener('change',function(e){var el=e.target;if(!el.matches('[data-fill]'))return;var o=el.options[el.selectedIndex];if(!o||!o.value)return;var f=el.form;['commune','addr','lat','lng'].forEach(function(k){if(f[k]&&o.getAttribute('data-'+k)!==null)f[k].value=o.getAttribute('data-'+k)})});
 })();

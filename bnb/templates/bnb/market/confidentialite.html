@@ -1,0 +1,11 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Vos données personnelles · Boutique nde Biso{% endblock %}
+{% block main %}
+<section class="mk-sec"><div class="mk-in narrow prose">
+<div class="mk-sh"><h2>Vos données personnelles</h2><p>Comment Boutique nde Biso (BNB) utilise et protège vos données, selon le Code du numérique de la République démocratique du Congo.</p></div>
+<div class="box"><h3>Ce que nous gardons</h3><ul><li><b>Clients</b> : nom, téléphone, commune et adresse de livraison, position si vous la partagez, commandes, avis, réclamations et messages aux boutiques.</li><li><b>Boutiques</b> : coordonnées, articles, ventes, portefeuille et documents légaux (pièce d’identité, RCCM, Id. Nat., NIF…).</li><li><b>Livreurs</b> : position pendant le service, pour proposer les missions et guider le client.</li></ul>
+<h3>Pourquoi</h3><p>Pour livrer vos commandes, vous prévenir de leur avancement, permettre aux boutiques de gérer leurs ventes, vérifier les boutiques avant leur mise en ligne et traiter les litiges. Les offres commerciales par SMS ou WhatsApp ne partent qu’avec votre accord, modifiable à tout moment dans Mon compte.</p>
+<h3>Comment nous les protégeons</h3><ul><li>Les documents légaux des boutiques sont chiffrés dès l’envoi ; seule l’équipe de validation peut les ouvrir et chaque ouverture est inscrite au journal.</li><li>Les accès des boutiques et de l’équipe BNB sont protégés par mot de passe, et peuvent l’être par une double vérification ; chaque action sensible est journalisée.</li><li>Le suivi d’une commande demande le code envoyé à votre numéro ; les paiements Mobile Money sont gardés par Vippi, BNB ne garde aucun argent.</li><li>Les données sont sauvegardées chaque jour ; les sauvegardes ne contiennent jamais la clé des documents.</li></ul>
+<h3>Vos droits</h3><p>Dans <a class="link" href="{% url 'bnb:compte' %}">Mon compte</a>, vous consultez, téléchargez et corrigez vos données, et vous pouvez supprimer votre compte. Les commandes restent chez les boutiques le temps exigé par leurs obligations comptables et fiscales. Pour toute question : support BNB au <span class="num">{{ cfg.support_phone }}</span>.</p></div>
+</div></section>
+{% endblock %}

@@ -5,7 +5,7 @@
 <div class="mk-sh"><h2>Votre panier</h2></div>
 {% if groups %}
 {% for g in groups %}<div class="box"><div class="oh"><h3 style="margin:0">{% dot g.shop %} {{ g.shop.name }}</h3><span class="mut small">{{ g.shop.commune }}</span></div>
-{% for l in g.lines %}<div class="cline">{% art l.p 'mini' %}<div><b>{{ l.p.name }}</b><br><span class="mut small">{{ l.v.label }} · {{ l.u|money }}</span>{% if not l.ok %}<br><span class="pill bad">Stock disponible : {{ l.v.qty }}</span>{% endif %}</div>
+{% for l in g.lines %}<div class="cline">{% art l.p 'mini' %}<div><b>{{ l.p.name }}</b><br><span class="mut small">{{ l.v.label }} · {{ l.u|money }}{% if l.promo %} <s>{{ l.lp|money }}</s> <span class="promo-t">{{ l.promo }}</span>{% endif %}</span>{% if not l.ok %}<br><span class="pill bad">Stock disponible : {{ l.v.qty }}</span>{% endif %}</div>
 <form method="post" class="qty-f">{% csrf_token %}<input type="hidden" name="act" value="set"><input type="hidden" name="v" value="{{ l.v.id }}"><input type="number" name="q" value="{{ l.want }}" min="0" max="{{ l.v.qty }}" aria-label="Quantité" data-autosubmit></form>
 <b class="num">{{ l.t|money }}</b>
 <form method="post">{% csrf_token %}<input type="hidden" name="act" value="del"><input type="hidden" name="v" value="{{ l.v.id }}"><button class="ib" aria-label="Retirer">×</button></form></div>{% endfor %}

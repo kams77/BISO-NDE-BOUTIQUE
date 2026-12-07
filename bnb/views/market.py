@@ -11,7 +11,9 @@ from django.views.decorators.http import require_POST
 
 from .. import access
 from .. import commerce as K
+from .. import clients
 from .. import constants as C
+from .. import promos
 from .. import documents as D
 from .. import notify
 from .. import services as S
@@ -40,7 +42,7 @@ def card_info(p):
         if v.size not in sizes:
             sizes.append(v.size)
     return {'p': p, 'min': p.min_price(), 'varies': p.varies(), 'stock': sum(v.qty for v in vs), 'sizes': ' · '.join(sizes),
-            'gros': p.gros_min and p.shop.type in C.GROS_TYPES}
+            'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'promo': promos.card(p)}
 
 
 def filters(request):
@@ -151,7 +153,13 @@ def product(request, pid):
         'p': p, 'variants': vs, 'photos': list(p.photos.all()), 'info': card_info(p), 'others': [card_info(x) for x in others],
         'gros': p.gros_min and p.shop.type in C.GROS_TYPES, 'f': {}, 'nav_seg': p.segment,
         'revs': revs[:12], 'avg': avg, 'nrev': n, 'rreasons': C.RREASONS, 'buyer': request.session.get('buyer') or {},
+        'fav': _is_fav(request, p),
     })
+
+
+def _is_fav(request, p):
+    c = clients.current(request)
+    return bool(c and c.favorites.filter(product=p).exists())
 
 
 @require_POST
@@ -212,9 +220,10 @@ def cart_lines(request):
         if q <= 0:
             continue
         p = v.product
-        u = p.unit_price(v, q)
+        u, lp, plabel, _pr = promos.line_price(p, v, q, 'market')
         g = groups.setdefault(p.shop_id, {'shop': p.shop, 'lines': [], 'total': 0})
-        g['lines'].append({'v': v, 'p': p, 'q': min(q, max(v.qty, 0)), 'want': q, 'u': u, 't': u * q, 'ok': v.qty >= q and p.published and not p.blocked})
+        g['lines'].append({'v': v, 'p': p, 'q': min(q, max(v.qty, 0)), 'want': q, 'u': u, 't': u * q, 'lp': lp, 'promo': plabel,
+                           'ok': v.qty >= q and p.published and not p.blocked})
         g['total'] += u * q
     return list(groups.values())
 
@@ -255,6 +264,11 @@ def checkout(request):
     if not groups:
         return redirect('bnb:cart')
     co = request.session.get('buyer') or {}
+    client = clients.current(request)
+    if client and not co:
+        a = client.addresses.first()
+        co = {'name': client.name, 'phone': client.phone, 'commune': a.commune if a else '', 'addr': a.addr if a else '',
+              'lat': a.lat or '' if a else '', 'lng': a.lng or '' if a else ''}
     if request.method == 'POST':
         P = request.POST
         co = {'name': P.get('name', '').strip(), 'phone': P.get('phone', '').strip(), 'commune': P.get('commune', ''), 'addr': P.get('addr', '').strip(),
@@ -262,10 +276,18 @@ def checkout(request):
         request.session['buyer'] = co
         lines = [(int(k), int(q)) for k, q in _cart(request).items() if k.isdigit()]
         try:
-            orders = S.place_orders(lines, co, P.get('pay', ''), P.get('op', ''))
+            orders = S.place_orders(lines, co, P.get('pay', ''), P.get('op', ''), promo_code=P.get('promo', ''))
         except S.BnbError as e:
             messages.error(request, str(e))
         else:
+            if client and P.get('save_addr') == '1' and co['addr'] and not client.addresses.filter(addr__iexact=co['addr']).exists():
+                try:
+                    clients.add_address(client, 'Adresse', co['commune'], co['addr'])
+                except S.BnbError:
+                    pass
+            if client and not client.name:
+                client.name = co['name'][:160]
+                client.save(update_fields=['name'])
             request.session['cart'] = {}
             request.session['placed'] = [o.id for o in orders]
             _verify(request, co['phone'])  # l'acheteur suit tout de suite sa commande, sans code
@@ -275,7 +297,8 @@ def checkout(request):
         pays &= set(g['shop'].pays or ['mobile', 'livraison', 'retrait'])
     return render(request, 'bnb/market/checkout.html', {
         'groups': groups, 'total': sum(g['total'] for g in groups), 'co': co, 'communes': C.COMMUNES, 'ops': C.OPS,
-        'pays': [(k, n) for k, n in C.PAY_CHOICES if k in pays], 'f': {},
+        'pays': [(k, n) for k, n in C.PAY_CHOICES if k in pays], 'f': {}, 'client': client,
+        'addresses': client.addresses.all() if client else [],
     })
 
 
@@ -487,6 +510,10 @@ def register(request):
 
 # ---------------------------------------------------------------- connexion
 
+def privacy(request):
+    return render(request, 'bnb/market/confidentialite.html', {'f': {}})
+
+
 def login_view(request):
     space = request.GET.get('espace') or request.POST.get('espace') or 'boutique'
     nxt = request.GET.get('next') or request.POST.get('next') or ''
@@ -502,11 +529,11 @@ def login_view(request):
             elif space == 'console' and user.kind != 'admin':
                 messages.error(request, 'Ce compte n’a pas accès à la Console BNB.')
             else:
+                from . import securite
                 access.cleared(request, key)
-                login(request, user)
-                if nxt and url_has_allowed_host_and_scheme(nxt, {request.get_host()}):
-                    return redirect(nxt)
-                return redirect('bnb:console' if user.kind == 'admin' else 'bnb:shop')
+                if user.totp_on:  # double vérification : code de l'application avant d'ouvrir la session
+                    return securite.start_second_step(request, user, nxt)
+                return securite.finish_login(request, user, nxt)
     return render(request, 'bnb/market/login.html', {'space': space, 'next': nxt})
 
 
@@ -552,10 +579,14 @@ def manifest(request):
 
 
 def service_worker(request):
-    js = """/* LivBNB : démarrage rapide ; les données passent toujours par le réseau. */
+    js = """/* LivBNB et caisse : démarrage rapide. Les données passent toujours par le réseau ; seule la page de la caisse
+   est gardée pour pouvoir vendre sans connexion (les ventes sont envoyées au retour du réseau). */
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith('/static/'))return;
+self.addEventListener('message',e=>{if(e.data==='oublier')caches.delete('bnb-caisse-v1')});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+if(e.request.mode==='navigate'&&u.pathname==='/boutique/caisse/'){e.respondWith(fetch(e.request).then(n=>{if(n.ok&&!n.redirected){const k=n.clone();caches.open('bnb-caisse-v1').then(c=>c.put('/boutique/caisse/',k))}return n}).catch(()=>caches.open('bnb-caisse-v1').then(c=>c.match('/boutique/caisse/'))));return}
+if(!u.pathname.startsWith('/static/'))return;
 e.respondWith(caches.open('bnb-static-v1').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n}))))});"""
     r = HttpResponse(js, content_type='application/javascript')
     r['Service-Worker-Allowed'] = '/'

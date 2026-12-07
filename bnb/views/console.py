@@ -91,6 +91,16 @@ def late_escrow():
 
 @console_view('boutiques')
 def boutiques(request):
+    if request.method == 'POST' and request.POST.get('act') in ('credit_on', 'credit_off'):
+        s = get_object_or_404(Shop, pk=request.POST.get('id'))
+        if request.user.role != 'super':
+            messages.error(request, 'Seul le super-admin active la vente à crédit.')
+        else:
+            s.credit_on = request.POST['act'] == 'credit_on'
+            s.save(update_fields=['credit_on'])
+            S.audit(request.user, 'Vente à crédit ' + ('activée' if s.credit_on else 'désactivée'), s.name, '')
+            messages.success(request, f'{s.name} : vente à crédit ' + ('activée.' if s.credit_on else 'désactivée.'))
+        return redirect('bnb:console_fiche', sid=s.id)
     if request.method == 'POST':
         s = get_object_or_404(Shop, pk=request.POST.get('id'))
         try:
@@ -130,7 +140,8 @@ def fiche(request, sid):
                                                        n_products=s.products.count(), balance=s.balance(), ref=vippi.shop_ref(s),
                                                        vals={v.step: v for v in s.validations.all()}, steps=C.STEPS, kyc=C.KYC,
                                                        siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME,
-                                                       docs=_doc_rows(s), can_docs=request.user.role in C.DOC_VIEW_ROLES))
+                                                       docs=_doc_rows(s), can_docs=request.user.role in C.DOC_VIEW_ROLES,
+                                                       credit_mode=PlatformConfig.cached().credit_mode))
 
 
 def _doc_rows(shop):
@@ -277,6 +288,20 @@ def portefeuille(request):
 @console_view('reglages')
 def reglages(request):
     cfg = PlatformConfig.get()
+    if request.method == 'POST' and request.POST.get('act') == 'credit':
+        P = request.POST
+        mode = P.get('credit_mode') if P.get('credit_mode') in dict(C.CREDIT_MODES) else 'off'
+        changed = mode != cfg.credit_mode
+        cfg.credit_mode, cfg.require_2fa_console = mode, P.get('require_2fa') == '1'
+        if cfg.require_2fa_console and not request.user.totp_on:
+            cfg.require_2fa_console = False
+            messages.error(request, 'Activez d’abord la double vérification sur votre propre accès (Sécurité du compte).')
+        cfg.save()
+        if changed:
+            S.audit(request.user, 'Ventes à crédit : ' + dict(C.CREDIT_MODES)[mode].lower(), 'Plateforme', '')
+        S.audit(request.user, 'Sécurité de la Console', 'Plateforme', 'Double vérification ' + ('obligatoire' if cfg.require_2fa_console else 'facultative'))
+        messages.success(request, 'Réglages enregistrés.')
+        return redirect('bnb:console_module', module='reglages')
     if request.method == 'POST':
         P = request.POST
         cfg.rate = max(1, to_int(P.get('rate'), cfg.rate))
@@ -296,7 +321,8 @@ def reglages(request):
         S.audit(request.user, 'Réglages modifiés', 'Plateforme', ', '.join(f'{p.name} {p.commission.normalize()} %' for p in Plan.objects.all()))
         messages.success(request, 'Réglages enregistrés.')
         return redirect('bnb:console_module', module='reglages')
-    return render(request, 'bnb/console/reglages.html', ctx(request, c=cfg, plans=Plan.objects.all()))
+    return render(request, 'bnb/console/reglages.html', ctx(request, c=cfg, plans=Plan.objects.all(), credit_modes=C.CREDIT_MODES,
+                                                          n_credit=Shop.objects.filter(credit_on=True).count()))
 
 
 @console_view('equipe')

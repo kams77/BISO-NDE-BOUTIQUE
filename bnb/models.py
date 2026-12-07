@@ -52,6 +52,9 @@ class PlatformConfig(models.Model):
     announce_active = models.BooleanField(default=False)
     support_phone = models.CharField(max_length=40, default='+243 81 555 0100')
     public_url = models.CharField('Adresse publique du site', max_length=200, blank=True)
+    credit_mode = models.CharField('Ventes à crédit', max_length=10, choices=C.CREDIT_MODES, default='off',
+                                   help_text='Désactivées par défaut ; seul le super-admin les active')
+    require_2fa_console = models.BooleanField('Double vérification obligatoire pour l’équipe BNB', default=False)
 
     class Meta:
         verbose_name = 'Réglages de la plateforme'
@@ -164,6 +167,12 @@ class Shop(models.Model):
     created = models.DateTimeField(default=timezone.now)
     report_freq = models.CharField('Résumé par SMS ou WhatsApp', max_length=8, choices=C.REPORT_FREQ, blank=True, default='')
     report_sent = models.DateField(null=True, blank=True)
+    credit_on = models.BooleanField('Ventes à crédit autorisées par BNB', default=False)
+    credit_limit = models.DecimalField('Plafond de crédit par client', max_digits=12, decimal_places=2, default=Decimal('100'))
+    credit_days = models.PositiveSmallIntegerField('Délai de paiement (jours)', default=30)
+    nif = models.CharField('NIF', max_length=40, blank=True)
+    invoice_mode = models.CharField('Facture normalisée', max_length=6, choices=C.INVOICE_MODES, blank=True, default='')
+    return_days = models.PositiveSmallIntegerField('Délai de retour (jours)', default=7)
 
     class Meta:
         ordering = ['created']
@@ -211,6 +220,11 @@ class Shop(models.Model):
     def visible(self):
         return self.listed and not self.is_depot and self.state()['k'] in ('active', 'grace')
 
+    def credit_active(self):
+        """Vente à crédit : désactivée par défaut, activée par le super-admin (pour toutes les boutiques ou celles qu'il choisit)."""
+        mode = PlatformConfig.cached().credit_mode
+        return not self.is_depot and (mode == 'toutes' or (mode == 'choisies' and self.credit_on))
+
     def writable(self):
         return self.state()['k'] not in ('lecture', 'suspendue', 'refusee')
 
@@ -243,6 +257,9 @@ class User(AbstractUser):
     shop = models.ForeignKey(Shop, null=True, blank=True, on_delete=models.SET_NULL, related_name='users', help_text='Gérant ou caissier : son établissement')
     display_name = models.CharField(max_length=160, blank=True)
     phone = models.CharField(max_length=40, blank=True)
+    totp_secret = models.TextField('Clé de double vérification (chiffrée)', blank=True)
+    totp_on = models.BooleanField('Double vérification active', default=False)
+    recovery = models.JSONField('Codes de secours (empreintes)', default=list, blank=True)
 
     @property
     def label(self):
@@ -490,6 +507,8 @@ class Order(models.Model):
     tried = models.JSONField(default=list, blank=True)
     liv_log = models.JSONField(default=list, blank=True)
     loyalty_points = models.PositiveIntegerField(default=0)
+    discount = money_field(help_text='Réduction du code promo')
+    promo_code = models.CharField(max_length=30, blank=True)
 
     class Meta:
         ordering = ['-created']
@@ -527,6 +546,8 @@ class OrderItem(models.Model):
     qty = models.PositiveIntegerField()
     unit_price = money_field()
     serials = models.TextField('Numéros de série / IMEI', blank=True)
+    list_price = models.DecimalField('Prix avant promotion', max_digits=12, decimal_places=2, null=True, blank=True)
+    promo = models.CharField('Promotion appliquée', max_length=80, blank=True)
 
     @property
     def line_total(self):
@@ -552,6 +573,11 @@ class Sale(models.Model):
     ly_gain = models.PositiveIntegerField(default=0)
     ly_used = models.PositiveIntegerField(default=0)
     seller = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    promo_code = models.CharField(max_length=30, blank=True)
+    promo_discount = money_field()
+    avoir_code = models.CharField(max_length=20, blank=True)
+    avoir_amount = money_field(help_text='Part payée avec un avoir')
+    offline_uid = models.CharField('Vente faite hors connexion', max_length=40, null=True, blank=True, unique=True)
 
     class Meta:
         ordering = ['-created']
@@ -566,6 +592,8 @@ class SaleItem(models.Model):
     qty = models.PositiveIntegerField()
     unit_price = money_field()
     serials = models.TextField('Numéros de série / IMEI', blank=True)
+    list_price = models.DecimalField('Prix avant promotion', max_digits=12, decimal_places=2, null=True, blank=True)
+    promo = models.CharField('Promotion appliquée', max_length=80, blank=True)
 
     @property
     def line_total(self):
@@ -1188,3 +1216,319 @@ class ShopDocument(models.Model):
     def format_name(self):
         from .vault import FORMATS
         return FORMATS.get(self.ext, ('', self.ext.upper()))[1]
+
+
+# ---------------------------------------------------------------- ventes à crédit
+
+class Debt(models.Model):
+    """Vente à crédit : ce que le client doit encore à la boutique."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='debts')
+    sale = models.OneToOneField('Sale', null=True, blank=True, on_delete=models.SET_NULL, related_name='debt')
+    client = models.CharField(max_length=160)
+    phone = models.CharField(max_length=40)
+    amount = money_field(help_text='Montant à crédit (total moins acompte)')
+    paid = money_field()
+    due = models.DateField('À payer avant le')
+    status = models.CharField(max_length=8, choices=C.DEBT_STATUS, default='ouvert')
+    note = models.CharField(max_length=200, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    created_by = models.CharField(max_length=160, blank=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['status', 'due']
+        indexes = [models.Index(fields=['shop', 'status'])]
+
+    @property
+    def left(self):
+        return max(self.amount - self.paid, Decimal('0'))
+
+    @property
+    def late(self):
+        return self.status == 'ouvert' and self.due < timezone.localdate()
+
+
+class DebtPayment(models.Model):
+    debt = models.ForeignKey(Debt, on_delete=models.CASCADE, related_name='payments')
+    amount = money_field()
+    pay = models.CharField(max_length=10, choices=C.POS_PAY, default='especes')
+    deposit = models.BooleanField('Acompte versé à la vente', default=False)
+    at = models.DateTimeField(default=timezone.now)
+    by = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['at']
+
+
+# ---------------------------------------------------------------- caisse : ouverture, clôture, dépenses
+
+class CashSession(models.Model):
+    """Journée de caisse : fond à l'ouverture, argent attendu, argent compté à la clôture, écart."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='cash_sessions')
+    opened_at = models.DateTimeField(default=timezone.now)
+    opened_by = models.CharField(max_length=160, blank=True)
+    float_open = money_field(help_text='Fond de caisse à l’ouverture')
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.CharField(max_length=160, blank=True)
+    expected = money_field()
+    counted = money_field()
+    diff = money_field()
+    totals = models.JSONField(default=dict, blank=True, help_text='Totaux de la journée, figés à la clôture')
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['-opened_at']
+
+    @property
+    def is_open(self):
+        return self.closed_at is None
+
+
+class Expense(models.Model):
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='expenses')
+    session = models.ForeignKey(CashSession, null=True, blank=True, on_delete=models.SET_NULL, related_name='expenses')
+    cat = models.CharField(max_length=20, choices=C.EXPENSE_CATS, default='autre')
+    label = models.CharField(max_length=200)
+    amount = money_field()
+    pay = models.CharField(max_length=10, choices=C.EXPENSE_PAY, default='especes')
+    at = models.DateTimeField(default=timezone.now)
+    by = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-at']
+
+
+# ---------------------------------------------------------------- inventaire et ajustements
+
+class StockCount(models.Model):
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='stock_counts')
+    num = models.CharField(max_length=20)
+    cat = models.CharField('Catégorie comptée (vide : tout)', max_length=30, blank=True)
+    status = models.CharField(max_length=10, default='en_cours')  # en_cours, valide, annule
+    created = models.DateTimeField(default=timezone.now)
+    created_by = models.CharField(max_length=160, blank=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+    validated_by = models.CharField(max_length=160, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['-created']
+
+
+class StockCountLine(models.Model):
+    count = models.ForeignKey(StockCount, on_delete=models.CASCADE, related_name='lines')
+    variant = models.ForeignKey('Variant', on_delete=models.CASCADE)
+    expected = models.IntegerField(help_text='Quantité en stock au début du comptage')
+    counted = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['variant__product__name', 'variant__position']
+
+    @property
+    def diff(self):
+        return None if self.counted is None else self.counted - self.expected
+
+
+class StockAdjust(models.Model):
+    """Correction de stock motivée (casse, vol, perte, inventaire…), toujours tracée."""
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='adjustments')
+    variant = models.ForeignKey('Variant', null=True, on_delete=models.SET_NULL)
+    name = models.CharField(max_length=240)
+    delta = models.IntegerField()
+    reason = models.CharField(max_length=20, choices=C.ADJUST_REASONS)
+    note = models.CharField(max_length=200, blank=True)
+    value = money_field(help_text='Valeur au prix d’achat (ou de vente si inconnu)')
+    count = models.ForeignKey(StockCount, null=True, blank=True, on_delete=models.SET_NULL, related_name='adjustments')
+    at = models.DateTimeField(default=timezone.now)
+    by = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-at']
+
+
+# ---------------------------------------------------------------- retours, échanges et avoirs
+
+class StoreCredit(models.Model):
+    """Avoir : bon d'achat remis au client, utilisable en caisse dans tous les établissements du compte."""
+    code = models.CharField(primary_key=True, max_length=20)
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='store_credits')
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='store_credits')
+    client = models.CharField(max_length=160, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    amount = money_field()
+    balance = money_field()
+    expires = models.DateField()
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created']
+
+    @property
+    def usable(self):
+        return self.balance > 0 and self.expires >= timezone.localdate()
+
+
+class Return(models.Model):
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='returns')
+    num = models.CharField(max_length=20)
+    sale = models.ForeignKey('Sale', null=True, blank=True, on_delete=models.SET_NULL, related_name='returns')
+    order = models.ForeignKey('Order', null=True, blank=True, on_delete=models.SET_NULL, related_name='returns')
+    client = models.CharField(max_length=160, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    reason = models.CharField(max_length=120)
+    kind = models.CharField(max_length=10, choices=C.RETURN_KINDS)
+    amount = money_field()
+    credit = models.ForeignKey(StoreCredit, null=True, blank=True, on_delete=models.SET_NULL, related_name='returns')
+    note = models.CharField(max_length=300, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    by = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-created']
+
+
+class ReturnLine(models.Model):
+    ret = models.ForeignKey(Return, on_delete=models.CASCADE, related_name='lines')
+    variant = models.ForeignKey('Variant', null=True, blank=True, on_delete=models.SET_NULL)
+    name = models.CharField(max_length=240)
+    qty = models.PositiveIntegerField()
+    unit_price = money_field()
+    restock = models.BooleanField(default=True)
+    serials = models.TextField(blank=True)
+
+
+# ---------------------------------------------------------------- promotions et codes promo
+
+class Promo(models.Model):
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='promos')
+    name = models.CharField(max_length=120)
+    kind = models.CharField(max_length=10, choices=C.PROMO_KINDS, default='pct')
+    value = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('10'), help_text='% ou montant ; pour un lot : Y offerts')
+    buy = models.PositiveSmallIntegerField('Lot : X achetés', default=2)
+    code = models.CharField('Code promo (vide : promotion automatique)', max_length=30, blank=True)
+    cats = models.JSONField(default=list, blank=True, help_text='Catégories concernées (vide : toutes)')
+    products = models.ManyToManyField('Product', blank=True, related_name='promos')
+    channel = models.CharField(max_length=8, choices=C.PROMO_CHANNELS, default='tous')
+    start = models.DateField()
+    end = models.DateField()
+    min_amount = money_field(help_text='Code promo : montant minimum du panier')
+    max_uses = models.PositiveIntegerField('Utilisations au plus (0 : sans limite)', default=0)
+    uses = models.PositiveIntegerField(default=0)
+    given = money_field(help_text='Réductions accordées')
+    active = models.BooleanField(default=True)
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created']
+
+    def live(self, today=None):
+        d = today or timezone.localdate()
+        return self.active and self.start <= d <= self.end and (not self.max_uses or self.uses < self.max_uses)
+
+    @property
+    def label(self):
+        if self.kind == 'pct':
+            return f'−{self.value.normalize():f} %'.replace('.', ',')
+        if self.kind == 'montant':
+            from .utils import fmt_money
+            return f'−{fmt_money(self.value)}'
+        return f'{self.buy} achetés, {int(self.value)} offert{"s" if self.value > 1 else ""}'
+
+
+# ---------------------------------------------------------------- comptes clients
+
+class Customer(models.Model):
+    """Compte client du Market : identifié par son téléphone, connexion par code SMS ou WhatsApp (sans mot de passe)."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    phone = models.CharField(max_length=40, unique=True, help_text='Numéro normalisé (243…)')
+    name = models.CharField(max_length=160, blank=True)
+    email = models.EmailField(blank=True)
+    marketing = models.BooleanField('Accepte les offres par SMS ou WhatsApp', default=False)
+    marketing_at = models.DateTimeField(null=True, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    last_login = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name or self.phone
+
+
+class CustomerAddress(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='addresses')
+    label = models.CharField(max_length=60, default='Maison')
+    commune = models.CharField(max_length=60)
+    addr = models.CharField(max_length=240)
+    lat = models.FloatField(null=True, blank=True)
+    lng = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['id']
+
+
+class Favorite(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='favorites')
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='favorited')
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = [('customer', 'product')]
+        ordering = ['-created']
+
+
+# ---------------------------------------------------------------- factures normalisées (DGI)
+
+class Invoice(models.Model):
+    """Facture d'une vente ou d'une commande livrée, avec les références du dispositif électronique fiscal (DEF)."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='invoices')
+    num = models.CharField(max_length=30)
+    sale = models.OneToOneField('Sale', null=True, blank=True, on_delete=models.SET_NULL, related_name='invoice')
+    order = models.OneToOneField('Order', null=True, blank=True, on_delete=models.SET_NULL, related_name='invoice')
+    client = models.CharField(max_length=160, blank=True)
+    client_nif = models.CharField(max_length=40, blank=True)
+    total_ttc = money_field()
+    total_ht = money_field()
+    tva = money_field()
+    status = models.CharField(max_length=14, choices=C.INVOICE_STATUS, default='a_normaliser')
+    created = models.DateTimeField(default=timezone.now)
+    def_code = models.CharField('Code ou n° du DEF', max_length=60, blank=True)
+    def_num = models.CharField('N° de la facture normalisée', max_length=60, blank=True)
+    def_counter = models.CharField('Compteur', max_length=40, blank=True)
+    def_sig = models.CharField('Code de sécurité ou signature', max_length=200, blank=True)
+    def_qr = models.CharField('Contenu du QR code', max_length=500, blank=True)
+    def_at = models.DateTimeField(null=True, blank=True)
+    normalized_by = models.CharField(max_length=160, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['-created']
+        unique_together = [('shop', 'num')]
+
+
+# ---------------------------------------------------------------- sécurité des accès
+
+class UserDevice(models.Model):
+    """Appareil connecté à un accès boutique ou Console (session), pour les déconnecter à distance."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='devices')
+    session_key = models.CharField(max_length=60, unique=True)
+    ua = models.CharField(max_length=300, blank=True)
+    ip = models.CharField(max_length=60, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    last_seen = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-last_seen']
+
+    @property
+    def label(self):
+        u = self.ua.lower()
+        sys = 'Android' if 'android' in u else 'iPhone' if 'iphone' in u else 'Windows' if 'windows' in u else 'Mac' if 'mac os' in u else 'Linux' if 'linux' in u else 'Appareil'
+        nav = 'Edge' if 'edg/' in u else 'Chrome' if 'chrome' in u else 'Firefox' if 'firefox' in u else 'Safari' if 'safari' in u else 'navigateur'
+        if 'livbnb' in u:
+            nav = 'application LivBNB'
+        return f'{nav} sur {sys}'

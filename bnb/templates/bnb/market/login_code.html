@@ -1,0 +1,12 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block title %}Code de vérification · Boutique nde Biso{% endblock %}
+{% block bodyclass %}dmv{% endblock %}
+{% block body %}
+<div class="dmpage cwpage lgpage"><header class="cwtop"><a class="dmlogo" href="{% url 'bnb:market' %}" aria-label="Retour au Market">{% logo %}<span>Boutique nde Biso</span></a><span></span><span class="dmhelp"><span>Besoin d’aide ?</span><a class="num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></span></header>
+<section class="lgwrap"><div class="cwcard lgcard"><p class="cweye">Double vérification</p>
+<h1>Votre <em>code</em></h1>
+<p class="cwlede">Bonjour {{ who }}. Ouvrez votre application d’authentification et saisissez le code à 6 chiffres de Boutique nde Biso. Téléphone perdu ? Utilisez un code de secours.</p>
+<form method="post" class="lgform">{% csrf_token %}<label class="dmf">Code<input name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus maxlength="12" placeholder="123 456"></label>
+<button class="dmcta">Valider{% icon 'chev' %}</button></form>
+<p class="lgalt small"><a class="link" href="{% url 'bnb:login' %}">Revenir à la connexion</a></p></div></section></div>
+{% endblock %}

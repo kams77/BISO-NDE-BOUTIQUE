@@ -3,12 +3,17 @@
 {% block bodyclass %}bo{% endblock %}{% block bnav %}{% endblock %}
 {% block body %}
 <div class="receipt box"><h2>Ticket de caisse</h2><p class="mut small">{{ sale.shop.name }} · {{ sale.created|fdt }} · n° {{ sale.id|slice:'-6:'|upper }}</p>
-<div style="margin:12px 0">{% for i in sale.items.all %}<div class="tl" style="grid-template-columns:minmax(0,1fr) auto"><span>{{ i.qty }} × {{ i.name }} <span class="mut small">{{ i.size }}</span>{% if i.serials %}<br><span class="small num">N° {{ i.serial_list|join:', ' }}</span>{% endif %}</span><b class="num">{{ i.line_total|money }}</b></div>{% endfor %}</div>
+<div style="margin:12px 0">{% for i in sale.items.all %}<div class="tl" style="grid-template-columns:minmax(0,1fr) auto"><span>{{ i.qty }} × {{ i.name }} <span class="mut small">{{ i.size }}</span>{% if i.promo %}<br><span class="small"><span class="promo-t">{{ i.promo }}</span> au lieu de <s>{{ i.list_price|money }}</s></span>{% endif %}{% if i.serials %}<br><span class="small num">N° {{ i.serial_list|join:', ' }}</span>{% endif %}</span><b class="num">{{ i.line_total|money }}</b></div>{% endfor %}</div>
 {% if sale.discount %}<div class="tl" style="grid-template-columns:minmax(0,1fr) auto"><span>Réduction fidélité <span class="mut small">{{ sale.ly_used }} points</span></span><b class="num">−{{ sale.discount|money }}</b></div>{% endif %}
-<div class="total"><span>Total payé</span><b class="num">{{ sale.total|money }}</b></div>
+{% if sale.promo_discount %}<div class="tl" style="grid-template-columns:minmax(0,1fr) auto"><span>Code promo <span class="num">{{ sale.promo_code }}</span></span><b class="num">−{{ sale.promo_discount|money }}</b></div>{% endif %}
+<div class="total"><span>Total{% if sale.pay != 'credit' %} payé{% endif %}</span><b class="num">{{ sale.total|money }}</b></div>
+{% if sale.avoir_amount %}<p class="small">Dont {{ sale.avoir_amount|money }} payés avec l’avoir <span class="num">{{ sale.avoir_code }}</span>.</p>{% endif %}
+{% if sale.debt %}<div class="wbox">{% icon 'brief' %}<div><b>Vente à crédit</b><p class="small">Acompte {{ sale.debt.paid|money }} · reste <b>{{ sale.debt.left|money }}</b> à payer avant le {{ sale.debt.due|date:'d/m/Y' }}.</p></div></div>{% endif %}
+{% if sale.offline_uid %}<p class="mut small">Vente faite sans connexion, envoyée à BNB après le retour du réseau.</p>{% endif %}
 {% if sale.shop.tva %}<p class="small">Prix TTC, dont TVA 16 %.</p>{% endif %}
 {% if sale.phone %}<p class="small">{% icon 'gift' %}<b>Fidélité</b> : +{{ sale.ly_gain }} points{% if member %} · nouveau solde {{ member.points }} points{% endif %}.</p>{% endif %}
 {% with ws=sale.warranties.all %}{% if ws %}<div class="wbox">{% icon 'shield' %}<div><b>Garantie</b>{% regroup ws by name as g %}{% for x in g %}<p class="small">{{ x.grouper }} : {{ x.list.0.months }} mois, jusqu’au {{ x.list.0.end|date:'d/m/Y' }}</p>{% endfor %}<p class="mut small">Présentez ce ticket et l’appareil en boutique en cas de panne.</p></div></div>{% endif %}{% endwith %}
 <p class="mut small">{{ sale.pay|payname }}{% if sale.client %} · {{ sale.client }}{% endif %}. Le stock est déjà mis à jour.</p>
+{% if sale.invoice %}<p class="small">{% icon 'file' %}Facture <a class="link" href="{% url 'bnb:shop_module' 'factures' %}?imprimer={{ sale.invoice.id }}">{{ sale.invoice.num }}</a>{% if sale.invoice.status != 'normalisee' %} · à normaliser sur e-DEF{% endif %}</p>{% endif %}
 <div class="acts"><a class="btn pri" href="{% url 'bnb:shop_module' 'caisse' %}">Nouveau ticket</a><button class="btn" type="button" data-print>Imprimer</button></div></div>
 {% endblock %}

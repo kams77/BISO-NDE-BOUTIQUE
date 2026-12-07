@@ -48,3 +48,20 @@ class SecurityHeadersMiddleware:
         response.headers.setdefault('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(), usb=()')
         response.headers.setdefault('Cross-Origin-Opener-Policy', 'same-origin')
         return response
+
+
+class DeviceMiddleware:
+    """Note la dernière activité de l'appareil connecté (liste « Appareils connectés » de Sécurité du compte)."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        user = getattr(request, 'user', None)
+        if user is not None and user.is_authenticated and not request.path.startswith('/static/'):
+            try:
+                from .security import touch
+                touch(request)
+            except Exception:  # la page passe avant la statistique
+                pass
+        return response

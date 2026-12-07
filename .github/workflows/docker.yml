@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fichier docker-compose valide
-        run: BNB_DOMAIN=bnb.example.cd BNB_DB_PASSWORD=essai docker compose config -q
+        run: cp .env.exemple .env && BNB_DOMAIN=bnb.example.cd BNB_DB_PASSWORD=essai docker compose config -q
       - name: Construire l'image
         run: docker build -t bnb .
       - name: Démarrer et interroger le serveur

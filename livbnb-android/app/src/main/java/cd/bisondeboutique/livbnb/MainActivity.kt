@@ -394,8 +394,14 @@ class MainActivity : Activity() {
 
     @Deprecated("Gardé pour Android 8 à 12 ; la touche Retour revient à l'écran précédent de la page")
     override fun onBackPressed() {
-        // à la racine : LivBNB passe en arrière-plan (le suivi continue) au lieu de se fermer
-        if (::web.isInitialized && !webDead && web.canGoBack()) web.goBack() else moveTaskToBack(true)
+        // Historique → Mission ; sur l'écran principal, LivBNB passe en arrière-plan (le suivi continue) au lieu de se fermer
+        val cur = if (::web.isInitialized && !webDead) web.url ?: "" else ""
+        val root = offline || cur.isEmpty() || cur.substringBefore('#').let { it == startUrl() || it == startUrl() + "?t=mission" }
+        when {
+            root -> moveTaskToBack(true)
+            web.canGoBack() -> web.goBack()
+            else -> web.loadUrl(startUrl())
+        }
     }
 
     private fun showOffline(reason: String) {

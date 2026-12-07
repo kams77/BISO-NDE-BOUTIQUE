@@ -301,6 +301,9 @@ def main():
     p.wait("location.search.indexOf('hist')>0 && !!document.querySelector('.lvh3')", 40)
     time.sleep(2)
     shot('12-historique')
+    clear_dialogs()
+    adb('shell input keyevent 4')
+    check(bool(p.wait("location.search.indexOf('hist')<0 && !!document.getElementById('lvbody')", 20)), 'Retour depuis l’historique : écran Mission')
     check(alive(), 'application toujours en marche à la fin de l’essai')
 
 

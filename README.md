@@ -41,7 +41,7 @@ python manage.py bnb_import bnb-export-2026-12-06.json --password MotDePasseProv
 
 Les avis, litiges, messages, boosts, devis et fournisseurs de l’ancienne version sont repris dans leurs écrans.
 
-Les articles de démonstration ont de vraies photos, sous licence libre (Wikimedia Commons) : l’auteur et la licence sont affichés sous chaque photo. `bnb_demo --sans-photos` garde les dessins.
+Les articles de démonstration ont de vraies photos, sous licence libre (Wikimedia Commons) : l’auteur et la licence sont affichés sous chaque photo. `bnb_demo --sans-photos` garde les dessins. Si la démo est déjà chargée sans photos : `python manage.py bnb_photos_demo` les ajoute sans rien effacer.
 
 ### Tester avec un téléphone
 

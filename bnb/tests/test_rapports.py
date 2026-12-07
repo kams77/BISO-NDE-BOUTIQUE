@@ -113,3 +113,10 @@ class PhotosDemoTests(BnbTestCase):
         self.assertContains(self.ok('/a/p01/'), 'Wikimedia Commons')
         self.assertTrue(Product.objects.get(name='Galaxy A15').photos.exists())
         self.assertGreaterEqual(Photo.objects.exclude(credit='').count(), 60)
+        # base déjà chargée : la commande pose les photos sans rien effacer
+        Photo.objects.filter(product__in=['p01', 'p02']).delete()
+        from io import StringIO
+        out = StringIO()
+        call_command('bnb_photos_demo', stdout=out)
+        self.assertIn('2 photo(s) ajoutée(s)', out.getvalue())
+        self.assertTrue(Product.objects.get(pk='p01').photos.exists())

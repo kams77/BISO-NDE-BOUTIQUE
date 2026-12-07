@@ -20,6 +20,10 @@ class BnbTestCase(TestCase):
     def setUpTestData(cls):
         call_command('bnb_demo', password=PW, verbosity=0)
 
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()  # limites d'envoi et de connexion remises à zéro entre deux tests
+
     def user(self, phone):
         return User.objects.get(username=login_key(phone))
 

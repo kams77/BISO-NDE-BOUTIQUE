@@ -68,15 +68,15 @@ def abonnements(request):
     f = request.GET.get('f', '')
     rows = []
     for a in Account.objects.select_related('plan').annotate(n=Count('shops')).order_by('paid_until'):
-        st = a.sub_state()
+        st = a.sub_state()['k']
         if not f or st == f:
             a.st = st
             a.days_left = (a.paid_until - timezone.now()).days
             rows.append(a)
     counts = defaultdict(int)
     for a in Account.objects.all():
-        counts[a.sub_state()] += 1
-    mrr = sum((a.plan.price for a in Account.objects.select_related('plan') if a.sub_state() != 'lecture'), Decimal('0'))
+        counts[a.sub_state()['k']] += 1
+    mrr = sum((a.plan.price for a in Account.objects.select_related('plan') if a.sub_state()['k'] != 'lecture'), Decimal('0'))
     return render(request, 'bnb/console/abonnements.html', ctx(request, rows=rows, f=f, counts=counts, plans=Plan.objects.all(), mrr=mrr))
 
 

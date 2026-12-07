@@ -141,9 +141,9 @@ class MarketRelationTests(BnbTestCase):
         self.assertEqual((d.status, d.resolution), ('resolu', 'rembourse'))
         self.assertEqual(rec.amount, (o.total * (100 - o.rate) / 100).quantize(Decimal('0.01')))
         self.assertTrue(Notice.objects.filter(event='dispute_closed', to='+243817771234').exists())
+        before = sum(r.recovered for r in Recovery.objects.filter(shop=o.shop))
         K.withhold_recovery(o.shop, Decimal('10'), 'TEST')
-        rec.refresh_from_db()
-        self.assertEqual(rec.recovered, Decimal('3.00'))
+        self.assertEqual(sum(r.recovered for r in Recovery.objects.filter(shop=o.shop)) - before, Decimal('3.00'))
         self.assertTrue(WalletEntry.objects.filter(shop=o.shop, type='retenue', amount=Decimal('-3.00')).exists())
 
     def test_litige_avant_livraison_annule_la_commande(self):
@@ -222,7 +222,8 @@ class ConsoleExtraTests(BnbTestCase):
         self.assertEqual((n.status, n.to), ('simule', '+243812345678'))
         v = Variant.objects.filter(product__shop_id='s1', qty__gte=2).first()
         S.place_orders([(v.id, 1)], {'name': 'Iris N.', 'phone': '+243 81 777 0001', 'commune': 'Gombe'}, 'retrait')
-        self.assertEqual(Notice.objects.filter(event='order_new').count(), 2)
+        self.assertTrue(Notice.objects.filter(event='order_new', to='+243817770001').exists())
+        self.assertTrue(Notice.objects.filter(event='order_new', to='+243815550101', text__contains='Iris N.').exists())
         self.client.force_login(self.user(SUPER))
         self.client.post('/console/alertes/', {'act': 'test', 'phone': '+243 81 000 0000', 'text': 'Essai'})
         self.assertTrue(Notice.objects.filter(event='test', to='+243810000000').exists())

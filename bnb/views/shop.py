@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from .. import access
 from .. import constants as C
 from .. import geo
+from .. import images
 from .. import services as S
 from .. import vippi
 from ..access import can_write, shop_view
@@ -324,9 +325,11 @@ def article_edit(request, shop, pid=None):
                 p.variants.exclude(id__in=keep).delete()
                 n = p.photos.count()
                 for f in files[:max(0, 6 - n)]:
-                    if f.size > 8 * 1024 * 1024 or not (f.content_type or '').startswith('image/'):
-                        raise S.BnbError('Photo refusée : image JPG, PNG ou WebP de 8 Mo au plus.')
-                    Photo.objects.create(product=p, image=f, position=n)
+                    try:
+                        main, small = images.process(f)  # vraie image vérifiée, réduite, sans métadonnées
+                    except images.BadImage as e:
+                        raise S.BnbError(str(e))
+                    Photo.objects.create(product=p, image=main, thumb=small, position=n)
                     n += 1
         except S.BnbError as e:
             messages.error(request, str(e))

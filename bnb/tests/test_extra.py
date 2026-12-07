@@ -227,3 +227,70 @@ class ConsoleExtraTests(BnbTestCase):
         self.client.force_login(self.user(SUPER))
         self.client.post('/console/alertes/', {'act': 'test', 'phone': '+243 81 000 0000', 'text': 'Essai'})
         self.assertTrue(Notice.objects.filter(event='test', to='+243810000000').exists())
+
+
+class SecuriteVitesseTests(BnbTestCase):
+    def test_entetes_de_securite(self):
+        r = self.ok('/')
+        csp = r['Content-Security-Policy']
+        self.assertIn("script-src 'self'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertIn('tile.openstreetmap.org', csp)
+        self.assertIn('geolocation=(self)', r['Permissions-Policy'])
+
+    def test_photo_verifiee_et_allegee(self):
+        from io import BytesIO
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        from bnb.models import Photo
+        self.owner()
+        p = Product.objects.get(pk='p02')
+        base = {'name': p.name, 'cat': p.cat, 'kind': p.kind, 'color': p.color, 'price': str(p.price), 'published': '1',
+                'v_size': [v.size for v in p.variants.all()], 'v_color': [v.color for v in p.variants.all()],
+                'v_qty': [str(v.qty) for v in p.variants.all()], 'v_price': ['' for v in p.variants.all()]}
+        n = Photo.objects.filter(product=p).count()
+        fake = SimpleUploadedFile('piege.html', b'<script>alert(1)</script>', content_type='image/png')
+        self.client.post(f'/boutique/articles/{p.id}/', dict(base, photos=fake))
+        self.assertEqual(Photo.objects.filter(product=p).count(), n, 'fichier qui n’est pas une image refusé')
+        buf = BytesIO()
+        Image.new('RGB', (3000, 2000), (200, 30, 30)).save(buf, 'PNG')
+        real = SimpleUploadedFile('photo.png', buf.getvalue(), content_type='image/png')
+        self.client.post(f'/boutique/articles/{p.id}/', dict(base, photos=real))
+        ph = Photo.objects.filter(product=p).order_by('-id').first()
+        self.assertTrue(ph.image.name.endswith('.jpg') and ph.thumb.name.endswith('.jpg'))
+        with ph.image.open('rb') as f:
+            self.assertEqual(max(Image.open(f).size), 1600)
+        with ph.thumb.open('rb') as f:
+            self.assertEqual(max(Image.open(f).size), 480)
+        self.assertIn(ph.thumb.url, self.client_class().get('/b/s1/').content.decode())
+
+    def test_suivi_avec_code_quand_les_sms_sont_branches(self):
+        from unittest import mock
+        from django.test import override_settings
+        sent = []
+        with override_settings(SMS_PROVIDER='africastalking'), mock.patch('bnb.notify.send', side_effect=lambda ph, txt, ev='': sent.append(txt)):
+            r = self.client.get('/suivi/', {'tel': '+243 89 555 1205'})
+            self.assertContains(r, 'Code reçu')
+            self.assertNotContains(r, 'BNB-1015')
+            code = sent[-1].split('code de suivi est ')[1][:6]
+            r = self.client.post('/suivi/', {'tel': '+243 89 555 1205', 'code': '000000' if code != '000000' else '111111'})
+            self.assertContains(r, 'Code incorrect')
+            self.client.post('/suivi/', {'tel': '+243 89 555 1205', 'code': code})
+            self.assertContains(self.client.get('/suivi/'), 'BNB-1015')
+            # poser une question avec le numéro d'un autre ne donne pas accès à ses commandes
+            c = self.client_class()
+            c.post('/a/p01/question/', {'name': 'Curieux', 'phone': '+243 81 555 1201', 'text': 'Question ?'})
+            self.assertNotContains(c.get('/suivi/'), 'BNB-1001')
+
+    def test_sauvegarde(self):
+        import tempfile
+        import zipfile
+        from pathlib import Path
+        from django.core.management import call_command
+        with tempfile.TemporaryDirectory() as d:
+            call_command('bnb_backup', dir=d, keep=1, stdout=open('/dev/null', 'w'))
+            files = list(Path(d).glob('bnb-*.zip'))
+            self.assertEqual(len(files), 1)
+            with zipfile.ZipFile(files[0]) as z:
+                self.assertIn('base.json', z.namelist())
+                self.assertIn(b'Maison Elamba', z.read('base.json'))

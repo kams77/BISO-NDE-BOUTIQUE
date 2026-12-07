@@ -1,0 +1,21 @@
+# HTTPS automatique (certificat Let's Encrypt) pour le domaine de BNB.
+{$BNB_DOMAIN} {
+	encode zstd gzip
+
+	# photos des articles : servies directement, mises en cache par les téléphones
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=604800"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:8000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

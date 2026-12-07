@@ -49,6 +49,11 @@ DEBUG = env('BNB_DEBUG', '1') == '1'
 HTTPS = env('BNB_HTTPS', '0') == '1'
 ALLOWED_HOSTS = [h.strip() for h in env('BNB_ALLOWED_HOSTS', '*' if DEBUG else 'localhost,127.0.0.1').split(',') if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env('BNB_CSRF_ORIGINS', '').split(',') if o.strip()]
+# Mise en ligne avec docker-compose : BNB_DOMAIN suffit (hôte autorisé, origine de confiance, liens des SMS)
+if env('BNB_DOMAIN'):
+    _dom = env('BNB_DOMAIN').strip().lower()
+    ALLOWED_HOSTS += [h for h in (_dom, 'www.' + _dom) if h not in ALLOWED_HOSTS]
+    CSRF_TRUSTED_ORIGINS += [o for o in (f'https://{_dom}', f'https://www.{_dom}') if o not in CSRF_TRUSTED_ORIGINS]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -68,6 +73,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'bnb.middleware.SecurityHeadersMiddleware',
 ]
 try:  # fichiers statiques servis par Django lui-même en production (whitenoise)
     import whitenoise  # noqa: F401
@@ -142,6 +148,13 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
+FILE_UPLOAD_MAX_MEMORY_SIZE = 4 * 1024 * 1024
+# Fichiers statiques : noms avec empreinte, compressés et gardés en cache un an par les navigateurs (après collectstatic)
+if env('BNB_STATIC_MANIFEST', '0') == '1':
+    STORAGES = {'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'}}
+    WHITENOISE_MANIFEST_STRICT = False
 if HTTPS:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -158,7 +171,7 @@ MAP_ATTR = env('BNB_MAP_ATTR', '© contributeurs OpenStreetMap')
 MAP_ROUTER = env('BNB_MAP_ROUTER', 'https://router.project-osrm.org/route/v1/driving/')
 
 # Alertes SMS et WhatsApp (voir bnb/notify.py) ; adresse publique du site pour les liens envoyés
-PUBLIC_URL = env('BNB_PUBLIC_URL', '')
+PUBLIC_URL = env('BNB_PUBLIC_URL', f'https://{env("BNB_DOMAIN").strip()}' if env('BNB_DOMAIN') else '')
 SMS_PROVIDER = env('BNB_SMS_PROVIDER', 'simulation')
 WHATSAPP_PROVIDER = env('BNB_WHATSAPP_PROVIDER', '')
 NOTIFY_FIRST = env('BNB_NOTIFY_FIRST', 'whatsapp')

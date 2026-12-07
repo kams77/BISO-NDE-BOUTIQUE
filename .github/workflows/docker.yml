@@ -1,0 +1,28 @@
+# Vérifie que l'image Docker de production se construit et démarre (aucune image n'est publiée).
+name: Docker
+
+on:
+  push:
+    branches: [main, django]
+    paths: ['Dockerfile', 'docker-compose.yml', 'deploy/**', 'requirements.txt', '.github/workflows/docker.yml']
+  workflow_dispatch:
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fichier docker-compose valide
+        run: BNB_DOMAIN=bnb.example.cd BNB_DB_PASSWORD=essai docker compose config -q
+      - name: Construire l'image
+        run: docker build -t bnb .
+      - name: Démarrer et interroger le serveur
+        run: |
+          docker run -d --name bnb -p 8000:8000 -e BNB_SECRET_KEY=essai-ci -e BNB_DEBUG=0 -e BNB_DOMAIN=bnb.example.cd -e BNB_HTTPS=1 bnb
+          for i in $(seq 1 30); do
+            if curl -fsS -H 'Host: bnb.example.cd' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/api/ping/; then echo; break; fi
+            sleep 2
+          done
+          curl -fsS -H 'Host: bnb.example.cd' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/ -o /dev/null -w 'Market : HTTP %{http_code}\n'
+          docker exec bnb python manage.py bnb_backup --keep 2
+          docker logs bnb | tail -20

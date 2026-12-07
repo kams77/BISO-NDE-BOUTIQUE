@@ -162,7 +162,8 @@ def product_ask(request, pid):
     else:
         try:
             m = K.ask(p.shop, p, request.POST.get('name', ''), request.POST.get('phone', ''), request.POST.get('text', ''))
-            request.session['track'] = m.cphone
+            if not _need_code():
+                _verify(request, m.cphone)
             notify.event('question', shop=p.shop, msg=m)
             messages.success(request, f'Question envoyée à {p.shop.name}. La réponse arrive par SMS ou WhatsApp, et dans « Suivre une commande ».')
         except S.BnbError as e:
@@ -266,7 +267,7 @@ def checkout(request):
         else:
             request.session['cart'] = {}
             request.session['placed'] = [o.id for o in orders]
-            request.session['track'] = co['phone']
+            _verify(request, co['phone'])  # l'acheteur suit tout de suite sa commande, sans code
             return redirect('bnb:thanks')
     pays = set(['mobile', 'livraison', 'retrait'])
     for g in groups:
@@ -314,10 +315,52 @@ def _loyalty(phone):
     return out
 
 
+def _need_code():
+    """Avec un vrai fournisseur SMS ou WhatsApp, le suivi demande un code envoyé au numéro : personne ne voit
+    les commandes (nom, adresse) d'un autre numéro. En simulation, le numéro suffit (démonstration)."""
+    from django.conf import settings
+    return settings.SMS_PROVIDER not in ('', 'simulation') or bool(settings.WHATSAPP_PROVIDER)
+
+
+def _verified(request, phone):
+    return phone9(phone) in (request.session.get('verified') or [])
+
+
+def _verify(request, phone):
+    v = request.session.get('verified') or []
+    if phone9(phone) not in v:
+        request.session['verified'] = (v + [phone9(phone)])[-5:]
+    request.session['track'] = phone
+
+
 def track(request):
+    from django.core.cache import cache
+    import secrets
+    if request.method == 'POST':  # code reçu par SMS ou WhatsApp
+        phone = request.POST.get('tel', '')
+        key = f'otp:{phone9(phone)}'
+        d = cache.get(key) or {}
+        if d and d.get('tries', 0) < 5 and secrets.compare_digest(str(d.get('code')), request.POST.get('code', '').strip()):
+            cache.delete(key)
+            _verify(request, phone)
+            return redirect('bnb:track')
+        if d:
+            d['tries'] = d.get('tries', 0) + 1
+            cache.set(key, d, 600)
+        messages.error(request, 'Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code.')
+        return render(request, 'bnb/market/track.html', {'phone': phone, 'ask_code': True, 'f': {}})
     phone = request.GET.get('tel') or request.session.get('track', '')
     if request.GET.get('tel'):
-        request.session['track'] = phone
+        if _need_code() and not _verified(request, phone):
+            if len(phone9(phone)) < 9:
+                messages.error(request, 'Numéro de téléphone invalide.')
+                return render(request, 'bnb/market/track.html', {'phone': '', 'orders': [], 'f': {}})
+            if not access.throttle(request, 'otp', limit=5):
+                code = f'{secrets.randbelow(1000000):06d}'
+                cache.set(f'otp:{phone9(phone)}', {'code': code, 'tries': 0}, 600)
+                notify.send(phone, f'BNB : votre code de suivi est {code}. Il expire dans 10 minutes. Ne le donnez à personne.', 'code')
+            return render(request, 'bnb/market/track.html', {'phone': phone, 'ask_code': True, 'f': {}})
+        _verify(request, phone)
     orders = _track_orders(phone)
     for o in orders:
         o.can_review = o.status == 'livree' and not Review.objects.filter(order=o).exists()

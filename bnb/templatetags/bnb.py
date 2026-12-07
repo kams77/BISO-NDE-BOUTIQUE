@@ -129,7 +129,8 @@ def art(p, cls=''):
     """Photo de l'article, ou son dessin (vêtement ou matériel) tracé par le navigateur."""
     ph = p.first_photo() if hasattr(p, 'first_photo') else None
     if ph:
-        return format_html('<span class="art {} isph"><img src="{}" alt="" loading="lazy" decoding="async"></span>', cls, ph.image.url)
+        url = ph.image.url if cls in ('big', 'h') else ph.small_url  # vignette légère dans les listes
+        return format_html('<span class="art {} isph"><img src="{}" alt="" loading="lazy" decoding="async"></span>', cls, url)
     data = p.art() if hasattr(p, 'art') else p
     return format_html('<span class="art {}" data-art="{}" data-cls="{}"></span>', cls, json.dumps(data), cls)
 

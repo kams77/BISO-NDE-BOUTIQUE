@@ -79,7 +79,10 @@ Le type d’établissement « Électroménager et électronique » ouvre le rayo
 - Blocage temporaire après 6 essais de connexion ratés (Espace boutique, Console, LivBNB).
 - Protection CSRF sur tous les formulaires, cookies `HttpOnly`, protection contre l’affichage dans un cadre (clickjacking), échappement automatique des gabarits (XSS), requêtes SQL paramétrées par l’ORM.
 - Rôles vérifiés à chaque page : un commerçant ne voit que les établissements de son compte, un caissier que la caisse, les commandes et les articles ; chaque module de la Console a ses rôles.
-- Le client ne voit le suivi que des commandes passées avec son numéro.
+- Le client ne voit le suivi que des commandes passées avec son numéro ; dès qu’un fournisseur SMS ou WhatsApp est branché, il doit aussi saisir le code reçu sur ce numéro.
+- Politique de contenu (CSP) stricte : aucun script venu d’ailleurs ne peut s’exécuter dans les pages ; permissions du navigateur limitées.
+- Photos vérifiées par le serveur : un fichier qui n’est pas une vraie image est refusé ; chaque photo est réenregistrée en JPEG, sans ses métadonnées (position GPS du téléphone).
+- Formulaires publics (questions, avis, réclamations, signalements, démos) limités par adresse, contre les envois en masse.
 - La position GPS des livreurs est envoyée avec un jeton signé, valable 7 jours.
 - En production (`BNB_HTTPS=1`) : redirection HTTPS, cookies sécurisés, HSTS.
 
@@ -93,10 +96,16 @@ Sauvegarde : copiez `bnb.sqlite3` et le dossier `media/` (photos des articles). 
 
 ## Mettre en ligne
 
-1. Un serveur virtuel (VPS) Linux ou un hébergeur Python, un nom de domaine et un certificat HTTPS (Let’s Encrypt).
-2. `.env` : `BNB_DEBUG=0`, `BNB_SECRET_KEY` (longue phrase secrète), `BNB_ALLOWED_HOSTS=bnb.example.cd`, `BNB_HTTPS=1`, `BNB_CSRF_ORIGINS=https://bnb.example.cd`, base MySQL ou PostgreSQL.
-3. `pip install -r requirements.txt gunicorn`, `python manage.py migrate`, `python manage.py collectstatic`, puis `gunicorn bnb_site.wsgi` derrière nginx (Windows : `waitress-serve bnb_site.wsgi:application`).
-4. Les fichiers statiques sont servis par Django (whitenoise) ; les photos par Django aussi (`BNB_SERVE_MEDIA=1`, par défaut) ou par nginx.
+Le guide pas à pas est dans **`DEPLOIEMENT.md`** : un serveur Linux, Docker, et `docker compose up -d` démarre la base PostgreSQL, BNB, le HTTPS automatique (Caddy) et une sauvegarde chaque jour (`python manage.py bnb_backup`, restauration avec `bnb_restore`). Après une mise à jour qui touche aux photos : `python manage.py bnb_photos` crée les vignettes des photos déjà en ligne.
+
+Sans Docker : `pip install -r requirements.txt gunicorn`, `BNB_STATIC_MANIFEST=1`, `python manage.py migrate`, `python manage.py collectstatic`, puis `gunicorn bnb_site.wsgi` derrière nginx (Windows : `waitress-serve bnb_site.wsgi:application`).
+
+## Vitesse sur une petite connexion
+
+- Photos réduites à 1 600 px et vignettes de 480 px dans les listes (une page de catalogue pèse quelques centaines de Ko au lieu de plusieurs Mo).
+- Fichiers CSS et JavaScript compressés et gardés en cache un an par les téléphones (noms avec empreinte), pages compressées par Caddy.
+- La bibliothèque de cartes ne se charge que sur les pages qui ont une carte.
+- Index de base de données sur les recherches fréquentes (commandes par boutique et par état, articles publiés, portefeuille).
 
 ## Cartes
 
@@ -138,6 +147,14 @@ Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de D
 | `bnb/management/commands/` | `bnb_demo`, `bnb_import`, `bnb_init` |
 | `bnb/tests/` | Tests automatiques |
 
-## Écrans encore à reprendre de l’ancienne version
+## Tous les écrans
 
-La version Django couvre les parcours principaux. Ces écrans de l’ancienne version arrivent dans les prochaines étapes (leurs données importées sont conservées) : devis et réapprovisionnement des quincailleries (fournisseurs, bons de commande), commandes sur mesure des ateliers, rapports détaillés, messages et avis des clients, litiges et remboursements, modération des articles signalés, partage et boosts, abonnements et demandes de démo dans la Console, graphiques des finances.
+**Espace boutique** : tableau de bord, commandes en ligne (avec réclamations), caisse, devis (quincaillerie et électro, convertis en vente), clients, articles et stock, transferts, stock et fournisseurs (bons de commande, valeur du stock), prix de gros, sur mesure (ateliers), fidélité, garanties et SAV (électro), messages clients, avis clients, établissements, portefeuille Vippi, partage et boost, livreurs, équipe, rapports (export CSV), forfait, paramètres.
+
+**Market** : rayons Mode, Quincaillerie et Électro, rubrique Sponsorisé, fiche article avec avis vérifiés, question à la boutique et signalement, vitrine des boutiques avec note, panier, commande, suivi (livreur sur la carte, avis, réclamation, réponses des boutiques), demande de démo (« Vendre sur BNB »).
+
+**Console** : vue d’ensemble, finances, boutiques, validations en trois étapes, abonnements, demandes de démo, commandes, livreurs et livraisons, boosts, litiges (remboursement Vippi, récupération sur les versements), modération des articles, portefeuille BNB · Vippi, SMS et WhatsApp, forfaits et réglages, équipe, journal d’audit.
+
+## Alertes SMS et WhatsApp
+
+BNB prévient chacun au bon moment : la boutique d’une nouvelle commande, d’une question ou d’une réclamation ; le client de la confirmation, du livreur en route, de la livraison, des réponses et des décisions du support ; le livreur sans l’application d’une nouvelle mission ; le client SAV quand son appareil est prêt. Fournisseurs : Africa’s Talking ou Twilio pour les SMS, WhatsApp Cloud API (Meta) ou Twilio pour WhatsApp. Sans réglage, les messages sont simulés et visibles dans la Console. Réglages : `DEPLOIEMENT.md`, section 7.

@@ -320,6 +320,7 @@ class Product(models.Model):
 
     class Meta:
         ordering = ['-created']
+        indexes = [models.Index(fields=['shop', 'published', 'blocked'])]
 
     def __str__(self):
         return self.name
@@ -398,10 +399,19 @@ def photo_path(instance, filename):
     return f'produits/{instance.product.shop_id}/{secrets.token_hex(8)}.{ext}'
 
 
+def thumb_path(instance, filename):
+    return f'produits/{instance.product.shop_id}/v-{secrets.token_hex(8)}.jpg'
+
+
 class Photo(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='photos')
     image = models.ImageField(upload_to=photo_path)
+    thumb = models.ImageField(upload_to=thumb_path, blank=True, help_text='Vignette de 480 px pour les listes')
     position = models.PositiveSmallIntegerField(default=0)
+
+    @property
+    def small_url(self):
+        return (self.thumb or self.image).url
 
     class Meta:
         ordering = ['position', 'id']
@@ -479,6 +489,7 @@ class Order(models.Model):
 
     class Meta:
         ordering = ['-created']
+        indexes = [models.Index(fields=['shop', 'status']), models.Index(fields=['status', 'delivered_at']), models.Index(fields=['liv'])]
 
     def __str__(self):
         return self.num
@@ -578,6 +589,7 @@ class WalletEntry(models.Model):
 
     class Meta:
         ordering = ['-created']
+        indexes = [models.Index(fields=['shop', 'created'])]
 
     def canon(self):
         return json.dumps([self.id, self.shop_id, int(self.created.timestamp() * 1000), self.type, str(self.amount.quantize(Decimal('0.01'))), self.ref or ''])

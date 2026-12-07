@@ -1,188 +1,239 @@
 {
  "robe-wax": {
-  "q": "wax print dress"
+  "q": "African print dress"
  },
  "chemise-lin-mao": {
-  "q": "mandarin collar shirt"
+  "q": "linen shirt"
  },
  "jupe-crayon": {
-  "q": "pencil skirt"
+  "q": "pencil skirt",
+  "file": "File:Skirt, formal (AM 2017.66.15-4).jpg"
  },
  "blazer-femme": {
-  "q": "women blazer jacket"
+  "q": "women blazer jacket",
+  "file": "File:Smithsonian - NMAAHC - Wightman Cup blazer worn by Althea Gibson - NMAAHC 2009.27.5.jpg"
  },
  "sac-cabas": {
-  "q": "leather tote bag"
+  "q": "leather tote bag",
+  "file": "File:Last Drip Designs Tote Bag.png"
  },
  "tshirt-brode": {
-  "q": "embroidered t-shirt"
+  "q": "embroidered t-shirt",
+  "file": "File:T-shirt, playing (AM 2017.66.22-4).jpg"
  },
  "escarpins": {
-  "q": "patent leather pumps"
+  "q": "patent leather pumps",
+  "file": "File:Zwarte lakleren pumps met veterversiering, hoge naaldhak en zeer spitse neus, objectnr 69480-1-2.JPG"
  },
  "ensemble-pagne": {
-  "q": "kitenge dress"
+  "q": "liputa"
  },
  "chemise-wax-mc": {
-  "q": "african print shirt"
+  "q": "african print shirt",
+  "file": "File:African-Waxprint-in-Western-Style-Shirts-1.jpg"
  },
  "pagne-wax": {
-  "q": "wax print fabric"
+  "q": "wax print fabric",
+  "file": "File:Waxprints in a West African Shop.jpg"
  },
  "robe-enfant-wax": {
-  "q": "girl african print dress"
+  "q": "girl african print dress",
+  "file": "File:The Green Dress.JPG"
  },
  "costume-3p": {
-  "q": "three-piece suit"
+  "q": "three-piece suit",
+  "file": "File:1968 three piece suit by F.L. Dunne & Co, New York and Boston, wool twill 01.jpg"
  },
  "chemise-popeline": {
-  "q": "white dress shirt"
+  "q": "white dress shirt",
+  "file": "File:Arnaud Rousseau Dress Shirt with a Modern Spread Collar.jpg"
  },
  "mocassins": {
-  "q": "leather loafers"
+  "q": "leather loafers",
+  "file": "File:A Penny Loafer.jpg"
  },
  "pantalon-pinces": {
-  "q": "pleated trousers"
+  "q": "pleated trousers",
+  "file": "File:Trousers MET 40.482 front CP4.jpg"
  },
  "veste-croisee-rouge": {
-  "q": "red double-breasted jacket"
+  "q": "red double-breasted jacket",
+  "file": "File:Kamerjas met vest ineen, van roze rood damast met motief van grote bloemen, dubbele knopenrij, objectnr 20865.JPG"
  },
  "jean-brut": {
-  "q": "raw denim jeans"
+  "q": "raw denim jeans",
+  "file": "File:RawDenim-2 (33958570758).jpg"
  },
  "tshirt-uni": {
-  "q": "plain t-shirt"
+  "q": "white t-shirt"
  },
  "baskets-toile": {
-  "q": "canvas sneakers"
+  "q": "canvas sneakers",
+  "file": "File:Oca-low-washed-black-contrast-thread-canvas-sneaker.png"
  },
  "robe-ete": {
-  "q": "summer dress"
+  "q": "sundress"
  },
  "jupe-plissee": {
-  "q": "pleated skirt"
+  "q": "pleated skirt",
+  "file": "File:20250509 Batik pleated skirt in the Sichuan University Museum.jpg"
  },
  "salopette-enfant": {
-  "q": "children overalls"
+  "q": "dungarees"
  },
  "tshirt-enfant": {
-  "q": "children t-shirt"
+  "q": "children t-shirt",
+  "file": "File:Children's T-shirts at Fox in Tel Aviv Port, March 2025.jpg"
  },
  "chemise-wax-officier": {
-  "q": "ankara shirt"
+  "q": "ankara shirt",
+  "file": "File:African-Waxprint-in-Western-Style-Shirts-2.jpg"
  },
  "chino": {
-  "q": "chino trousers"
+  "q": "chino trousers",
+  "file": "File:Chino pants.jpg"
  },
  "polo": {
-  "q": "polo shirt"
+  "q": "polo shirt",
+  "file": "File:Various colors of polo shirt at JCPenney.jpg"
  },
  "costume-sur-mesure": {
-  "q": "tailor suit fitting"
+  "q": "tailor suit fitting",
+  "file": "File:Bespoke chalkstripe suit sven krolczik.jpg"
  },
  "gilet-brode": {
-  "q": "embroidered waistcoat"
+  "q": "embroidered waistcoat",
+  "file": "File:Embroidered Waistcoat by an unknown artist.jpg"
  },
  "ciment": {
-  "q": "cement bags"
+  "q": "cement bags",
+  "file": "File:Portland Type 1 paper bags of Taiwan Cement on Fu 2nd Street 20180501.jpg"
  },
  "fer-beton": {
-  "q": "rebar steel bars"
+  "q": "rebar steel bars",
+  "file": "File:A bunch of rebar up close.jpg"
  },
  "tole": {
-  "q": "corrugated galvanised iron sheets"
+  "q": "corrugated iron roofing"
  },
  "peinture-murale": {
-  "q": "paint bucket"
+  "q": "paint bucket",
+  "file": "File:Paint bucket and brush.jpg"
  },
  "cable": {
-  "q": "electrical wire coil"
+  "q": "electrical cable"
  },
  "tuyau-pression": {
-  "q": "PVC pipes"
+  "q": "PVC pipes",
+  "file": "File:Bundled PVC pipes for drainage in Awka.jpg"
  },
  "marteau": {
-  "q": "claw hammer"
+  "q": "claw hammer",
+  "file": "File:Claw-hammer.jpg"
  },
  "perceuse": {
-  "q": "hammer drill"
+  "q": "hammer drill",
+  "file": "File:Hammer drill-1.jpg"
  },
  "vis-bois": {
-  "q": "wood screws"
+  "q": "wood screws",
+  "file": "File:4 SPAX screws with partial and full thread.jpg"
  },
  "cadenas": {
-  "q": "brass padlock"
+  "q": "brass padlock",
+  "file": "File:Brass padlock with key.jpg"
  },
  "brouette": {
-  "q": "wheelbarrow"
+  "q": "wheelbarrow",
+  "file": "File:Two wheelbarrows.jpg"
  },
  "pointes": {
-  "q": "nails hardware"
+  "q": "nails hardware",
+  "file": "File:Nails-for-nailer.jpg"
  },
  "casque": {
-  "q": "hard hat"
+  "q": "hard hat",
+  "file": "File:Yellow hard hat.jpg"
  },
  "peinture-glycero": {
-  "q": "paint cans"
+  "q": "paint cans",
+  "file": "File:Open Soy Paint Cans (10481725136).jpg"
  },
  "tuyau-evac": {
-  "q": "PVC drain pipe"
+  "q": "PVC pipe"
  },
  "frigo": {
-  "q": "fridge freezer"
+  "q": "fridge freezer",
+  "file": "File:Panasonic HOME REFRIGERATOR NR-C320WP-N.jpg"
  },
  "congelateur": {
-  "q": "chest freezer"
+  "q": "Gefriertruhe"
  },
  "lave-linge": {
-  "q": "front-loading washing machine"
+  "q": "front-loading washing machine",
+  "file": "File:Washing Machine Beko.jpg"
  },
  "clim": {
-  "q": "split air conditioner"
+  "q": "split air conditioner",
+  "file": "File:Split-type Koppel air conditioner at Gateway Hotel.jpg"
  },
  "cuisiniere": {
-  "q": "gas cooker oven"
+  "q": "gas stove"
  },
  "microondes": {
-  "q": "microwave oven"
+  "q": "microwave oven",
+  "file": "File:Microwave oven flashon.jpg"
  },
  "ventilateur": {
-  "q": "pedestal fan"
+  "q": "pedestal fan",
+  "file": "File:Havells pedestal fan (2026).jpg"
  },
  "blender": {
-  "q": "blender kitchen appliance"
+  "q": "blender kitchen appliance",
+  "file": "File:Old blender on shelf in New Orleans kitchen.jpg"
  },
  "fer-repasser": {
-  "q": "steam iron"
+  "q": "steam iron",
+  "file": "File:Electric steam iron.jpg"
  },
  "groupe": {
-  "q": "portable generator"
+  "q": "portable generator",
+  "file": "File:Portable electrical generator angle.jpg"
  },
  "solaire": {
-  "q": "solar panel"
+  "q": "solar panel",
+  "file": "File:Ground mounted solar panels.gk.jpg"
  },
  "onduleur": {
-  "q": "uninterruptible power supply"
+  "q": "uninterruptible power supply",
+  "file": "File:APC Back-UPS ES525.jpg"
  },
  "tecno": {
-  "q": "Tecno smartphone"
+  "q": "Tecno smartphone",
+  "file": "File:Camon 12 Air back.jpg"
  },
  "galaxy-a15": {
-  "q": "Samsung Galaxy A15"
+  "q": "Samsung Galaxy A15",
+  "file": "File:Samsung Galaxy A40 und Samsung Galaxy A15 20240529 HOF7494 RAW-Export cens (cropped).png"
  },
  "iphone12": {
-  "q": "iPhone 12"
+  "q": "iPhone 12",
+  "file": "File:A red iPhone 12.jpg"
  },
  "laptop": {
-  "q": "HP laptop"
+  "q": "HP laptop",
+  "file": "File:HP Laptop Notebook.png"
  },
  "tv": {
-  "q": "LED television"
+  "q": "LED television",
+  "file": "File:Mivar 32LED1 100 Hz.png"
  },
  "enceinte": {
-  "q": "JBL Charge"
+  "q": "JBL Charge",
+  "file": "File:JBL Charge 4 2v2.jpg"
  },
  "ecouteurs": {
-  "q": "wireless earbuds"
+  "q": "wireless earbuds",
+  "file": "File:Yamaha TW-E3A Earbuds Customize, Japan; April 2021 (01).jpg"
  }
 }

@@ -96,3 +96,17 @@ class RapportsConsoleTests(BnbTestCase):
         self.assertIn('Journal d’audit', workbook(self.ok('/console/rapports/?donnees=xlsx')).sheetnames)
         self.client.force_login(self.user(SUPPORT))
         self.assertContains(self.ok('/console/rapports/'), 'réservé aux rôles')
+
+
+class PhotosDemoTests(BnbTestCase):
+    def test_vraies_photos_avec_credit(self):
+        from bnb.models import Photo, Product
+        p = Product.objects.get(pk='p01')
+        ph = p.photos.first()
+        self.assertIsNotNone(ph)
+        self.assertTrue(ph.thumb)
+        self.assertIn('Wikimedia Commons', ph.credit)
+        self.assertTrue(ph.credit_url.startswith('https://commons.wikimedia.org/'))
+        self.assertContains(self.ok('/a/p01/'), 'Wikimedia Commons')
+        self.assertTrue(Product.objects.get(name='Galaxy A15').photos.exists())
+        self.assertGreaterEqual(Photo.objects.exclude(credit='').count(), 60)

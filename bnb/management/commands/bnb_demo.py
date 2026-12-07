@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from ...demo_docs import load as load_docs
+from ...demo_photos import attach as attach_photos
 from ...demo_electro import extras as demo_extras
 from ...demo_electro import load as load_electro
 from ...loader import Loader
@@ -20,6 +21,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--password', default='Kin2026!demo', help='Mot de passe provisoire de tous les accès de démonstration')
         parser.add_argument('--force', action='store_true', help='Charger même si la base contient déjà des boutiques')
+        parser.add_argument('--sans-photos', action='store_true', help='Garder les dessins au lieu des photos réelles des articles')
 
     def handle(self, *args, **o):
         if Shop.objects.exists() and not o['force']:
@@ -36,6 +38,8 @@ class Command(BaseCommand):
                 n[k] = n.get(k, 0) + v
         for k, v in load_docs().items():  # spécimens chiffrés pour la boutique en attente de validation
             n[k] = n.get(k, 0) + v
+        if not o['sans_photos']:  # photos réelles des articles (licences libres)
+            n['photos'] = attach_photos()
         self.stdout.write(self.style.SUCCESS('Données de démonstration chargées : ' + ', '.join(f'{v} {k}' for k, v in n.items())))
         self.stdout.write(f'Mot de passe de tous les accès : {o["password"]}')
         for name, login, role in ld.logins:

@@ -141,6 +141,7 @@ SERVE_MEDIA = env('BNB_SERVE_MEDIA', '1') == '1'
 PRIVATE_ROOT = Path(env('BNB_PRIVATE_ROOT') or BASE_DIR / 'prive')
 if len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == 'test':  # les tests n'écrivent pas dans le vrai dossier privé
     PRIVATE_ROOT = Path(__import__('tempfile').gettempdir()) / 'bnb-tests-prive'
+    MEDIA_ROOT = Path(__import__('tempfile').gettempdir()) / 'bnb-tests-media'
 DOCS_KEYS = env('BNB_DOCS_KEY')
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024

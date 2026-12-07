@@ -248,7 +248,8 @@ class SecuriteVitesseTests(BnbTestCase):
         base = {'name': p.name, 'cat': p.cat, 'kind': p.kind, 'color': p.color, 'price': str(p.price), 'published': '1',
                 'v_size': [v.size for v in p.variants.all()], 'v_color': [v.color for v in p.variants.all()],
                 'v_qty': [str(v.qty) for v in p.variants.all()], 'v_price': ['' for v in p.variants.all()]}
-        n = Photo.objects.filter(product=p).count()
+        Photo.objects.filter(product=p).delete()  # sans la photo de démonstration : la nouvelle devient la première
+        n = 0
         fake = SimpleUploadedFile('piege.html', b'<script>alert(1)</script>', content_type='image/png')
         self.client.post(f'/boutique/articles/{p.id}/', dict(base, photos=fake))
         self.assertEqual(Photo.objects.filter(product=p).count(), n, 'fichier qui n’est pas une image refusé')

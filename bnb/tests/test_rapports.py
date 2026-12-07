@@ -49,7 +49,10 @@ class RapportsBoutiqueTests(BnbTestCase):
         import zipfile
         with zipfile.ZipFile(io.BytesIO(r.content)) as z:
             self.assertIn('01-articles.csv', z.namelist())
-        self.owner('+243 81 555 0111', 's1')  # gérante : pas d'export complet
+        from bnb import services as S
+        s1 = Shop.objects.get(pk='s1')
+        g = S.create_staff_login('Gérante Test', 'gerant', '+243 81 999 0111', 'MotDePasse2026', kind='shop', account=s1.account, shop=s1)
+        self.client.force_login(g)  # gérante : pas d'export complet
         r = self.client.get('/boutique/rapports/?donnees=xlsx')
         self.assertEqual(r.status_code, 302)
 

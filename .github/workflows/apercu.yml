@@ -1,0 +1,48 @@
+# Temporaire : rend les nouvelles pages en HTML pour vérifier la mise en page (supprimé après contrôle).
+name: Apercu pages
+on:
+  push:
+    branches: [django]
+    paths: ['.github/workflows/apercu.yml']
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py migrate --noinput -v0 && python manage.py bnb_demo -v0 > /dev/null
+      - name: Rendre les pages
+        run: |
+          cat > /tmp/snap.py <<'EOF'
+          import os, sys, django
+          sys.path.insert(0, os.getcwd())
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bnb_site.settings')
+          django.setup()
+          from django.test import Client
+          from bnb.models import User, Quote
+          from bnb.utils import login_key
+          out = '/tmp/snap'; os.makedirs(out, exist_ok=True)
+          def save(c, url, name):
+              r = c.get(url, follow=True)
+              html = r.content.decode('utf-8', 'replace').replace('"/static/', '"static/').replace("'/static/", "'static/")
+              open(f'{out}/{name}.html', 'w').write(html); print(r.status_code, url, '→', name, len(html))
+          def shop(phone, sid):
+              c = Client(); c.force_login(User.objects.get(username=login_key(phone))); c.post('/boutique/etablissement/', {'shop': sid}); return c
+          c = Client()
+          save(c, '/', 'm_home'); save(c, '/a/p01/', 'm_prod'); save(c, '/demo/', 'm_demo'); save(c, '/suivi/?tel=%2B243895551205', 'm_suivi'); save(c, '/b/s1/', 'm_vitrine')
+          b = shop('+243 81 555 0101', 's1')
+          for m in ('clients', 'messages', 'avis', 'boost', 'rapports'): save(b, f'/boutique/{m}/', 's1_' + m)
+          q = shop('+243 81 555 0606', 's6')
+          qid = Quote.objects.filter(shop_id='s6').first().id
+          save(q, f'/boutique/devis/?id={qid}&new=1', 's6_devis'); save(q, f'/boutique/devis/?id={qid}&imprimer=1', 's6_devis_print')
+          save(q, '/boutique/appro/?new=1', 's6_appro'); save(q, '/boutique/gros/', 's6_gros')
+          a = shop('+243 82 555 0202', 's2'); save(a, '/boutique/surmesure/?new=1', 's2_surmesure')
+          k = Client(); k.force_login(User.objects.get(username=login_key('+243 81 555 0900')))
+          for m in ('finances', 'abonnements', 'demos', 'boosts', 'litiges', 'articles', 'alertes'): save(k, f'/console/{m}/', 'c_' + m)
+          EOF
+          python /tmp/snap.py
+          cd /tmp && tar czf snap.tgz snap && echo "==SNAP==" && base64 -w 120 snap.tgz && echo "==FIN=="

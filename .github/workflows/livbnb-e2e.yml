@@ -16,7 +16,7 @@ on:
       - '.github/workflows/livbnb-e2e.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -44,7 +44,6 @@ jobs:
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/essai.jks" --ks-pass pass:essai1234 --out ../e2e/livbnb-e2e.apk \
             app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/aapt2" dump badging ../e2e/livbnb-final-non-signe.apk | head -3
-          cp "$BT/lib/apksigner.jar" ../e2e/
           "$BT/zipalign" -c -v 4 ../e2e/livbnb-final-non-signe.apk | tail -1
           ls -la ../e2e
 
@@ -53,15 +52,6 @@ jobs:
           name: livbnb-e2e
           path: e2e/
 
-      - name: Version finale non signée sur la branche livbnb-build (signature hors de GitHub)
-        run: |
-          cd e2e
-          git init -q -b livbnb-build
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add livbnb-final-non-signe.apk apksigner.jar
-          git commit -qm "LivBNB : version finale non signée ($GITHUB_SHA)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" livbnb-build
 
   essai:
     needs: build
@@ -106,14 +96,3 @@ jobs:
         with:
           name: livbnb-essai-api${{ matrix.api }}
           path: e2e-shots/
-      - name: Captures sur la branche livbnb-essai-api${{ matrix.api }}
-        if: always()
-        run: |
-          [ -d e2e-shots ] || exit 0
-          cd e2e-shots
-          git init -q -b livbnb-essai-api${{ matrix.api }}
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "Essai LivBNB API ${{ matrix.api }} ($GITHUB_SHA)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" livbnb-essai-api${{ matrix.api }}

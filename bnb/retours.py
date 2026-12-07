@@ -11,7 +11,8 @@ from . import constants as C
 from . import notify
 from .models import Order, Return, ReturnLine, Sale, StoreCredit, Variant, Warranty
 from .services import BnbError, audit
-from .utils import fmt_money, r2, split_serials, to_int
+from .models import split_serials
+from .utils import fmt_money, r2, to_int
 
 
 def find(shop, q):

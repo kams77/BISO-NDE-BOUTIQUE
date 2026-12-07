@@ -717,7 +717,3 @@ from . import shop_more as _more  # noqa: E402  (modules ajoutés : ils réutili
 
 MODULES.update({'clients': _more.clients, 'gros': _more.gros, 'devis': _more.devis, 'appro': _more.appro, 'surmesure': _more.surmesure,
                 'messages': _more.messages_view, 'avis': _more.avis, 'boost': _more.boost, 'rapports': _more.rapports})
-
-from . import docs as _docs  # noqa: E402
-
-MODULES['documents'] = _docs.documents_view

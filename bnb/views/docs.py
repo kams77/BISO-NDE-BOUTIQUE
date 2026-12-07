@@ -10,7 +10,7 @@ from ..access import shop_view
 from ..models import ShopDocument
 from ..services import BnbError
 from ..vault import FORMATS
-from .shop import back, ctx
+from .shop import MODULES, back, ctx
 
 
 @shop_view('documents')
@@ -35,6 +35,9 @@ def documents_view(request, shop):
     history = D.for_shop(shop, with_replaced=True).filter(status='remplace')[:20]
     return render(request, 'bnb/shop/documents.html', ctx(request, shop, rows=rows, missing=D.missing(shop), history=history,
                                                         formats=C.DOC_FORMATS, accept=C.DOC_ACCEPT, max_mb=C.DOC_MAX_MB))
+
+
+MODULES['documents'] = documents_view  # module « Documents légaux » de l'Espace boutique
 
 
 def console_document(request, did):

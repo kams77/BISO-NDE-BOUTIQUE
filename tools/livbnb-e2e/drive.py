@@ -44,9 +44,57 @@ def check(ok, msg):
         FAIL.append(msg)
 
 
+def focus():
+    """Fenêtre au premier plan (mCurrentFocus)."""
+    m = re.search(r'mCurrentFocus=(.*)', adb('shell dumpsys window') or '')
+    return m.group(1).strip() if m else ''
+
+
+def tap_text(*labels):
+    """Touche le premier élément de l'écran dont le texte est l'un des libellés (via uiautomator)."""
+    adb('shell uiautomator dump /sdcard/ui.xml', 30)
+    xml = adb('shell cat /sdcard/ui.xml')
+    for lab in labels:
+        m = re.search(r'text="' + re.escape(lab) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            adb(f'shell input tap {(x1 + x2) // 2} {(y1 + y2) // 2}')
+            return True
+    return False
+
+
+def clear_dialogs():
+    """Ferme les fenêtres « … ne répond pas » de l'émulateur (lanceur trop lent), qui cachent l'écran."""
+    for _ in range(4):
+        f = focus()
+        if 'Not Responding' not in f and 'ne répond pas' not in f:
+            return
+        note('fenêtre système fermée : ' + f)
+        if not tap_text('Wait', 'Attendre'):
+            adb('shell input keyevent 4')
+        time.sleep(2)
+
+
+def wait_focus(part, timeout=30):
+    t = time.time()
+    while time.time() - t < timeout:
+        clear_dialogs()
+        if part in focus():
+            return True
+        time.sleep(1)
+    return False
+
+
+def front():
+    """LivBNB au premier plan (écran principal)."""
+    adb(f'shell am start -n {PKG}/.MainActivity')
+    return wait_focus('MainActivity')
+
+
 def shot(name):
+    clear_dialogs()
     subprocess.run(f'adb exec-out screencap -p > {OUT}/{name}.png', shell=True, timeout=60)
-    note(f'capture {name}')
+    note(f'capture {name} · {focus()}')
 
 
 def django(code):
@@ -140,7 +188,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     a = json.loads(django(open('tools/livbnb-e2e/prepare.py', encoding='utf-8').read()))
     note(f'livreur {a["name"]} ({a["id"]}), mission {a["order"]}')
+    clear_dialogs()
     adb(f'shell am start -n {PKG}/.MainActivity')
+    wait_focus('MainActivity', 60)
     p = Page()
     p.connect()
     p.wait("!!document.querySelector('select[name=agent]')", 120)
@@ -151,7 +201,7 @@ def main():
     note('application ' + str(info))
     check('"code":4' in (info or ''), 'pont LivBNBNative présent dans la version minifiée (R8)')
 
-    p.js(f"var f=document.querySelector('.lvform');f.agent.value={json.dumps(a['id'])};f.code.value='2468';f.requestSubmit();1")
+    p.js(f"var f=document.querySelector('.lvform');f.agent.value={json.dumps(a['id'])};f.code.value='2468';f.requestSubmit?f.requestSubmit():f.submit();1")
     p.wait("!!document.getElementById('lvbody')", 60)
     p.wait("!!document.querySelector('[data-mission][data-state=proposee]')", 40)
     time.sleep(5)
@@ -181,12 +231,10 @@ def main():
     check(not p.js("[...document.querySelectorAll('a[href^=\"http\"]')].some(x=>!x.href.startsWith(location.origin))"), 'aucun lien vers un autre site sur l’écran LivBNB')
 
     p.js("document.querySelector('[data-nav]').click();1")
-    time.sleep(2)
+    time.sleep(3)
     shot('05-itineraire')
-    top = adb('shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"')
-    note('au premier plan après « Itinéraire » : ' + top)
-    adb(f'shell am start -n {PKG}/.MainActivity')
-    time.sleep(2)
+    note('au premier plan après « Itinéraire » : ' + focus())
+    check(front(), 'retour à LivBNB après l’itinéraire')
 
     # Android 8 à 10 : couper puis rallumer la localisation ne doit pas arrêter l'application
     location(False)
@@ -195,12 +243,13 @@ def main():
     time.sleep(4)
     check(alive() and tracking_service(), 'localisation coupée puis rallumée : application et suivi toujours actifs')
 
+    clear_dialogs()
     adb('shell input keyevent 4')
     time.sleep(3)
-    check(alive() and tracking_service(), 'touche Retour : LivBNB passe en arrière-plan, le suivi continue')
+    check(alive() and tracking_service() and 'MainActivity' not in focus(), 'touche Retour : LivBNB passe en arrière-plan, le suivi continue')
     shot('06-arriere-plan')
-    adb(f'shell am start -n {PKG}/.MainActivity')
-    time.sleep(3)
+    check(front(), 'LivBNB rouvert depuis l’arrière-plan')
+    time.sleep(2)
 
     # mise à jour proposée : APK déposé sur le serveur avec un numéro de version plus élevé
     out = sh('python manage.py bnb_livbnb_apk e2e/livbnb-final-non-signe.apk', 120)
@@ -218,15 +267,20 @@ def main():
     p.js("document.querySelector('[data-update]').click();1")
     time.sleep(4)
     shot('08-autorisation-installation')
+    note('après « Mettre à jour » : ' + focus())
+    clear_dialogs()
     adb('shell input keyevent 4')
     time.sleep(2)
-    adb(f'shell am start -n {PKG}/.MainActivity')
+    check(front(), 'retour à LivBNB après l’autorisation d’installer')
     django("from django.core.files.storage import default_storage as s;s.delete('telechargements/livbnb.json');print('ok')")
 
     p.js('LivBNBNative.openSetup();1')
-    time.sleep(3)
+    check(wait_focus('SetupActivity'), 'écran « Adresse du serveur BNB » ouvert depuis la page')
+    time.sleep(2)
     shot('09-reglage-serveur')
+    clear_dialogs()
     adb('shell input keyevent 4')
+    check(wait_focus('MainActivity'), 'retour à LivBNB depuis le réglage du serveur')
     time.sleep(2)
 
     server(False)
@@ -244,7 +298,8 @@ def main():
     shot('11-retour-du-reseau')
 
     p.js("location.href='/livbnb/?t=hist';1")
-    time.sleep(4)
+    p.wait("location.search.indexOf('hist')>0 && !!document.querySelector('.lvh3')", 40)
+    time.sleep(2)
     shot('12-historique')
     check(alive(), 'application toujours en marche à la fin de l’essai')
 

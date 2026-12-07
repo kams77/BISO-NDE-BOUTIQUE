@@ -16,6 +16,10 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell input keyevent 82
+# pas de fenêtres « … ne répond pas » de l'émulateur par-dessus les captures ; on laisse le lanceur finir de démarrer
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure anr_show_background 0
+sleep 25
 
 # position de l'émulateur : Gombe (Kinshasa), avec de petits déplacements toutes les 5 secondes
 if [ "$API" -ge 30 ]; then adb shell cmd location set-location-enabled true; else

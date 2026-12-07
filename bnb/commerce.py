@@ -325,7 +325,7 @@ def rating(qs):
 # ---------------------------------------------------------------- litiges
 
 def can_dispute(order):
-    if order.status == 'annulee' or order.disputes.filter(status='ouvert').exists():
+    if order.status == 'annulee' or order.disputes.exists():  # une réclamation par commande : la décision du support est définitive
         return False
     if order.status == 'livree':
         return bool(order.delivered_at and now() - order.delivered_at <= timedelta(days=C.DISPUTE_DAYS))

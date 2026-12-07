@@ -1,13 +1,9 @@
-"""Espace boutique : clients, devis, stock et fournisseurs, prix de gros, sur mesure, messages, avis, partage et boost, rapports."""
-import csv
-from collections import defaultdict
-from datetime import datetime, time, timedelta
+"""Espace boutique : clients, devis, stock et fournisseurs, prix de gros, sur mesure, messages, avis, partage et boost, rapports et exports."""
 from decimal import Decimal
 from urllib.parse import quote as urlquote
 
 from django.contrib import messages as flash
-from django.db.models import Count, Max, Q, Sum
-from django.http import HttpResponse
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,8 +11,7 @@ from django.utils import timezone
 from .. import commerce as K
 from .. import constants as C
 from ..access import can_write, shop_view
-from ..models import (Boost, LoyaltyMember, Message, Order, OrderItem, Product, PurchaseOrder, Quote, Review, Sale, SaleItem, Supplier,
-                      Tailoring, Variant)
+from ..models import Boost, LoyaltyMember, Message, Product, PurchaseOrder, Quote, Review, Supplier, Tailoring, Variant
 from ..services import BnbError
 from ..utils import dec, digits, fmt_money, phone9, to_int
 from .shop import back, ctx
@@ -288,47 +283,43 @@ def boost(request, shop):
 
 @shop_view('rapports')
 def rapports(request, shop):
-    days = 30 if request.GET.get('j') == '30' else 14
-    today = timezone.localdate()
-    start = today - timedelta(days=days - 1)
-    since = timezone.make_aware(datetime.combine(start, time.min))
-    orders = list(shop.orders.filter(status='livree', delivered_at__gte=since).prefetch_related('items'))
-    sales = list(shop.sales.filter(created__gte=since).prefetch_related('items'))
-    per = defaultdict(lambda: [Decimal('0'), Decimal('0')])
-    for o in orders:
-        per[timezone.localtime(o.delivered_at).date()][0] += o.total
-    for s in sales:
-        per[timezone.localtime(s.created).date()][1] += s.total
-    series = [(start + timedelta(days=i), per[start + timedelta(days=i)]) for i in range(days)]
-    mx = max([a + b for _, (a, b) in series] + [Decimal('1')])
-    bars = [{'d': d, 'm': a, 'c': b, 't': a + b, 'hm': float(a / mx * 100), 'hc': float(b / mx * 100)} for d, (a, b) in series]
-    if request.GET.get('csv') == '1':
-        resp = HttpResponse(content_type='text/csv; charset=utf-8')
-        resp['Content-Disposition'] = f'attachment; filename="bnb-{shop.id}-ventes-{days}j.csv"'
-        resp.write('﻿')
-        w = csv.writer(resp, delimiter=';')
-        w.writerow(['Date', 'Market (livré)', 'Caisse', 'Total'])
-        for b in bars:
-            w.writerow([b['d'].isoformat(), str(b['m']).replace('.', ','), str(b['c']).replace('.', ','), str(b['t']).replace('.', ',')])
-        return resp
-    top = defaultdict(lambda: {'q': 0, 't': Decimal('0')})
-    for o in orders:
-        for it in o.items.all():
-            top[it.name]['q'] += it.qty
-            top[it.name]['t'] += it.unit_price * it.qty
-    for s in sales:
-        for it in s.items.all():
-            top[it.name]['q'] += it.qty
-            top[it.name]['t'] += it.unit_price * it.qty
-    top = sorted(top.items(), key=lambda x: x[1]['t'], reverse=True)[:10]
-    pays = defaultdict(lambda: Decimal('0'))
-    for o in orders:
-        pays[dict(C.PAY_CHOICES).get(o.pay, o.pay)] += o.total
-    for s in sales:
-        pays['Caisse · ' + dict(C.POS_PAY).get(s.pay, s.pay)] += s.total
-    tot = sum(pays.values()) or Decimal('1')
-    pays = sorted(((k, v, float(v / tot * 100)) for k, v in pays.items()), key=lambda x: x[1], reverse=True)
-    return render(request, 'bnb/shop/rapports.html', ctx(request, shop, bars=bars, days=days, top=top, pays=pays,
-                                                       t_m=sum(b['m'] for b in bars), t_c=sum(b['c'] for b in bars), t_all=sum(b['t'] for b in bars),
-                                                       n_o=len(orders), n_s=len(sales),
-                                                       mx=mx))
+    from .. import exports as X
+    from .. import reports as R
+    from ..services import audit
+    G, u = request.GET, request.user
+    owner = u.role == 'proprietaire'
+    allowed = list(u.shops_allowed())
+    multi = owner and len(allowed) > 1
+    every = multi and G.get('etab') == 'tous'
+    shops = allowed if every else [shop]
+    # export complet des données : propriétaire, tous les forfaits (vos données vous appartiennent)
+    if G.get('donnees') in ('xlsx', 'zip'):
+        if not owner:
+            flash.error(request, 'Seul le propriétaire exporte toutes les données du compte.')
+            return back(request, 'rapports')
+        fmt = G['donnees']
+        audit(u, 'Export complet des données', ', '.join(s.name for s in shops), 'Classeur Excel' if fmt == 'xlsx' else 'Archive ZIP (CSV)')
+        title = f'Données de {shop.account.name}' + ('' if every else f' · {shop.name}')
+        meta = [('Compte', shop.account.name, 'text'), ('Établissements', ', '.join(s.name for s in shops), 'text')]
+        return X.tables_response(R.shop_tables(shops), fmt, f'bnb-{X.slug(shop.account.name if every else shop.name)}-donnees-{timezone.localdate().isoformat()}',
+                                 title, meta)
+    if request.method == 'POST' and request.POST.get('act') == 'resume':
+        f = request.POST.get('freq', '')
+        if f in dict(C.REPORT_FREQ):
+            shop.report_freq = f
+            shop.save(update_fields=['report_freq'])
+            flash.success(request, 'Résumé désactivé.' if not f else f'Résumé envoyé {dict(C.REPORT_FREQ)[f].lower()} au {shop.phone}.')
+        return back(request, 'rapports')
+    if (request.module or {}).get('locked'):
+        return render(request, 'bnb/shop/rapports.html', ctx(request, shop, locked=True))
+    key = G.get('r') if G.get('r') in dict((k, n) for k, n, _ in R.SHOP_REPORTS) else 'ventes'
+    p = R.period(G)
+    rep = R.shop_report(key, shops, p)
+    fmt = G.get('format')
+    if fmt in ('csv', 'xlsx', 'pdf'):
+        return X.report_response(rep, fmt, org=f'{shop.account.name} · Boutique nde Biso')
+    base = p.qs() + ('&etab=tous' if every else '')
+    return render(request, 'bnb/shop/rapports.html', ctx(request, shop, rep=rep, tabs=R.SHOP_REPORTS, key=key, periods=R.PERIODS, p=p,
+                                                       base=base, multi=multi, every=every, chart=R.chart_bars(rep), shown=rep.rows[:300],
+                                                       more=max(0, len(rep.rows) - 300), freqs=C.REPORT_FREQ, owner=owner))
+

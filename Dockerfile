@@ -9,7 +9,7 @@ RUN pip install -r requirements.txt "gunicorn>=22.0" "psycopg[binary]>=3.1"
 
 COPY . .
 RUN useradd --create-home --uid 1000 bnb \
-    && mkdir -p /app/media /app/backups /app/staticfiles \
+    && mkdir -p /app/media /app/prive /app/backups /app/staticfiles \
     && BNB_SECRET_KEY=construction-seulement python manage.py collectstatic --noinput -v0 \
     && chown -R bnb:bnb /app
 USER bnb

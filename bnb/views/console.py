@@ -8,10 +8,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .. import constants as C
+from .. import documents as D
 from .. import services as S
 from .. import vippi
 from ..access import console_view
-from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Plan, PlatformConfig, Report, Shop, User,
+from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Plan, PlatformConfig, Report, Shop, ShopDocument, User,
                       WalletEntry)
 from ..utils import dec, digits, to_int
 
@@ -90,6 +91,16 @@ def late_escrow():
 
 @console_view('boutiques')
 def boutiques(request):
+    if request.method == 'POST' and request.POST.get('act') in ('credit_on', 'credit_off'):
+        s = get_object_or_404(Shop, pk=request.POST.get('id'))
+        if request.user.role != 'super':
+            messages.error(request, 'Seul le super-admin active la vente à crédit.')
+        else:
+            s.credit_on = request.POST['act'] == 'credit_on'
+            s.save(update_fields=['credit_on'])
+            S.audit(request.user, 'Vente à crédit ' + ('activée' if s.credit_on else 'désactivée'), s.name, '')
+            messages.success(request, f'{s.name} : vente à crédit ' + ('activée.' if s.credit_on else 'désactivée.'))
+        return redirect('bnb:console_fiche', sid=s.id)
     if request.method == 'POST':
         s = get_object_or_404(Shop, pk=request.POST.get('id'))
         try:
@@ -128,7 +139,17 @@ def fiche(request, sid):
                                                        delivered=orders.filter(status='livree').aggregate(s=Sum('total'))['s'] or 0,
                                                        n_products=s.products.count(), balance=s.balance(), ref=vippi.shop_ref(s),
                                                        vals={v.step: v for v in s.validations.all()}, steps=C.STEPS, kyc=C.KYC,
-                                                       siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME))
+                                                       siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME,
+                                                       docs=_doc_rows(s), can_docs=request.user.role in C.DOC_VIEW_ROLES,
+                                                       credit_mode=PlatformConfig.cached().credit_mode))
+
+
+def _doc_rows(shop):
+    rows = D.checklist(shop)
+    for r in rows:
+        for d in r['docs']:
+            d.dups = list(D.duplicates(d)[:3])
+    return rows
 
 
 @console_view('validations')
@@ -150,6 +171,10 @@ def validations(request):
             elif act == 'reexam':
                 S.reexamine(s, u)
                 messages.success(request, f'{s.name} : inscription réexaminée.')
+            elif act in ('doc_ok', 'doc_no'):
+                doc = get_object_or_404(ShopDocument, pk=request.POST.get('doc'), account_id=s.account_id)
+                D.review(doc, u, act == 'doc_ok', request.POST.get('note', ''))
+                messages.success(request, f'{doc.kind_name} : ' + ('document conforme.' if act == 'doc_ok' else 'à refaire, la boutique est prévenue.'))
         except S.BnbError as e:
             messages.error(request, str(e))
         return redirect(f"{request.path}?f={request.GET.get('f', '')}")
@@ -160,7 +185,7 @@ def validations(request):
         vals = {v.step: v for v in s.validations.all()}
         cards.append({'s': s, 'cur': cur, 'vals': vals, 'mine': C.STEP_ROLE.get(cur) == u.role, 'checks': S.step_checks(s, cur) if cur else [],
                       'ready': S.step_ready(s, cur) if cur else False, 'signed': any(v.ok and v.user_id == u.id for v in vals.values()),
-                      'ref': vippi.shop_ref(s), 'n_shops': s.account.shops.count()})
+                      'ref': vippi.shop_ref(s), 'n_shops': s.account.shops.count(), 'docs': _doc_rows(s), 'missing': D.missing(s)})
     mine = [c for c in cards if c['mine']]
     f = request.GET.get('f') or ('mine' if mine else 'all')
     steps = [{'k': k, 'n': C.STEP_NAME[k], 'd': C.STEP_DESC[k], 'role': dict(C.ADMIN_ROLES)[C.STEP_ROLE[k]], 'me': C.STEP_ROLE[k] == u.role,
@@ -168,6 +193,7 @@ def validations(request):
     refused = Shop.objects.filter(status='refusee').prefetch_related('validations')
     return render(request, 'bnb/console/validations.html', ctx(request, cards=mine if f == 'mine' else cards, n_mine=len(mine), n_all=len(cards), f=f,
                                                              steps=steps, refused=refused, reasons=C.REJECT_REASONS, step_names=C.STEP_NAME,
+                                                             can_review=u.role in C.DOC_REVIEW_ROLES,
                                                              step_roles={k: dict(C.ADMIN_ROLES)[r] for k, r in C.STEP_ROLE.items()}))
 
 
@@ -262,6 +288,20 @@ def portefeuille(request):
 @console_view('reglages')
 def reglages(request):
     cfg = PlatformConfig.get()
+    if request.method == 'POST' and request.POST.get('act') == 'credit':
+        P = request.POST
+        mode = P.get('credit_mode') if P.get('credit_mode') in dict(C.CREDIT_MODES) else 'off'
+        changed = mode != cfg.credit_mode
+        cfg.credit_mode, cfg.require_2fa_console = mode, P.get('require_2fa') == '1'
+        if cfg.require_2fa_console and not request.user.totp_on:
+            cfg.require_2fa_console = False
+            messages.error(request, 'Activez d’abord la double vérification sur votre propre accès (Sécurité du compte).')
+        cfg.save()
+        if changed:
+            S.audit(request.user, 'Ventes à crédit : ' + dict(C.CREDIT_MODES)[mode].lower(), 'Plateforme', '')
+        S.audit(request.user, 'Sécurité de la Console', 'Plateforme', 'Double vérification ' + ('obligatoire' if cfg.require_2fa_console else 'facultative'))
+        messages.success(request, 'Réglages enregistrés.')
+        return redirect('bnb:console_module', module='reglages')
     if request.method == 'POST':
         P = request.POST
         cfg.rate = max(1, to_int(P.get('rate'), cfg.rate))
@@ -281,7 +321,8 @@ def reglages(request):
         S.audit(request.user, 'Réglages modifiés', 'Plateforme', ', '.join(f'{p.name} {p.commission.normalize()} %' for p in Plan.objects.all()))
         messages.success(request, 'Réglages enregistrés.')
         return redirect('bnb:console_module', module='reglages')
-    return render(request, 'bnb/console/reglages.html', ctx(request, c=cfg, plans=Plan.objects.all()))
+    return render(request, 'bnb/console/reglages.html', ctx(request, c=cfg, plans=Plan.objects.all(), credit_modes=C.CREDIT_MODES,
+                                                          n_credit=Shop.objects.filter(credit_on=True).count()))
 
 
 @console_view('equipe')
@@ -332,4 +373,4 @@ MODULES = {
 from . import console_more as _more  # noqa: E402  (modules ajoutés : ils réutilisent ctx et revenues définis plus haut)
 
 MODULES.update({'finances': _more.finances, 'abonnements': _more.abonnements, 'demos': _more.demos, 'boosts': _more.boosts,
-                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes})
+                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes, 'rapports': _more.rapports})

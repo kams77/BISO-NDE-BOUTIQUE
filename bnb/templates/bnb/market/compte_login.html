@@ -1,0 +1,13 @@
+{% extends 'bnb/base.html' %}{% load bnb %}
+{% block title %}Mon compte · Boutique nde Biso{% endblock %}
+{% block bodyclass %}dmv{% endblock %}
+{% block body %}
+<div class="dmpage cwpage lgpage"><header class="cwtop"><a class="dmlogo" href="{% url 'bnb:market' %}" aria-label="Retour au Market">{% logo %}<span>Boutique nde Biso</span></a><span></span><span class="dmhelp"><span>Besoin d’aide ?</span><a class="num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></span></header>
+<section class="lgwrap"><div class="cwcard lgcard"><p class="cweye">Compte client</p>
+<h1>Retrouvez <em>vos achats</em></h1>
+<p class="cwlede">Commandes, adresses, favoris, points de fidélité et garanties, sur tous vos téléphones. Pas de mot de passe : un code arrive par SMS ou WhatsApp.</p>
+{% if ok %}<form method="post" class="lgform">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><label class="dmf">Votre numéro de téléphone<input name="phone" inputmode="tel" autocomplete="tel" placeholder="+243 81 234 56 78" required autofocus></label>
+<button class="dmcta">Recevoir mon code{% icon 'chev' %}</button></form>
+<p class="lgalt small">Commander reste possible sans compte. <a class="link" href="{% url 'bnb:confidentialite' %}">Vos données personnelles</a></p>
+{% else %}<p class="lgalt">Les comptes clients ouvrent dès que l’envoi de SMS ou WhatsApp est branché. En attendant, suivez vos commandes avec votre numéro : <a class="link" href="{% url 'bnb:track' %}">Suivre une commande</a>.</p>{% endif %}</div></section></div>
+{% endblock %}

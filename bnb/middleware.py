@@ -41,8 +41,27 @@ class SecurityHeadersMiddleware:
         response = self.get_response(request)
         if request.path.startswith('/django-admin/'):
             return response  # l'administration technique garde ses propres règles
-        response.headers.setdefault('Content-Security-Policy', self.csp)
+        ctype = response.headers.get('Content-Type', '')
+        if ctype.startswith('text/html') or ctype.startswith('image/svg'):  # un PDF ou une image garde ses propres règles
+            response.headers.setdefault('Content-Security-Policy', self.csp)
         # la position GPS est demandée par les pages BNB elles-mêmes (livreur, boutique, adresse de livraison)
         response.headers.setdefault('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(), usb=()')
         response.headers.setdefault('Cross-Origin-Opener-Policy', 'same-origin')
+        return response
+
+
+class DeviceMiddleware:
+    """Note la dernière activité de l'appareil connecté (liste « Appareils connectés » de Sécurité du compte)."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        user = getattr(request, 'user', None)
+        if user is not None and user.is_authenticated and not request.path.startswith('/static/'):
+            try:
+                from .security import touch
+                touch(request)
+            except Exception:  # la page passe avant la statistique
+                pass
         return response

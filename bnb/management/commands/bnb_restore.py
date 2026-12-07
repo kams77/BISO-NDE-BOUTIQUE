@@ -11,7 +11,7 @@ from bnb.models import Shop
 
 
 class Command(BaseCommand):
-    help = 'Restaure base et photos depuis un fichier bnb-….zip. La base doit être vide (sinon --force).'
+    help = 'Restaure base, photos et documents chiffrés depuis un fichier bnb-….zip. La base doit être vide (sinon --force).'
 
     def add_arguments(self, parser):
         parser.add_argument('fichier')
@@ -34,14 +34,22 @@ class Command(BaseCommand):
                 call_command('loaddata', tmp, verbosity=0)
             finally:
                 os.remove(tmp)
-            media = Path(settings.MEDIA_ROOT).resolve()
-            n = 0
-            for name in z.namelist():
-                if name.startswith('media/') and not name.endswith('/'):
-                    dest = (media / name[6:]).resolve()
-                    if media not in dest.parents:  # chemin piégé (« ../ ») : ignoré
-                        continue
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    dest.write_bytes(z.read(name))
-                    n += 1
-        self.stdout.write(self.style.SUCCESS(f'Sauvegarde restaurée : {src.name} ({n} photo(s)).'))
+            n = self._extract(z, 'media/', Path(settings.MEDIA_ROOT))
+            d = self._extract(z, 'prive/', Path(settings.PRIVATE_ROOT))
+        self.stdout.write(self.style.SUCCESS(f'Sauvegarde restaurée : {src.name} ({n} photo(s), {d} document(s) chiffré(s)).'))
+        if d:
+            self.stdout.write('Les documents se lisent avec la même clé qu’au moment de la sauvegarde (BNB_DOCS_KEY).')
+
+    @staticmethod
+    def _extract(z, prefix, folder):
+        root = folder.resolve()
+        n = 0
+        for name in z.namelist():
+            if name.startswith(prefix) and not name.endswith('/'):
+                dest = (root / name[len(prefix):]).resolve()
+                if root not in dest.parents:  # chemin piégé (« ../ ») : ignoré
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(z.read(name))
+                n += 1
+        return n

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import console, livbnb, market, shop
+from .views import compte, console, docs, gestion, livbnb, market, securite, shop
 
 app_name = 'bnb'
 
@@ -21,8 +21,17 @@ urlpatterns = [
     path('suivi/<str:oid>/avis/', market.track_review, name='track_review'),
     path('suivi/<str:oid>/reclamation/', market.track_dispute, name='track_dispute'),
     path('demo/', market.demo, name='demo'),
+    path('confidentialite/', market.privacy, name='confidentialite'),
     path('creer/', market.register, name='register'),
     path('connexion/', market.login_view, name='login'),
+    path('connexion/code/', securite.login_code, name='login_code'),
+    path('securite/', securite.page, name='securite'),
+    # Comptes clients
+    path('compte/', compte.home, name='compte'),
+    path('compte/code/', compte.code, name='compte_code'),
+    path('compte/deconnexion/', compte.sign_out, name='compte_logout'),
+    path('compte/donnees/', compte.donnees, name='compte_donnees'),
+    path('compte/favori/<str:pid>/', compte.favori, name='compte_favori'),
     path('deconnexion/', market.logout_view, name='logout'),
     path('mot-de-passe/', market.password_view, name='password'),
     path('livbnb.webmanifest', market.manifest, name='manifest'),
@@ -34,10 +43,12 @@ urlpatterns = [
     path('boutique/articles/<str:pid>/', shop.article_edit, name='shop_article'),
     path('boutique/ticket/<str:sid>/', shop.receipt, name='shop_receipt'),
     path('boutique/commandes/<str:oid>/livraison/', shop.shop_liv, name='shop_liv'),
+    path('boutique/caisse/sync/', gestion.caisse_sync, name='caisse_sync'),
     path('boutique/<str:module>/', shop.module, name='shop_module'),
     # Console BNB
     path('console/', console.home, name='console'),
     path('console/boutiques/<str:sid>/', console.fiche, name='console_fiche'),
+    path('console/documents/<str:did>/', docs.console_document, name='console_doc'),
     path('console/<str:module>/', console.module, name='console_module'),
     # LivBNB
     path('livbnb/', livbnb.page, name='livbnb'),

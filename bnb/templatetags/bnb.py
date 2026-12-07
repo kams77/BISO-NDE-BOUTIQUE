@@ -94,7 +94,7 @@ def ostc(v):
 
 @register.filter
 def payname(v):
-    return dict(C.PAY_CHOICES).get(v, dict(C.POS_PAY).get(v, v))
+    return dict(C.PAY_CHOICES).get(v, dict(C.POS_PAY_ALL).get(v, v))
 
 
 @register.filter
@@ -251,3 +251,29 @@ def shopmap(shop):
     p = geo.shop_ll(shop)
     data = {'id': 'shop-' + shop.id, 'kind': 'fleet', 'agents': [], 'missions': [], 'shops': [geo._pt(p, shop.name, shop.commune)]}
     return _mapdiv(data, 'lmap-shop', 'Emplacement de ' + shop.name, '')
+
+
+@register.filter
+def rfmt(v, kind):
+    """Valeur d'un rapport mise en forme selon sa colonne (argent, nombre, %, date…)."""
+    from ..exports import fmt
+    return fmt(v, kind)
+
+
+@register.filter
+def kindat(cols, i):
+    try:
+        return cols[int(i)][1]
+    except (IndexError, ValueError, TypeError):
+        return 'text'
+
+
+@register.filter
+def pairs(s):
+    """'a:Libellé A|b:Libellé B' → [('a', 'Libellé A'), ('b', 'Libellé B')] (onglets écrits dans le gabarit)."""
+    return [tuple(x.split(':', 1)) for x in str(s).split('|') if ':' in x]
+
+
+@register.filter
+def catname(k):
+    return {c[0]: c[1] for c in C.ALLCATS if c[0]}.get(k, k)

@@ -3,7 +3,7 @@
 {% block main %}
 <section class="mk-sec"><div class="mk-in narrow">
 <div class="mk-sh"><h2>Créer ma boutique</h2><p>Votre boutique est vérifiée par l’équipe BNB en trois étapes (modération, finance, administration), puis elle apparaît sur le Market. Le premier mois est offert.</p></div>
-<form method="post" class="form box">{% csrf_token %}
+<form method="post" class="form box" enctype="multipart/form-data">{% csrf_token %}
 <h3>Votre boutique</h3>
 <div class="grid2"><label class="f">Nom de la boutique<input name="name" value="{{ d.name|default:'' }}" required></label><label class="f">Commune<select name="commune">{% for c in communes %}<option{% if d.commune == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label></div>
 <label class="f">Secteur<select name="sector">{% for s in sectors %}<option value="{{ s.0 }}"{% if d.sector == s.0 %} selected{% endif %}>{{ s.1 }}</option>{% endfor %}</select></label>
@@ -15,7 +15,10 @@
 <h3>Responsable et connexion</h3>
 <div class="grid2"><label class="f">Nom du responsable<input name="owner" value="{{ d.owner|default:'' }}" required></label><label class="f">Téléphone (identifiant de connexion)<input name="phone" value="{{ d.phone|default:'' }}" inputmode="tel" required></label></div>
 <div class="grid2"><label class="f">Mot de passe (8 caractères au moins)<input type="password" name="password" autocomplete="new-password" required></label><label class="f">Confirmer le mot de passe<input type="password" name="password2" autocomplete="new-password" required></label></div>
-<p class="mut small">Documents vérifiés par BNB : {% for k, n in kyc %}{{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}. Préparez-les : l’équipe BNB vous appelle.</p>
+<h3>Documents de l’entreprise</h3>
+<p class="docsafe small">{% icon 'shield' %}<span>Vos documents sont <b>chiffrés dès l’envoi</b>. Seule l’équipe de validation BNB peut les ouvrir, et chaque consultation est enregistrée. Vous pouvez aussi les joindre plus tard dans votre Espace boutique, rubrique Documents légaux.</span></p>
+<div class="docgrid">{% for k, n, sc, req in doc_kinds %}<label class="f docf"><span>{{ n }}{% if req %} <em class="pill warn">exigé</em>{% endif %}</span><input type="file" name="doc_{{ k }}" accept="{{ doc_accept }}"{% if k == 'autre' %} multiple{% endif %}></label>{% endfor %}</div>
+<p class="mut small">{{ doc_formats }}. Une photo nette prise au téléphone convient.</p>
 <button class="btn hot wide">Créer ma boutique</button></form>
 </div></section>
 {% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<div class="oh noprint"><a class="btn sm" href="{% url 'bnb:shop_module' 'cloture' %}">Retour</a><button class="btn sm pri" type="button" data-print>Imprimer</button></div>
+<article class="box devisp"><h2>Rapport de caisse {% if s.closed_at %}(Z){% else %}(en cours){% endif %}</h2>
+<p class="small">{{ shop.name }} · {{ shop.commune }} · ouverte le {{ s.opened_at|fdt }} par {{ s.opened_by }}{% if s.closed_at %} · clôturée le {{ s.closed_at|fdt }} par {{ s.closed_by }}{% endif %}</p>
+<table class="dvt"><tbody>
+<tr><td>Tickets</td><td class="num">{{ t.tickets }}</td></tr>
+<tr><td>Fond de caisse</td><td class="num">{{ t.fond|money }}</td></tr>
+<tr><td>Ventes en espèces</td><td class="num">{{ t.especes|money }}</td></tr>
+<tr><td>Ventes Mobile Money</td><td class="num">{{ t.mobile|money }}</td></tr>
+<tr><td>Ventes par carte</td><td class="num">{{ t.carte|money }}</td></tr>
+<tr><td>Ventes à crédit</td><td class="num">{{ t.credit|money }}</td></tr>
+<tr><td>Payé avec des avoirs</td><td class="num">{{ t.avoirs|money }}</td></tr>
+<tr><td>Remises accordées</td><td class="num">{{ t.remises|money }}</td></tr>
+<tr><td>Crédits remboursés en espèces</td><td class="num">{{ t.credit_especes|money }}</td></tr>
+<tr><td>Crédits remboursés autrement</td><td class="num">{{ t.credit_mobile|money }}</td></tr>
+<tr><td>Dépenses payées en espèces</td><td class="num">−{{ t.depenses_especes|money }}</td></tr>
+<tr><td>Retours remboursés en espèces</td><td class="num">−{{ t.retours_especes|money }}</td></tr>
+<tr><td>Retours en avoir</td><td class="num">{{ t.retours_avoir|money }}</td></tr>
+<tr><td><b>Argent attendu dans le tiroir</b></td><td class="num"><b>{{ t.attendu|money }}</b></td></tr>
+{% if s.closed_at %}<tr><td><b>Argent compté</b></td><td class="num"><b>{{ s.counted|money }}</b></td></tr><tr><td><b>Écart</b></td><td class="num"><b>{{ s.diff|money }}</b></td></tr>{% endif %}
+</tbody></table>
+{% if s.note %}<p class="small"><b>Explication :</b> {{ s.note }}</p>{% endif %}
+{% if expenses %}<h3>Dépenses de la journée</h3><table class="dvt"><tbody>{% for e in expenses %}<tr><td>{{ e.label }} <span class="mut small">{{ e.get_cat_display }}</span></td><td class="num">{{ e.amount|money }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</article>
+{% endblock %}

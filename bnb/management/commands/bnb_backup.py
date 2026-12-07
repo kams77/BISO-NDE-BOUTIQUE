@@ -1,4 +1,5 @@
-"""Sauvegarde complète : base de données (JSON, valable pour SQLite, MySQL et PostgreSQL) et photos, dans un seul fichier zip."""
+"""Sauvegarde complète : base de données (JSON, valable pour SQLite, MySQL et PostgreSQL), photos et documents chiffrés,
+dans un seul fichier zip. La clé des documents (BNB_DOCS_KEY) n'y est jamais : gardez-la à part."""
 import os
 import tempfile
 import zipfile
@@ -25,7 +26,7 @@ class Command(BaseCommand):
         try:
             call_command('dumpdata', natural_foreign=True, natural_primary=True, output=tmp, verbosity=0,
                          exclude=['contenttypes', 'auth.permission', 'sessions', 'admin.logentry'])
-            n_media = 0
+            n_media = n_docs = 0
             with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as z:
                 z.write(tmp, 'base.json')
                 media = Path(settings.MEDIA_ROOT)
@@ -34,10 +35,15 @@ class Command(BaseCommand):
                         if f.is_file():
                             z.write(f, 'media/' + f.relative_to(media).as_posix())
                             n_media += 1
+                prive = Path(settings.PRIVATE_ROOT) / 'documents'
+                if prive.exists():  # documents des établissements : copiés tels quels, donc toujours chiffrés
+                    for f in prive.rglob('*.bnbx'):
+                        z.write(f, 'prive/documents/' + f.relative_to(prive).as_posix())
+                        n_docs += 1
         finally:
             os.remove(tmp)
         old = sorted(folder.glob('bnb-*.zip'))[:-max(1, o['keep'])]
         for f in old:
             f.unlink()
         size = target.stat().st_size / 1024 / 1024
-        self.stdout.write(self.style.SUCCESS(f'Sauvegarde : {target} ({size:.1f} Mo, {n_media} photo(s)). {len(old)} ancienne(s) supprimée(s).'))
+        self.stdout.write(self.style.SUCCESS(f'Sauvegarde : {target} ({size:.1f} Mo, {n_media} photo(s), {n_docs} document(s) chiffré(s)). {len(old)} ancienne(s) supprimée(s).'))

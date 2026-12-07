@@ -9,6 +9,18 @@ def _defaults(sender, **kwargs):
     PlatformConfig.get()
 
 
+def _check_docs_key(app_configs, **kwargs):
+    """Avertit si les documents sont chiffrés avec une clé dérivée de BNB_SECRET_KEY en production."""
+    from django.conf import settings
+    from django.core.checks import Warning
+    from . import vault
+    if settings.DEBUG or not vault.using_derived_key():
+        return []
+    return [Warning('BNB_DOCS_KEY absente : les documents des établissements sont chiffrés avec une clé dérivée de BNB_SECRET_KEY.',
+                    hint='Créez une clé avec « python manage.py bnb_cle_documents », placez-la dans .env et gardez-en une copie hors du serveur.',
+                    id='bnb.W001')]
+
+
 class BnbConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'bnb'
@@ -16,3 +28,6 @@ class BnbConfig(AppConfig):
 
     def ready(self):
         post_migrate.connect(_defaults, sender=self)
+        from django.core.checks import register
+        register(_check_docs_key, 'security')
+        from . import signals  # noqa: F401  (fichiers chiffrés supprimés avec leur document)

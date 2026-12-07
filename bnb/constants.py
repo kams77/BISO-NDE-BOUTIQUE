@@ -53,6 +53,7 @@ SHOP_STATUS = [('attente', 'En attente de validation'), ('active', 'Active'), ('
 ORDER_STATUS = [('nouvelle', 'Nouvelle'), ('confirmee', 'Confirmée'), ('expediee', 'Expédiée'), ('livree', 'Livrée'), ('annulee', 'Annulée')]
 PAY_CHOICES = [('mobile', 'Mobile Money via Vippi'), ('livraison', 'Paiement à la livraison'), ('retrait', 'Retrait et paiement en boutique')]
 POS_PAY = [('especes', 'Espèces'), ('mobile', 'Mobile Money'), ('carte', 'Carte bancaire')]
+POS_PAY_ALL = POS_PAY + [('credit', 'Crédit (à payer plus tard)'), ('avoir', 'Avoir')]
 LIV_STATES = [('', '—'), ('aucun', 'Aucun livreur'), ('proposee', 'Proposée'), ('acceptee', 'Acceptée'), ('enroute', 'En route'), ('recue', 'Reçue par le client'), ('validee', 'Validée')]
 ACTIVE_LIV = ('proposee', 'acceptee', 'enroute', 'recue')
 OFFER_SECONDS = 180          # une mission proposée passe au livreur suivant après 3 minutes
@@ -98,8 +99,13 @@ SHOP_MODULES = [
     ('devis', 'Devis', 'file', 'Pilotage', None, ('quincaillerie', 'electro'), ALL_SHOP_ROLES),
     ('clients', 'Clients', 'heart', 'Pilotage', 'pro', None, MGR),
     ('caisse', 'Caisse', 'till', 'Pilotage', None, None, ALL_SHOP_ROLES),
+    ('cloture', 'Clôture de caisse', 'wallet', 'Pilotage', None, None, ALL_SHOP_ROLES),
+    ('credits', 'Ventes à crédit', 'brief', 'Pilotage', None, None, ALL_SHOP_ROLES),
+    ('retours', 'Retours et échanges', 'swap', 'Pilotage', None, None, ALL_SHOP_ROLES),
     ('articles', 'Articles et stock', 'tag', 'Catalogue', None, None, ALL_SHOP_ROLES),
     ('transferts', 'Transferts de stock', 'swap', 'Catalogue', 'pro', None, MGR),
+    ('inventaire', 'Inventaire', 'layers', 'Catalogue', None, None, MGR),
+    ('promos', 'Promotions', 'bolt', 'Catalogue', None, None, MGR),
     ('appro', 'Stock et fournisseurs', 'truck', 'Catalogue', None, ('quincaillerie', 'depot', 'electro'), MGR),
     ('gros', 'Prix de gros', 'layers', 'Catalogue', None, ('grossiste', 'quincaillerie', 'electro'), MGR),
     ('surmesure', 'Sur mesure', 'scissors', 'Catalogue', None, ('atelier',), ALL_SHOP_ROLES),
@@ -113,16 +119,19 @@ SHOP_MODULES = [
     ('livreurs', 'Livreurs', 'truck', 'Gestion', None, None, MGR),
     ('equipe', 'Équipe', 'team', 'Gestion', None, None, MGR),
     ('rapports', 'Rapports', 'chart', 'Gestion', 'pro', None, MGR),
+    ('factures', 'Factures normalisées', 'file', 'Gestion', None, None, MGR),
     ('forfait', 'Mon forfait', 'crown', 'Gestion', None, None, ('proprietaire',)),
+    ('documents', 'Documents légaux', 'folder', 'Gestion', None, None, ('proprietaire',)),
     ('parametres', 'Paramètres', 'sliders', 'Gestion', None, None, MGR),
 ]
-DEPOT_HIDE = ('caisse', 'commandes', 'fidelite', 'livreurs', 'sav', 'devis', 'clients', 'gros', 'surmesure', 'messages', 'avis', 'boost',
+DEPOT_HIDE = ('caisse', 'cloture', 'credits', 'retours', 'promos', 'factures', 'commandes', 'fidelite', 'livreurs', 'sav', 'devis', 'clients', 'gros', 'surmesure', 'messages', 'avis', 'boost',
               'rapports')
 
 # Modules de la Console : (clé, nom, icône, groupe, rôles)
 CONSOLE_MODULES = [
     ('apercu', 'Vue d’ensemble', 'home', 'Pilotage', ('super', 'finance', 'moderation', 'support')),
     ('finances', 'Finances', 'chart', 'Pilotage', ('super', 'finance')),
+    ('rapports', 'Rapports et exports', 'file', 'Pilotage', ('super', 'finance')),
     ('boutiques', 'Boutiques', 'store', 'Boutiques', ('super', 'moderation', 'support')),
     ('validations', 'Validations', 'shield', 'Boutiques', ('super', 'moderation', 'finance')),
     ('abonnements', 'Abonnements', 'crown', 'Boutiques', ('super', 'finance')),
@@ -188,3 +197,64 @@ DPLAN = {'1': 'essentiel', '2-3': 'pro', '4-15': 'entreprise', '15+': 'entrepris
 COUNTRIES = [('CD', 'République démocratique du Congo', '+243'), ('CG', 'République du Congo', '+242'), ('AO', 'Angola', '+244'),
              ('BI', 'Burundi', '+257'), ('RW', 'Rwanda', '+250'), ('UG', 'Ouganda', '+256'), ('CM', 'Cameroun', '+237'),
              ('CI', 'Côte d’Ivoire', '+225'), ('SN', 'Sénégal', '+221'), ('BE', 'Belgique', '+32'), ('FR', 'France', '+33')]
+
+
+# ---------------------------------------------------------------- documents des établissements (chiffrés)
+# (clé, nom, portée : « compte » = commun aux établissements, « etab » = propre à un établissement)
+DOC_KINDS = [
+    ('piece', 'Pièce d’identité du responsable', 'compte'),
+    ('rccm', 'RCCM (registre du commerce)', 'compte'),
+    ('idnat', 'Identification nationale (Id. Nat.)', 'compte'),
+    ('nif', 'Numéro d’impôt (NIF)', 'compte'),
+    ('patente', 'Patente ou autorisation d’exploitation', 'etab'),
+    ('local', 'Bail ou titre du local', 'etab'),
+    ('devanture', 'Photo de la devanture', 'etab'),
+    ('autre', 'Autre document', 'compte'),
+]
+DOC_NAME = {k: n for k, n, _ in DOC_KINDS}
+DOC_SCOPE = {k: sc for k, _, sc in DOC_KINDS}
+KYC_DOCS = ('piece', 'rccm', 'idnat', 'nif')  # documents exigés pour la validation (contrôles de la modération)
+DOC_STATUS = [('attente', 'À vérifier'), ('ok', 'Conforme'), ('refaire', 'À refaire'), ('remplace', 'Remplacé')]
+DOC_CLASS = {'attente': 'warn', 'ok': 'ok', 'refaire': 'bad', 'remplace': ''}
+DOC_VIEW_ROLES = ('super', 'moderation', 'finance')  # équipe de validation : seule à pouvoir ouvrir les documents
+DOC_REVIEW_ROLES = ('super', 'moderation')
+DOC_MAX_MB = 10
+DOC_FORMATS = 'PDF, JPG, PNG, WEBP, HEIC, Word (DOC, DOCX) ou ODT · 10 Mo au plus'
+DOC_ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx,.odt,application/pdf,image/jpeg,image/png,image/webp,image/heic'
+
+# Résumé des ventes envoyé au propriétaire (commande bnb_resumes, lancée chaque jour)
+REPORT_FREQ = [('', 'Jamais'), ('jour', 'Chaque matin (ventes de la veille)'), ('semaine', 'Chaque lundi (semaine écoulée)')]
+
+
+# ---------------------------------------------------------------- ventes à crédit (désactivées par défaut)
+CREDIT_MODES = [('off', 'Désactivées pour toutes les boutiques'), ('choisies', 'Activées pour les boutiques choisies'),
+                ('toutes', 'Activées pour toutes les boutiques')]
+DEBT_STATUS = [('ouvert', 'À payer'), ('solde', 'Soldé'), ('annule', 'Annulé')]
+
+# ---------------------------------------------------------------- caisse : clôture et dépenses
+EXPENSE_CATS = [('transport', 'Transport'), ('electricite', 'Électricité'), ('carburant', 'Carburant du groupe'), ('loyer', 'Loyer'),
+                ('salaires', 'Salaires et primes'), ('fournitures', 'Fournitures et emballages'), ('taxes', 'Taxes et frais'),
+                ('communication', 'Crédit téléphone et Internet'), ('autre', 'Autre')]
+EXPENSE_PAY = [('especes', 'Espèces (sortie de caisse)'), ('mobile', 'Mobile Money'), ('banque', 'Banque')]
+CASH_ALERT = 5  # écart de caisse (en $) à partir duquel le propriétaire est prévenu
+
+# ---------------------------------------------------------------- inventaire
+ADJUST_REASONS = [('casse', 'Casse ou abîmé'), ('vol', 'Vol'), ('perte', 'Perte'), ('perime', 'Périmé'), ('erreur', 'Erreur de saisie'),
+                  ('inventaire', 'Écart d’inventaire'), ('retour_fournisseur', 'Retour au fournisseur'), ('don', 'Don ou échantillon'),
+                  ('trouve', 'Retrouvé')]
+
+# ---------------------------------------------------------------- retours et avoirs
+RETURN_REASONS = ['Taille ou modèle à échanger', 'Article défectueux', 'Ne correspond pas à la description', 'Client a changé d’avis', 'Autre']
+RETURN_KINDS = [('avoir', 'Avoir (bon d’achat)'), ('especes', 'Remboursé en espèces'), ('mobile', 'Remboursé par Mobile Money'),
+                ('echange', 'Échange immédiat')]
+AVOIR_DAYS = 180
+
+# ---------------------------------------------------------------- promotions
+PROMO_KINDS = [('pct', 'Pourcentage'), ('montant', 'Montant par article'), ('lot', 'Lot (X achetés, Y offerts)')]
+PROMO_CHANNELS = [('tous', 'Market et caisse'), ('market', 'Market seulement'), ('caisse', 'Caisse seulement')]
+
+# ---------------------------------------------------------------- factures normalisées (DGI)
+INVOICE_MODES = [('', 'Non assujetti à la TVA : tickets simples'), ('edef', 'Normalisation sur e-DEF (saisie des références DEF)'),
+                 ('api', 'Connecteur SFE homologué (automatique, à configurer)')]
+INVOICE_STATUS = [('a_normaliser', 'À normaliser'), ('normalisee', 'Normalisée'), ('annulee', 'Annulée')]
+TVA_RATE = 16

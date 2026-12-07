@@ -125,8 +125,10 @@ def _order_num(k=None):
     return num
 
 
-def place_orders(lines, customer, pay, operator=''):
-    """Crée une commande par boutique. lines : [(variant_id, quantité)]. Prix et stock recalculés ici."""
+def place_orders(lines, customer, pay, operator='', promo_code=''):
+    """Crée une commande par boutique. lines : [(variant_id, quantité)]. Prix (promotions comprises) et stock recalculés ici.
+    promo_code : code promo d'une des boutiques du panier, appliqué à sa commande."""
+    from . import promos
     name, phone = customer.get('name', '').strip(), customer.get('phone', '').strip()
     commune, addr = customer.get('commune', ''), customer.get('addr', '').strip()
     if not name or len(digits(phone)) < 9:
@@ -144,7 +146,8 @@ def place_orders(lines, customer, pay, operator=''):
             want[int(vid)] = want.get(int(vid), 0) + q
     if not want:
         raise BnbError('Votre panier est vide.')
-    orders = []
+    orders, code_used = [], False
+    promo_code = (promo_code or '').strip()
     with transaction.atomic():
         vs = {v.id: v for v in Variant.objects.select_for_update().select_related('product__shop__account__plan').filter(id__in=want)}
         groups = {}
@@ -171,22 +174,41 @@ def place_orders(lines, customer, pay, operator=''):
                 o.dest_lat, o.dest_lng = pos
             _hist(o, 'nouvelle')
             total = Decimal('0')
-            rows = []
+            rows, auto = [], []
             for v, q in items:
                 if q > v.qty:
                     raise BnbError(f'Stock insuffisant : {v.product.name} ({v.label}).')
-                u = v.product.unit_price(v, q)
+                u, lp, plabel, pr = promos.line_price(v.product, v, q, 'market')
                 total += u * q
-                rows.append((v, q, u))
-            o.total = r2(total)
+                rows.append((v, q, u, lp, plabel))
+                if pr:
+                    auto.append((pr, (lp - u) * q))
+            pcode, pdisc = None, Decimal('0')
+            if promo_code and not code_used:
+                from .models import Promo
+                if Promo.objects.filter(shop=shop, code__iexact=promo_code).exists():
+                    try:
+                        pcode, pdisc = promos.code_discount(shop, promo_code, [(v.product, u * q) for v, q, u, *_ in rows], 'market')
+                    except promos.PromoError as e:
+                        raise BnbError(str(e))
+                    code_used = True
+            o.discount, o.promo_code = r2(pdisc), pcode.code if pcode else ''
+            o.total = r2(total - pdisc)
             if pay == 'mobile':
                 r = vippi.charge(o)
                 o.paid, o.vippi_ref = True, r['ref']
             o.save()
-            for v, q, u in rows:
-                OrderItem.objects.create(order=o, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u)
+            for v, q, u, lp, plabel in rows:
+                OrderItem.objects.create(order=o, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u,
+                                         list_price=lp, promo=plabel[:80])
                 Variant.objects.filter(pk=v.pk).update(qty=F('qty') - q)
+            for pr, given in auto:
+                promos.record(pr, given)
+            if pcode:
+                promos.record(pcode, pdisc)
             orders.append(o)
+        if promo_code and not code_used:
+            raise BnbError(f'Code promo « {promo_code.upper()} » inconnu pour les boutiques de ce panier.')
     for o in orders:
         if o.pay == 'mobile':
             dispatch(o)
@@ -297,6 +319,8 @@ def _settle(o):
         if pts and len(digits(o.customer_phone)) >= 9:
             ly_apply(acct, o.customer_phone, o.customer_name, gain=pts, ref='Commande ' + o.num, shop=o.shop)
             o.loyalty_points = pts
+    from . import fiscal
+    fiscal.issue(o.shop, order=o)
 
 
 # ---------------------------------------------------------------- LivBNB
@@ -411,10 +435,17 @@ def ly_apply(acct, phone, name='', gain=0, use=0, adj=0, ref='', note='', shop=N
 
 # ---------------------------------------------------------------- caisse
 
-def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None, serials=None):
+def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None, serials=None, promo_code='', avoir_code='',
+             offline_uid=None, offline_at=None):
+    """Vente en caisse. Prix (promotions comprises), stock, fidélité, code promo et avoir sont calculés ici.
+    offline_uid : vente faite hors connexion et envoyée plus tard (le stock peut alors passer sous zéro)."""
+    from . import fiscal, promos
+    from .models import StoreCredit
     serials = serials or {}
-    if pay not in dict(C.POS_PAY):
+    if pay not in dict(C.POS_PAY_ALL) or pay == 'avoir':
         raise BnbError('Choisissez le moyen de paiement.')
+    if pay == 'credit' and not shop.credit_active():
+        raise BnbError('La vente à crédit n’est pas activée pour cet établissement.')
     want = {}
     for vid, q in lines:
         q = int(q)
@@ -422,40 +453,68 @@ def pos_sale(shop, lines, pay, client='', phone='', use_points=False, user=None,
             want[int(vid)] = want.get(int(vid), 0) + q
     if not want:
         raise BnbError('Le ticket est vide.')
+    if offline_uid and Sale.objects.filter(offline_uid=offline_uid).exists():
+        return Sale.objects.get(offline_uid=offline_uid)  # déjà reçue : renvoyer la même vente
     acct = shop.account
     with transaction.atomic():
-        vs = {v.id: v for v in Variant.objects.select_for_update().select_related('product').filter(id__in=want, product__shop=shop)}
-        rows, gross = [], Decimal('0')
+        vs = {v.id: v for v in Variant.objects.select_for_update().select_related('product__shop').filter(id__in=want, product__shop=shop)}
+        rows, gross, auto = [], Decimal('0'), []
         for vid, q in want.items():
             v = vs.get(vid)
             if not v:
                 raise BnbError('Article introuvable dans cet établissement.')
-            if q > v.qty:
+            if q > v.qty and not offline_uid:
                 raise BnbError(f'Stock insuffisant : {v.product.name} ({v.label}).')
-            u = v.product.unit_price(v, q)
+            u, lp, plabel, pr = promos.line_price(v.product, v, q, 'caisse')
             sn = split_serials(serials.get(vid, ''))
             if v.product.serial_tracked:
                 check_serials(shop, v.product, sn, q)
-            rows.append((v, q, u, sn[:q]))
+            rows.append((v, q, u, sn[:q], lp, plabel))
             gross += u * q
+            if pr:
+                auto.append((pr, (lp - u) * q))
         gross = r2(gross)
-        ly = acct.loyalty_on() and len(phone9(phone)) >= 9
+        keep_phone = len(phone9(phone)) >= 9
+        ly = acct.loyalty_on() and keep_phone
         used, disc = 0, Decimal('0')
         if ly and use_points:
             m = ly_member(acct, phone)
             if m:
                 used, disc = ly_redeem(acct, m.points, gross)
-        total = r2(gross - disc)
+        try:
+            pcode, pdisc = promos.code_discount(shop, promo_code, [(v.product, u * q) for v, q, u, *_ in rows], 'caisse')
+        except promos.PromoError as e:
+            raise BnbError(str(e))
+        pdisc = min(pdisc, gross - disc)
+        total = r2(gross - disc - pdisc)
+        credit_used, avoir = Decimal('0'), None
+        if avoir_code.strip():
+            if pay == 'credit':
+                raise BnbError('Un avoir ne se combine pas avec une vente à crédit.')
+            avoir = StoreCredit.objects.select_for_update().filter(code__iexact=avoir_code.strip(), account=acct).first()
+            if not avoir or not avoir.usable:
+                raise BnbError(f'Avoir « {avoir_code.strip().upper()} » inconnu, épuisé ou expiré.')
+            credit_used = min(avoir.balance, total)
+            avoir.balance -= credit_used
+            avoir.save(update_fields=['balance'])
         gain = int(math.floor(total * acct.ly_per)) if ly else 0
-        sale = Sale.objects.create(shop=shop, pay=pay, total=total, gross=gross, discount=disc, client=client.strip()[:160],
-                                   phone=phone.strip()[:40] if ly else '', ly_gain=gain, ly_used=used, seller=user)
-        for v, q, u, sn in rows:
+        when = offline_at or now()
+        sale = Sale.objects.create(shop=shop, pay='avoir' if avoir and credit_used == total else pay, total=total, gross=gross, discount=disc,
+                                   client=client.strip()[:160], phone=phone.strip()[:40] if (ly or pay == 'credit' or avoir) else '',
+                                   ly_gain=gain, ly_used=used, seller=user, created=when, promo_code=pcode.code if pcode else '',
+                                   promo_discount=pdisc, avoir_code=avoir.code if avoir else '', avoir_amount=credit_used, offline_uid=offline_uid)
+        for v, q, u, sn, lp, plabel in rows:
             it = SaleItem.objects.create(sale=sale, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u,
-                                         serials='\n'.join(sn))
+                                         serials='\n'.join(sn), list_price=lp, promo=plabel[:80])
             Variant.objects.filter(pk=v.pk).update(qty=F('qty') - q)
             _open_warranties(shop, it, sn, client, phone, sale=sale)
         if ly:
             ly_apply(acct, phone, client, gain=gain, use=used, ref='Ticket ' + sale.id[-6:].upper(), shop=shop)
+        for pr, given in auto:
+            promos.record(pr, given)
+        if pcode:
+            promos.record(pcode, pdisc)
+        fiscal.issue(shop, sale=sale)
     return sale
 
 
@@ -722,6 +781,13 @@ def toggle_check(shop, user, kind, key, on):
     if kind == 'kyc':
         if step != 'mod' or key not in dict(C.KYC):
             raise BnbError('Les documents sont vérifiés par la modération.')
+        if key in C.KYC_DOCS:  # contrôle lié à un document joint : il faut l'avoir reçu
+            from . import documents
+            documents.mark_kind(shop, user, key, on)
+            shop.refresh_from_db(fields=['kyc'])
+            shop.kyc = dict(shop.kyc or {}, **{key: bool(on)})
+            shop.save(update_fields=['kyc'])
+            return
         shop.kyc = dict(shop.kyc or {}, **{key: bool(on)})
     else:
         if key not in dict(C.VCHK[step]):
@@ -798,8 +864,9 @@ def set_shop_status(shop, user, status):
 
 # ---------------------------------------------------------------- inscription et établissements
 
-def register(data, password):
-    """« Créer ma boutique » : compte, premier établissement, propriétaire. Statut : en attente de validation."""
+def register(data, password, files=()):
+    """« Créer ma boutique » : compte, premier établissement, propriétaire. Statut : en attente de validation.
+    files : documents déjà vérifiés par documents.read_upload, [(genre, octets, extension, nom)], chiffrés après la création."""
     from .utils import login_key
     name = data.get('name', '').strip()
     owner = data.get('owner', '').strip()
@@ -828,6 +895,11 @@ def register(data, password):
         user = User.objects.create_user(username=key, password=password, kind='shop', role='proprietaire', account=acct,
                                         display_name=owner, phone=phone)
         TeamMember.objects.create(shop=shop, name=owner, role='proprietaire', phone=phone, user=user)
+    if files:
+        from . import documents
+        for kind, blob, ext, fname in files:
+            documents.store(acct, shop, kind, blob, ext, fname, by=owner)
+        audit(user, 'Inscription avec documents', shop.name, ', '.join(C.DOC_NAME[k] for k, *_ in files))
     return user, shop
 
 

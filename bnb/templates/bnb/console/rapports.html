@@ -1,0 +1,6 @@
+{% extends 'bnb/console/base.html' %}{% load bnb %}
+{% block work %}
+{% include 'bnb/partials/report.html' %}
+<section class="box"><div class="oh"><div><h3>Exporter les données de la plateforme</h3><p class="small">Boutiques, commandes, portefeuilles, livreurs, litiges et demandes de démo{% if user.role == 'super' %}, comptes et journal d’audit{% endif %}, en un classeur Excel ou en fichiers CSV. Chaque export est inscrit au journal.</p></div>
+<div class="acts"><a class="btn sm pri" href="?donnees=xlsx">{% icon 'down' %}Classeur Excel</a><a class="btn sm" href="?donnees=zip">{% icon 'down' %}Archive ZIP (CSV)</a></div></div></section>
+{% endblock %}

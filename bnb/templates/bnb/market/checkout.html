@@ -1,9 +1,12 @@
-{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% extends 'bnb/market/base.html' %}{% load bnb l10n %}
 {% block title %}Commande · Boutique nde Biso{% endblock %}
 {% block main %}
 <section class="mk-sec"><div class="mk-in narrow">
 <div class="mk-sh"><h2>Votre commande</h2></div>
 <form method="post" class="form box">{% csrf_token %}
+{% if client %}<p class="small">{% icon 'check' %} Connecté à votre compte client ({{ client.phone_display }}).{% if addresses %} Choisissez une adresse enregistrée ou écrivez-en une nouvelle.{% endif %}</p>
+{% if addresses %}<label class="f">Adresse enregistrée<select data-fill><option value="">—</option>{% for a in addresses %}<option value="{{ a.id }}" data-commune="{{ a.commune }}" data-addr="{{ a.addr }}"{% if a.lat %} data-lat="{{ a.lat|unlocalize }}" data-lng="{{ a.lng|unlocalize }}"{% endif %}>{{ a.label }} · {{ a.commune }}, {{ a.addr }}</option>{% endfor %}</select></label>{% endif %}
+{% else %}<p class="small mut"><a class="link" href="{% url 'bnb:compte' %}?next={{ request.path|urlencode }}">Connectez-vous à votre compte client</a> pour retrouver vos adresses et l’historique de vos commandes. Ce n’est pas obligatoire.</p>{% endif %}
 <div class="grid2"><label class="f">Votre nom<input name="name" value="{{ co.name|default:'' }}" required autocomplete="name"></label><label class="f">Téléphone<input name="phone" value="{{ co.phone|default:'' }}" required inputmode="tel" autocomplete="tel" placeholder="+243 81 234 56 78"></label></div>
 <div class="grid2"><label class="f">Commune<select name="commune">{% for c in communes %}<option{% if co.commune == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label><label class="f">Adresse de livraison<input name="addr" value="{{ co.addr|default:'' }}" placeholder="Avenue, numéro, repère"></label></div>
 <details class="pickbox"{% if co.lat %} open{% endif %}><summary><b>{% icon 'pin' %}Indiquer ma position exacte au livreur</b> <span class="mut small">(facultatif)</span></summary><p class="mut small">Sans position, le livreur est guidé vers votre commune et vous appelle. Avec votre position, il arrive à votre porte.</p>
@@ -11,6 +14,8 @@
 <div class="acts"><button type="button" class="btn sm pri" data-locate="lat">{% icon 'pin' %}Utiliser ma position</button><button type="button" class="btn sm" data-unpick="lat">Ne pas partager</button></div>
 {% pickmap co.lat co.lng co.commune|default:'Gombe' '' 'lat' 'lng' 'Position de livraison' %}<p data-pick-status="lat">{% if co.lat %}Position enregistrée.{% else %}Touchez « Utiliser ma position » ou placez le repère sur la carte.{% endif %}</p></details>
 <fieldset class="choice"><legend>Paiement</legend>{% for k, n in pays %}<label class="opt"><input type="radio" name="pay" value="{{ k }}"{% if forloop.first %} checked{% endif %}><b>{{ n }}</b><span>{% if k == 'mobile' %}Payé maintenant via Vippi, gardé par Vippi jusqu’à la livraison{% elif k == 'livraison' %}En espèces, au livreur{% else %}Vous passez prendre la commande en boutique{% endif %}</span></label>{% endfor %}</fieldset>
+<div class="grid2"><label class="f">Code promo (facultatif)<input name="promo" autocomplete="off" placeholder="SOLDES20"></label>
+{% if client %}<label class="chk" style="align-self:end"><input type="checkbox" name="save_addr" value="1"{% if not addresses %} checked{% endif %}> Enregistrer cette adresse dans mon compte</label>{% endif %}</div>
 <label class="f">Opérateur Mobile Money<select name="op">{% for o in ops %}<option>{{ o }}</option>{% endfor %}</select></label>
 <div class="rows">{% for g in groups %}<div class="oh small"><span>{{ g.shop.name }} · {% plural g.lines|length 'article' %}</span><b class="num">{{ g.total|money }}</b></div>{% endfor %}</div>
 <div class="total"><span>Total</span><span class="r"><b class="num">{{ total|money }}</b><br><span class="mut small num">{{ total|fc }}</span></span></div>

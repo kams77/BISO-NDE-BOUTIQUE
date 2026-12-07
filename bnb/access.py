@@ -54,6 +54,8 @@ def shop_modules(shop, user):
             continue
         if user.role not in roles:
             continue
+        if key == 'credits' and not shop.credit_active():
+            continue  # ventes à crédit : invisibles tant que le super-admin ne les a pas activées
         need = plan and rank < C.PLAN_ORDER.index(plan)
         out.append({'key': key, 'name': name, 'icon': ic, 'group': group, 'locked': bool(need), 'plan': plan})
     return out
@@ -120,6 +122,10 @@ def console_view(module):
             if u.kind != 'admin':
                 messages.error(request, 'Ce compte n’a pas accès à la Console BNB.')
                 return redirect('bnb:shop')
+            from . import security
+            if security.required(u):
+                messages.warning(request, 'La double vérification est obligatoire pour l’équipe BNB : activez-la pour ouvrir la Console.')
+                return redirect('bnb:securite')
             mods = console_modules(u)
             m = next((x for x in mods if x['key'] == module), None)
             request.modules = mods

@@ -225,3 +225,83 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .dvt td.num,.dvt th:not(:first-child){text-align:right}
 @media print{.noprint,.bnav{display:none!important}.devisp{max-width:none}}
 .acts select{width:auto;min-width:140px}
+/* documents légaux (chiffrés) */
+.docsafe{display:flex;gap:10px;align-items:flex-start;background:var(--ok-bg);border-radius:12px;padding:10px 14px;margin:10px 0}
+.docsafe>.ic{color:var(--ok);flex:none;margin-top:2px}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px}
+.docf span{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.docf input[type=file],.docup input[type=file]{padding:6px;font-size:14px;min-height:42px}
+.docf em{font-style:normal}
+.doclist{display:grid;gap:10px}
+.docrow.warnrow{border-color:var(--bad)}
+.docrow p{margin:6px 0}
+.docup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.docup input[type=file]{flex:1 1 220px;width:auto}
+.vdocs{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.vdocs h4{margin:0 0 6px;font-size:15px}
+.doclines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.doclines li{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:10px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.doclines li:first-child{border-top:0}
+.doclines .dval{display:grid;gap:6px}
+.doclines .dkind{display:block;line-height:1.35}
+.doclines .ditem{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.doclines .ditem small{flex-basis:100%}
+.doclines .dacts{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
+.doclines .dno{display:flex;gap:6px}
+.doclines .dno input{min-height:38px;padding:4px 10px;font-size:14px;width:220px}
+.doclines .btn.sm{min-height:38px}
+@media(max-width:640px){.doclines li{grid-template-columns:1fr}.doclines .dno input{width:100%}}
+/* rapports */
+.rexp .btn{min-height:40px}
+.rtabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 10px;border-bottom:1px solid var(--line)}
+.rtabs a{padding:9px 14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.rtabs a:hover{color:var(--ink)}
+.rtabs a[aria-current=page]{color:var(--blue);border-bottom-color:var(--blue)}
+.rfilt{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rfilt .segs{margin-bottom:0}
+.rdates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rdates label,.retab label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.rdates input{width:auto;min-height:40px;padding:4px 8px;font-size:15px}
+.retab select{width:auto;min-height:40px}
+.rper{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.rchart.wide{gap:10px}
+.rtable{overflow-x:auto;padding:0}
+.rtable table{font-size:14px;min-width:100%}
+.rtable th{white-space:nowrap;padding:10px 10px;position:sticky;top:0;background:var(--surf)}
+.rtable td{padding:8px 10px}
+.rtable .r{text-align:right}
+.rtable tfoot td{font-weight:800;border-top:2px solid var(--blue);border-bottom:0}
+.rtable tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.rtable .empty,.rtable>p{padding:12px 16px}
+.pcredit{margin:6px 2px 0;font-size:11.5px;color:var(--mut);line-height:1.35}
+.pcredit a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.rtabs a{text-decoration:none}
+/* caisse : promotions, crédit, sans connexion */
+.promo-t{color:var(--red);font-weight:700}
+.tl s,.pr s,.pdet s{color:var(--mut);font-weight:500}
+.credbox{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:6px 0}
+.grid2.tight{gap:0 10px}
+.offbar{margin:10px 0;padding:10px 14px;border-radius:12px;background:var(--warn-bg);display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.offbar.bad{background:var(--bad-bg)}
+.pill.promo{background:var(--red);color:#fff}
+.favf{margin:8px 0}
+.favf .btn.on{border-color:var(--red);color:var(--red)}
+/* gestion : clôture, crédit, retours, inventaire, promotions, factures */
+.drow{display:grid;grid-template-columns:minmax(140px,180px) minmax(0,1fr) 120px minmax(140px,200px) auto;gap:8px 10px;align-items:end;margin:8px 0 12px}
+.drow .f{margin:0}
+@media(max-width:900px){.drow{grid-template-columns:1fr 1fr}.drow .btn{grid-column:1/-1}}
+.cntt input{width:90px;min-height:38px;padding:4px 8px}
+.cntt tr.diff td{background:var(--warn-bg)}
+.retl input[type=number]{width:80px;min-height:38px;padding:4px 8px}
+.code-box{font-family:var(--mono,monospace);font-size:15px;letter-spacing:.06em;background:var(--panel);padding:8px 12px;border-radius:10px;display:inline-block;word-break:break-all}
+.qrbox svg{width:180px;height:180px;background:#fff;padding:8px;border-radius:12px}
+.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:360px;font-family:var(--mono,monospace)}
+.devl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.devl li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.ocard.warnrow{border-color:var(--bad)}
+.lgcard.wide{max-width:640px}
+.lgcard .sech{font-size:18px;margin:22px 0 8px}
+.favgrid,.mk-grid.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.favc{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.prose h3{margin:16px 0 6px}
+.prose ul{padding-left:20px;display:grid;gap:6px}

@@ -181,6 +181,11 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
     elif kind == 'boost_live':
         b = boost
         send(b.shop.phone, _sig(f'votre boost « {b.target_name} » est lancé pour {b.days} jours.'), kind)
+    elif kind == 'doc_refaire':
+        d = msg
+        send(shop.phone, _sig(f'document à refaire pour {shop.name} : {d.kind_name} ({d.note}). Envoyez-le à nouveau dans Documents légaux de votre Espace boutique.'[:400]), kind)
+    elif kind == 'resume':
+        send(shop.phone, _sig(msg[:600]), kind)
     elif kind == 'repair_ready':
         r = msg
         send(r.phone, _sig(f'{r.shop.name} : votre appareil {r.name} ({r.num}) est prêt. Passez le récupérer en boutique.'), kind)

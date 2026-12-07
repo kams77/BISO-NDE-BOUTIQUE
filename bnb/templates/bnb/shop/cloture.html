@@ -1,0 +1,27 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb l10n %}
+{% block module %}
+<div class="oh"><div><h2>Clôture de caisse</h2><p class="mut small">Ouvrez la caisse avec le fond du matin, notez les dépenses payées avec l’argent du tiroir, puis comptez l’argent le soir : BNB calcule ce qui devrait s’y trouver et garde l’écart avec son explication.</p></div></div>
+{% if not s %}<section class="box"><h3>Ouvrir la caisse</h3><form method="post" class="form acts">{% csrf_token %}<input type="hidden" name="act" value="open"><label class="f" style="max-width:240px">Fond de caisse (monnaie dans le tiroir)<input name="float" type="number" step="0.01" min="0" value="0" required></label><button class="btn pri">Ouvrir la caisse</button></form></section>
+{% else %}
+<div class="kpis">{% with v=t.attendu|money %}{% include 'bnb/partials/kpi.html' with label='Argent attendu dans le tiroir' value=v lead=1 sub='fond + espèces − dépenses − remboursements' %}{% endwith %}{% with v=t.especes|money %}{% include 'bnb/partials/kpi.html' with label='Ventes en espèces' value=v sub=t.tickets|stringformat:'d'|add:' ticket(s) au total' %}{% endwith %}{% with v=t.cartes|money %}{% include 'bnb/partials/kpi.html' with label='Mobile Money et carte' value=v %}{% endwith %}{% with v=t.depenses_especes|money %}{% include 'bnb/partials/kpi.html' with label='Dépenses sorties du tiroir' value=v %}{% endwith %}</div>
+<div class="grid2">
+<section class="box"><h3>Caisse ouverte</h3><p class="small">Par {{ s.opened_by }} le {{ s.opened_at|fdt }} · fond {{ s.float_open|money }}</p>
+<ul class="rtop">{% for lab, v, neg in rows %}<li><span>{{ lab }}</span><b class="num">{% if neg and v %}−{% endif %}{{ v|money }}</b></li>{% endfor %}</ul>
+<a class="link small" href="?z={{ s.id }}">Voir le rapport de la journée</a></section>
+<section class="box"><h3>Clôturer</h3><form method="post" class="form">{% csrf_token %}<input type="hidden" name="act" value="close">
+<label class="f">Argent compté dans le tiroir<input name="counted" type="number" step="0.01" min="0" required></label>
+<label class="f">Explication de l’écart <span class="mut small">(obligatoire s’il y en a un)</span><input name="note" maxlength="300" placeholder="Monnaie rendue en trop, dépense oubliée…"></label>
+<p class="mut small">Un écart de {{ alert }} $ ou plus est signalé au propriétaire par SMS.</p>
+<button class="btn pri" data-confirm="Clôturer la caisse ? Les totaux de la journée seront figés.">Clôturer la caisse</button></form></section></div>
+{% endif %}
+<section class="box"><div class="oh"><h3>Dépenses</h3>{% if month_total %}<span class="mut small">Ce mois : <b class="num">{{ month_total|money }}</b></span>{% endif %}</div>
+<form method="post" class="form drow">{% csrf_token %}<input type="hidden" name="act" value="expense">
+<label class="f">Catégorie<select name="cat">{% for k, n in cats %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+<label class="f">Objet<input name="label" required maxlength="200" placeholder="Carburant du groupe électrogène"></label>
+<label class="f">Montant<input name="amount" type="number" step="0.01" min="0.01" required></label>
+<label class="f">Payé par<select name="pay">{% for k, n in epay %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+<button class="btn">{% icon 'plus' %}Ajouter</button></form>
+{% if by_cat %}<ul class="rdist">{% for n, v in by_cat %}<li><span>{{ n }}</span><i style="--w:{% widthratio v month_total 100 %}%"></i><b class="num">{{ v|money }}</b></li>{% endfor %}</ul>{% endif %}
+{% if expenses %}<table class="stack"><thead><tr><th>Date</th><th>Objet</th><th>Payé par</th><th class="r">Montant</th><th></th></tr></thead><tbody>{% for e in expenses %}<tr><td data-l="Date">{{ e.at|fdt }}</td><td data-l="Objet"><b>{{ e.label }}</b><br><span class="mut small">{{ e.get_cat_display }} · {{ e.by }}</span></td><td data-l="Payé par">{{ e.get_pay_display }}</td><td data-l="Montant" class="r num">{{ e.amount|money }}</td><td>{% if user.role != 'caissier' and not e.session.closed_at %}<form method="post">{% csrf_token %}<input type="hidden" name="act" value="del_expense"><input type="hidden" name="id" value="{{ e.id }}"><button class="btn sm" data-confirm="Supprimer cette dépense ?">Supprimer</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="mut small">Aucune dépense enregistrée.</p>{% endif %}</section>
+{% if history %}<section class="box"><h3>Caisses clôturées</h3><table class="stack"><thead><tr><th>Journée</th><th>Clôturée par</th><th class="r">Attendu</th><th class="r">Compté</th><th class="r">Écart</th><th></th></tr></thead><tbody>{% for h in history %}<tr><td data-l="Journée">{{ h.opened_at|fdate }}</td><td data-l="Par">{{ h.closed_by }}</td><td data-l="Attendu" class="r num">{{ h.expected|money }}</td><td data-l="Compté" class="r num">{{ h.counted|money }}</td><td data-l="Écart" class="r num">{% if h.diff %}<span class="pill {% if h.diff < 0 %}bad{% else %}warn{% endif %}">{{ h.diff|money }}</span>{% else %}<span class="pill ok">0</span>{% endif %}</td><td><a class="btn sm" href="?z={{ h.id }}">Rapport Z</a></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

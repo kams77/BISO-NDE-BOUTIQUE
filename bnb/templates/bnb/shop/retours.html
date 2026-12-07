@@ -1,0 +1,21 @@
+{% extends 'bnb/shop/base.html' %}{% load bnb %}
+{% block module %}
+<div class="oh"><div><h2>Retours et échanges</h2><p class="mut small">Retrouvez le ticket ou la commande, choisissez les articles rendus, puis remboursez, remettez un avoir (bon d’achat valable dans tous vos établissements) ou faites un échange. Les articles en bon état reviennent en stock. Délai : {{ shop.return_days }} jours{% if not mgr %}, au-delà le gérant décide{% endif %}.</p></div></div>
+<form method="get" class="box form acts">{% icon 'search' %}<label class="f" style="flex:1">N° du ticket (6 caractères, ex. 4F2A9C) ou de la commande (BNB-1001)<input name="t" value="{{ t }}" required autocomplete="off"></label><button class="btn pri">Chercher</button></form>
+{% if t and not src %}<div class="banner bad"><p>Aucun ticket ni commande livrée « {{ t }} » dans {{ shop.name }}.</p></div>{% endif %}
+{% if src %}<form method="post" class="box form retl">{% csrf_token %}<input type="hidden" name="t" value="{{ t }}">
+<h3>{% if is_sale %}Ticket {{ src.id|slice:'-6:'|upper }}{% else %}Commande {{ src.num }}{% endif %} · {{ src.created|fdt }} · {{ src.total|money }}</h3>
+{% if old %}<p class="small" style="color:var(--bad)">Achat de plus de {{ shop.return_days }} jours.{% if not mgr %} Seul le gérant ou le propriétaire peut accepter ce retour.{% endif %}</p>{% endif %}
+<table class="stack"><thead><tr><th>Article</th><th class="r">Prix payé</th><th class="r">Retournable</th><th>Quantité rendue</th><th>Remettre en stock</th></tr></thead><tbody>
+{% for x in lines %}<tr><td data-l="Article"><b>{{ x.label }}</b>{% if x.it.serials %}<br><span class="small mut num">N° {{ x.it.serial_list|join:', ' }}</span>{% endif %}</td><td data-l="Prix" class="r num">{{ x.it.unit_price|money }}</td><td data-l="Retournable" class="r num">{{ x.left }}</td>
+<td data-l="Quantité">{% if x.left %}<input name="q_{{ x.it.id }}" type="number" min="0" max="{{ x.left }}" value="0" aria-label="Quantité rendue : {{ x.label }}">{% else %}<span class="mut small">déjà rendu</span>{% endif %}</td>
+<td data-l="En stock">{% if x.left %}<label class="chk"><input type="checkbox" name="r_{{ x.it.id }}" value="1" checked> bon état</label>{% endif %}</td></tr>{% endfor %}</tbody></table>
+<div class="grid2"><label class="f">Motif<select name="reason">{% for r in reasons %}<option>{{ r }}</option>{% endfor %}</select></label><label class="f">Le client reçoit<select name="kind">{% for k, n in kinds %}{% if is_sale or k != 'mobile' %}<option value="{{ k }}">{{ n }}</option>{% endif %}{% endfor %}</select></label></div>
+<div class="grid2"><label class="f">Client<input name="client" value="{% if is_sale %}{{ src.client }}{% else %}{{ src.customer_name }}{% endif %}"></label><label class="f">Téléphone (reçoit le code de l’avoir)<input name="phone" value="{% if is_sale %}{{ src.phone }}{% else %}{{ src.customer_phone }}{% endif %}" inputmode="tel"></label></div>
+<label class="f">Note (facultatif)<input name="note" maxlength="300"></label>
+{% if not is_sale %}<p class="mut small">Commande du Market : un remboursement par Mobile Money passe par une réclamation, décidée par BNB et payée par Vippi.</p>{% endif %}
+<p class="mut small">Échange : un avoir du montant rendu est créé puis saisi dans la caisse ; ajoutez les nouveaux articles et encaissez la différence.</p>
+<button class="btn pri">Enregistrer le retour</button></form>{% endif %}
+<div class="grid2"><section class="box"><h3>Derniers retours</h3>{% if rets %}<ul class="rtop">{% for r in rets %}<li><span><b>{{ r.num }}</b> · {{ r.created|fdate }} · {{ r.get_kind_display }}{% if r.credit %} <span class="num">{{ r.credit.code }}</span>{% endif %}<br><span class="mut small">{{ r.reason }}{% if r.client %} · {{ r.client }}{% endif %}</span></span><b class="num">{{ r.amount|money }}</b></li>{% endfor %}</ul>{% else %}<p class="mut small">Aucun retour.</p>{% endif %}</section>
+<section class="box"><h3>Avoirs en cours</h3>{% if credits %}<ul class="rtop">{% for a in credits %}<li><span><b class="num">{{ a.code }}</b> · {{ a.client|default:'Client' }}<br><span class="mut small">jusqu’au {{ a.expires|date:'d/m/Y' }} · {{ a.shop.name }}</span></span><b class="num">{{ a.balance|money }}</b></li>{% endfor %}</ul>{% else %}<p class="mut small">Aucun avoir à utiliser.</p>{% endif %}</section></div>
+{% endblock %}

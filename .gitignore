@@ -17,3 +17,4 @@ livbnb-android/local.properties
 *.keystore
 *.jks
 .DS_Store
+prive/

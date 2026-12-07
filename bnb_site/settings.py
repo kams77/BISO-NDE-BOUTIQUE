@@ -8,6 +8,8 @@ Tout se règle par des variables d'environnement (ou un fichier .env à la racin
   BNB_DB=sqlite | mysql | postgresql
   BNB_DB_NAME, BNB_DB_USER, BNB_DB_PASSWORD, BNB_DB_HOST, BNB_DB_PORT
   BNB_VIPPI_SECRET=…               secret partagé avec Vippi (signature des notifications)
+  BNB_DOCS_KEY=…                   clé de chiffrement des documents des établissements (bnb_cle_documents)
+  BNB_PRIVATE_ROOT=…               dossier privé des documents chiffrés (prive/ par défaut, jamais servi par le site)
 """
 import os
 import secrets
@@ -74,6 +76,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'bnb.middleware.SecurityHeadersMiddleware',
+    'bnb.middleware.DeviceMiddleware',
 ]
 try:  # fichiers statiques servis par Django lui-même en production (whitenoise)
     import whitenoise  # noqa: F401
@@ -135,6 +138,15 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 SERVE_MEDIA = env('BNB_SERVE_MEDIA', '1') == '1'
+# Documents des établissements : chiffrés (AES-256-GCM) dans un dossier privé, hors de MEDIA_ROOT
+PRIVATE_ROOT = Path(env('BNB_PRIVATE_ROOT') or BASE_DIR / 'prive')
+if len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == 'test':  # les tests n'écrivent pas dans le vrai dossier privé
+    PRIVATE_ROOT = Path(__import__('tempfile').gettempdir()) / 'bnb-tests-prive'
+    MEDIA_ROOT = Path(__import__('tempfile').gettempdir()) / 'bnb-tests-media'
+DOCS_KEYS = env('BNB_DOCS_KEY')
+# Factures normalisées : connecteur du DEF ou du SFE homologué par la DGI (facultatif, voir bnb/fiscal.py)
+DEF_API_URL = env('BNB_DEF_API_URL')
+DEF_API_TOKEN = env('BNB_DEF_API_TOKEN')
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
 

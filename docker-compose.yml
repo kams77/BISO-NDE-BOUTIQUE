@@ -27,6 +27,7 @@ services:
       BNB_SERVE_MEDIA: "0"
     volumes:
       - media:/app/media
+      - prive:/app/prive
       - backups:/app/backups
     depends_on:
       db:
@@ -61,7 +62,24 @@ services:
     command: ["while true; do python manage.py bnb_backup --keep ${BNB_BACKUP_KEEP:-14}; sleep 86400; done"]
     volumes:
       - media:/app/media:ro
+      - prive:/app/prive:ro
       - backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+  taches:
+    # résumés des ventes par SMS ou WhatsApp (Rapports > Résumé), vérifiés toutes les heures
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BNB_DB: postgresql
+      BNB_DB_HOST: db
+      BNB_DB_PORT: "5432"
+      BNB_DEBUG: "0"
+    entrypoint: ["sh", "-c"]
+    command: ["while true; do python manage.py bnb_resumes; sleep 3600; done"]
     depends_on:
       db:
         condition: service_healthy
@@ -69,6 +87,7 @@ services:
 volumes:
   db:
   media:
+  prive:
   backups:
   caddy_data:
   caddy_config:

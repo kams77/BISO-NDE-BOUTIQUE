@@ -39,7 +39,9 @@ python manage.py runserver
 python manage.py bnb_import bnb-export-2026-12-06.json --password MotDePasseProvisoire
 ```
 
-Les avis, litiges, messages, boosts, devis et fournisseurs sont gardés tels quels (table `bnb_legacydoc`) en attendant leurs écrans dans la version Django.
+Les avis, litiges, messages, boosts, devis et fournisseurs de l’ancienne version sont repris dans leurs écrans.
+
+Les articles de démonstration ont de vraies photos, sous licence libre (Wikimedia Commons) : l’auteur et la licence sont affichés sous chaque photo. `bnb_demo --sans-photos` garde les dessins.
 
 ### Tester avec un téléphone
 
@@ -83,6 +85,7 @@ Le type d’établissement « Électroménager et électronique » ouvre le rayo
 - Politique de contenu (CSP) stricte : aucun script venu d’ailleurs ne peut s’exécuter dans les pages ; permissions du navigateur limitées.
 - Photos vérifiées par le serveur : un fichier qui n’est pas une vraie image est refusé ; chaque photo est réenregistrée en JPEG, sans ses métadonnées (position GPS du téléphone).
 - Formulaires publics (questions, avis, réclamations, signalements, démos) limités par adresse, contre les envois en masse.
+- Documents légaux des établissements (RCCM, Id. Nat., NIF, pièce d’identité, patente…) chiffrés en AES-256-GCM dès l’envoi, dans un dossier privé que le site ne sert jamais. Seule l’équipe de validation (super-admin, modération, finance) peut les ouvrir ; chaque ouverture est inscrite au journal d’audit ; la boutique elle-même ne peut plus les télécharger. Le vrai format de chaque fichier est vérifié (PDF, JPG, PNG, WEBP, HEIC, Word, ODT ; 10 Mo au plus) et un même fichier envoyé par deux comptes est signalé.
 - La position GPS des livreurs est envoyée avec un jeton signé, valable 7 jours.
 - En production (`BNB_HTTPS=1`) : redirection HTTPS, cookies sécurisés, HSTS.
 
@@ -92,7 +95,7 @@ Par défaut : **SQLite** (un fichier `bnb.sqlite3`, rien à installer). Pour MyS
 
 La version de MariaDB livrée avec XAMPP 8.2 (10.4) est trop ancienne pour Django 5 : utilisez SQLite pour les essais, ou MySQL 8.
 
-Sauvegarde : copiez `bnb.sqlite3` et le dossier `media/` (photos des articles). Avec MySQL : `mysqldump`.
+Sauvegarde : `python manage.py bnb_backup` (base, photos et documents chiffrés dans un zip). À la main : copiez `bnb.sqlite3`, le dossier `media/` (photos) et le dossier `prive/` (documents chiffrés). Avec MySQL : `mysqldump`.
 
 ## Mettre en ligne
 
@@ -130,7 +133,7 @@ Le dossier `livbnb-android/` contient l’application LivBNB 2.1 en Kotlin : l�
 python manage.py test bnb
 ```
 
-Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de Django, charge les données de démonstration et passe les tests (pages, commande, caisse, transferts, validation en trois étapes, livraison LivBNB, rayon Électro, garanties et SAV, API, sécurité). Il génère aussi les migrations de la base quand les modèles changent.
+Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de Django, charge les données de démonstration et passe les tests (pages, commande, caisse, transferts, validation en trois étapes, livraison LivBNB, rayon Électro, garanties et SAV, rapports et exports, documents chiffrés, API, sécurité). Il génère aussi les migrations de la base quand les modèles changent.
 
 ## Organisation du code
 
@@ -144,16 +147,51 @@ Sur GitHub, le workflow **BNB Django** lance à chaque envoi les contrôles de D
 | `bnb/views/` | Pages : `market.py`, `shop.py` (Espace boutique), `console.py`, `livbnb.py` (livreurs et API) |
 | `bnb/templates/bnb/` | Gabarits HTML des pages |
 | `bnb/static/bnb/` | Feuille de style, icônes, petits scripts d’affichage |
-| `bnb/management/commands/` | `bnb_demo`, `bnb_import`, `bnb_init` |
+| `bnb/reports.py`, `bnb/exports.py` | Rapports (calculs) et exports Excel, PDF, CSV, ZIP |
+| `bnb/vault.py`, `bnb/documents.py` | Chiffrement et vérification des documents légaux |
+| `bnb/management/commands/` | `bnb_demo`, `bnb_import`, `bnb_init`, `bnb_backup`, `bnb_restore`, `bnb_photos`, `bnb_resumes`, `bnb_cle_documents` |
 | `bnb/tests/` | Tests automatiques |
 
 ## Tous les écrans
 
-**Espace boutique** : tableau de bord, commandes en ligne (avec réclamations), caisse, devis (quincaillerie et électro, convertis en vente), clients, articles et stock, transferts, stock et fournisseurs (bons de commande, valeur du stock), prix de gros, sur mesure (ateliers), fidélité, garanties et SAV (électro), messages clients, avis clients, établissements, portefeuille Vippi, partage et boost, livreurs, équipe, rapports (export CSV), forfait, paramètres.
+**Espace boutique** : tableau de bord, commandes en ligne (avec réclamations), caisse (aussi sans connexion), clôture de caisse et dépenses, ventes à crédit (si BNB les active), retours et échanges, devis (quincaillerie et électro, convertis en vente), clients, articles et stock, transferts, inventaire, promotions et codes promo, stock et fournisseurs (bons de commande, valeur du stock), prix de gros, sur mesure (ateliers), fidélité, garanties et SAV (électro), messages clients, avis clients, établissements, portefeuille Vippi, partage et boost, livreurs, équipe, rapports et exports, factures normalisées, documents légaux, forfait, paramètres, sécurité du compte (double vérification, appareils connectés).
 
-**Market** : rayons Mode, Quincaillerie et Électro, rubrique Sponsorisé, fiche article avec avis vérifiés, question à la boutique et signalement, vitrine des boutiques avec note, panier, commande, suivi (livreur sur la carte, avis, réclamation, réponses des boutiques), demande de démo (« Vendre sur BNB »).
+**Market** : compte client (connexion par code SMS ou WhatsApp, commandes, adresses, favoris, fidélité, garanties, avoirs, mes données), prix en promotion et codes promo, rayons Mode, Quincaillerie et Électro, rubrique Sponsorisé, fiche article avec avis vérifiés, question à la boutique et signalement, vitrine des boutiques avec note, panier, commande, suivi (livreur sur la carte, avis, réclamation, réponses des boutiques), demande de démo (« Vendre sur BNB »).
 
-**Console** : vue d’ensemble, finances, boutiques, validations en trois étapes, abonnements, demandes de démo, commandes, livreurs et livraisons, boosts, litiges (remboursement Vippi, récupération sur les versements), modération des articles, portefeuille BNB · Vippi, SMS et WhatsApp, forfaits et réglages, équipe, journal d’audit.
+**Console** : vue d’ensemble, finances, rapports et exports, boutiques, validations en trois étapes (documents chiffrés à vérifier), abonnements, demandes de démo, commandes, livreurs et livraisons, boosts, litiges (remboursement Vippi, récupération sur les versements), modération des articles, portefeuille BNB · Vippi, SMS et WhatsApp, forfaits et réglages, équipe, journal d’audit.
+
+## Gestion de la boutique
+
+- **Clôture de caisse** : ouverture avec le fond de caisse, dépenses (transport, électricité, carburant du groupe…), comptage le soir. BNB calcule l’argent attendu dans le tiroir ; un écart doit être expliqué et, à partir de 5 $, le propriétaire reçoit un SMS. Rapport de la journée imprimable (Z).
+- **Ventes à crédit et acomptes** : **désactivées par défaut**. Seul le super-admin les active (Console, Forfaits et réglages : pour toutes les boutiques, ou pour les boutiques choisies depuis leur fiche). Ensuite : paiement « Crédit » en caisse avec un acompte, plafond par client sur tout le compte, échéance, rappels par SMS, remboursements notés dans la caisse du jour.
+- **Retours et échanges** : depuis le n° du ticket ou de la commande ; remboursement, avoir (bon d’achat valable dans tous les établissements, code envoyé par SMS) ou échange immédiat ; remise en stock ; un appareil repris libère son numéro de série.
+- **Inventaire** : comptage physique (tout le stock ou une catégorie), écarts corrigés à la validation sans perdre les ventes faites pendant le comptage ; corrections motivées (casse, vol, perte, périmé…) avec leur valeur.
+- **Promotions** : réductions automatiques (pourcentage, montant, lot « 3 achetés, 1 offert »), sur tout le magasin, des catégories ou des articles, au Market et/ou en caisse ; codes promo avec achat minimum et nombre d’utilisations.
+- **Factures normalisées** (boutiques assujetties à la TVA) : chaque vente en caisse et chaque commande livrée a sa facture (HT, TVA 16 %, TTC). Mode e-DEF : la boutique normalise la facture sur la plateforme de la DGI puis recopie ses références (n°, code DEF, code de sécurité, QR code) ; la facture imprimée les porte. Mode connecteur : envoi automatique à un DEF ou SFE homologué (`BNB_DEF_API_URL`, à adapter au format fourni par la DGI dans `bnb/fiscal.py`).
+- **Caisse sans connexion** : si Internet coupe, la caisse continue sur l’appareil ; les ventes sont envoyées au serveur au retour du réseau, sans doublon, avec les prix et le stock recalculés. La page de caisse gardée sur l’appareil est effacée à la déconnexion.
+
+## Comptes clients et sécurité des accès
+
+- **Compte client** : le client se connecte avec son numéro et un code reçu par SMS ou WhatsApp, sans mot de passe. Tout ce qui est déjà lié à son numéro apparaît (commandes, garanties, points de fidélité, avoirs, crédits). Il garde ses adresses et ses favoris, choisit de recevoir ou non les offres, télécharge ses données et peut supprimer son compte. Acheter sans compte reste possible. Sans fournisseur de SMS, les comptes ne s’ouvrent pas en production ; sur un PC d’essai (`BNB_DEBUG=1`), le code s’affiche à l’écran.
+- **Double vérification** (Espace boutique et Console, page « Sécurité du compte ») : application d’authentification (Google Authenticator, Microsoft Authenticator…), 8 codes de secours. Le super-admin peut la rendre obligatoire pour toute l’équipe BNB.
+- **Appareils connectés** : liste des appareils, déconnexion à distance, SMS d’alerte à la connexion depuis un nouvel appareil.
+- **Vos données personnelles** : page publique `/confidentialite/` (données gardées, usages, protections, droits).
+
+## Rapports et export des données
+
+**Espace boutique, Rapports** (forfaits Pro et Entreprise) : ventes, articles vendus avec la marge, stock, commandes en ligne, clients, portefeuille Vippi et ventes par vendeur. Période au choix (7 jours, 30 jours, ce mois, mois dernier, 90 jours, année, dates choisies), pour un établissement ou tout le compte, avec un graphique. Chaque rapport s’exporte en **Excel** (avec filtres et sous-totaux), en **PDF** mis en page ou en **CSV**. Le propriétaire peut aussi recevoir un résumé des ventes par SMS ou WhatsApp, chaque matin ou chaque lundi.
+
+**Export complet des données** : le propriétaire télécharge tout l’historique du compte (articles, ventes, commandes, clients, portefeuille, fournisseurs, devis, garanties, fidélité, avis, équipe) en classeur Excel ou en fichiers CSV, quel que soit son forfait (aussi depuis Paramètres). Chaque export est inscrit au journal.
+
+**Console, Rapports et exports** (super-admin, finance) : activité, revenus de BNB par boutique, boutiques, livraisons LivBNB, communes, litiges ; export des données de la plateforme (le journal d’audit et les comptes pour le super-admin seulement).
+
+Les résumés partent avec `python manage.py bnb_resumes`, à lancer toutes les heures (le service `taches` de docker-compose le fait ; sous Windows, le Planificateur de tâches).
+
+## Documents légaux des boutiques
+
+À l’inscription (« Créer ma boutique ») ou plus tard dans **Documents légaux**, la boutique joint sa pièce d’identité, son RCCM, son Id. Nat., son NIF et, si elle les a, sa patente, son bail et une photo de la devanture. La modération ouvre chaque document, le déclare **conforme** ou **à refaire** (le motif part à la boutique par SMS) ; l’étape « Modération » ne peut pas être validée sans les quatre documents exigés et conformes.
+
+Les fichiers sont chiffrés avec la clé `BNB_DOCS_KEY` (créée par `python manage.py bnb_cle_documents`). Sans elle, la clé est dérivée de `BNB_SECRET_KEY` : acceptable sur un PC d’essai, pas en production. **Gardez une copie de la clé hors du serveur** : sans elle, les documents sont illisibles, même depuis une sauvegarde.
 
 ## Alertes SMS et WhatsApp
 

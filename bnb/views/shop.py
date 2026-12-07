@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from .. import access
 from .. import constants as C
+from .. import promos
 from .. import geo
 from .. import images
 from .. import services as S
@@ -42,6 +43,11 @@ def banners(shop):
         n = C.STEPS.index(cur)
         steps = ' → '.join(('✓ ' if i < n else '') + C.STEP_NAME[s] for i, s in enumerate(C.STEPS))
         out.append({'c': 'warn', 'html': f'<b>Validation BNB en cours : étape {n + 1} sur 3 ({C.STEP_NAME[cur]}).</b> {steps}. Ajoutez déjà vos articles : ils apparaîtront sur le Market dès l’activation.'})
+        from .. import documents as D
+        miss = D.missing(shop)
+        if miss:
+            out.append({'c': 'bad', 'html': f'<b>Documents à joindre pour la validation :</b> {", ".join(miss)}. Ils sont chiffrés dès l’envoi ; seule l’équipe de validation BNB peut les ouvrir.',
+                        'link': reverse('bnb:shop_module', args=['documents']), 'label': 'Joindre les documents'})
     elif st['k'] == 'suspendue':
         out.append({'c': 'bad', 'html': '<b>Boutique suspendue par BNB.</b> Vos articles sont retirés du Market. Contactez le support BNB.'})
     elif st['k'] == 'grace':
@@ -187,10 +193,17 @@ def caisse(request, shop):
         elif act == 'clear':
             ticket = {}
         elif act == 'pay':
+            P = request.POST
+            lines_ = [(int(k), q) for k, q in ticket.items()]
+            sn = {int(k): P.get(f'sn_{k}', '') for k in ticket}
             try:
-                sale = S.pos_sale(shop, [(int(k), q) for k, q in ticket.items()], request.POST.get('pay', 'especes'),
-                                  request.POST.get('client', ''), request.POST.get('phone', ''), request.POST.get('use') == '1', request.user,
-                                  serials={int(k): request.POST.get(f'sn_{k}', '') for k in ticket})
+                if P.get('pay') == 'credit':
+                    from .. import credit
+                    sale, _debt = credit.sell(shop, lines_, P.get('client', ''), P.get('cphone') or P.get('phone', ''), P.get('deposit', 0),
+                                              P.get('deposit_pay', 'especes'), request.user, serials=sn, promo_code=P.get('promo', ''))
+                else:
+                    sale = S.pos_sale(shop, lines_, P.get('pay', 'especes'), P.get('client', ''), P.get('phone', '') or P.get('cphone', ''),
+                                      P.get('use') == '1', request.user, serials=sn, promo_code=P.get('promo', ''), avoir_code=P.get('avoir', ''))
             except S.BnbError as e:
                 messages.error(request, str(e))
                 request.session[f'sn:{shop.id}'] = {k: request.POST.get(f'sn_{k}', '')[:400] for k in ticket}
@@ -210,14 +223,16 @@ def caisse(request, shop):
     for k, n in ticket.items():
         v = vs.get(int(k))
         if v:
-            u = v.product.unit_price(v, n)
-            lines.append({'v': v, 'q': n, 'u': u, 't': u * n, 'sn': (request.session.get(f'sn:{shop.id}') or {}).get(k, '')})
+            u, lp, plabel, _p = promos.line_price(v.product, v, n, 'caisse')
+            lines.append({'v': v, 'q': n, 'u': u, 't': u * n, 'lp': lp, 'promo': plabel, 'sn': (request.session.get(f'sn:{shop.id}') or {}).get(k, '')})
     total = sum((x['t'] for x in lines), Decimal('0'))
     phone = request.GET.get('tel', '')
     mem = S.ly_member(acct, phone) if acct.loyalty_on() and len(phone9(phone)) >= 9 else None
     red = S.ly_redeem(acct, mem.points, total) if mem else (0, Decimal('0'))
+    from .. import cash
     return render(request, 'bnb/shop/caisse.html', ctx(request, shop, prods=prods[:60], q=q, lines=lines, total=total, pospay=C.POS_PAY,
-                                                     ly=acct.loyalty_on(), phone=phone, mem=mem, red=red,
+                                                     ly=acct.loyalty_on(), phone=phone, mem=mem, red=red, credit_on=shop.credit_active(),
+                                                     session=cash.current(shop), avoir=request.GET.get('avoir', ''),
                                                      inticket={int(k): n for k, n in ticket.items()},
                                                      wt=any(x['v'].product.warranty_months for x in lines)))
 

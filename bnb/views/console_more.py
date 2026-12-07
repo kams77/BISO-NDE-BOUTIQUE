@@ -185,3 +185,26 @@ def alertes(request):
     return render(request, 'bnb/console/alertes.html', ctx(request, rows=rows[:150], f=f, ev=ev, stats=stats, events=events,
                                                          sms=settings.SMS_PROVIDER, wa=settings.WHATSAPP_PROVIDER, first=settings.NOTIFY_FIRST,
                                                          public_url=settings.PUBLIC_URL))
+
+
+@console_view('rapports')
+def rapports(request):
+    """Rapports de la plateforme et export des données (CSV, Excel, PDF)."""
+    from .. import exports as X
+    from .. import reports as R
+    G, u = request.GET, request.user
+    if G.get('donnees') in ('xlsx', 'zip'):
+        fmt = G['donnees']
+        S.audit(u, 'Export des données de la plateforme', 'BNB', 'Classeur Excel' if fmt == 'xlsx' else 'Archive ZIP (CSV)')
+        return X.tables_response(R.console_tables(u), fmt, f'bnb-plateforme-donnees-{timezone.localdate().isoformat()}', 'Données de la plateforme BNB',
+                                 [('Exporté par', u.label, 'text'), ('Rôle', dict(C.ADMIN_ROLES).get(u.role, u.role), 'text')])
+    key = G.get('r') if G.get('r') in dict((k, n) for k, n, _ in R.CONSOLE_REPORTS) else 'activite'
+    p = R.period(G)
+    rep = R.console_report(key, p)
+    fmt = G.get('format')
+    if fmt in ('csv', 'xlsx', 'pdf'):
+        S.audit(u, f'Export du rapport {rep.title}', 'BNB', f'{fmt.upper()} · {p.label}')
+        return X.report_response(rep, fmt)
+    return render(request, 'bnb/console/rapports.html', ctx(request, rep=rep, tabs=R.CONSOLE_REPORTS, key=key, periods=R.PERIODS, p=p, base=p.qs(),
+                                                          chart=R.chart_bars(rep), shown=rep.rows[:300], more=max(0, len(rep.rows) - 300),
+                                                          multi=False, every=False))

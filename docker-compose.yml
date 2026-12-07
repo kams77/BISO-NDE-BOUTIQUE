@@ -27,6 +27,7 @@ services:
       BNB_SERVE_MEDIA: "0"
     volumes:
       - media:/app/media
+      - prive:/app/prive
       - backups:/app/backups
     depends_on:
       db:
@@ -61,6 +62,7 @@ services:
     command: ["while true; do python manage.py bnb_backup --keep ${BNB_BACKUP_KEEP:-14}; sleep 86400; done"]
     volumes:
       - media:/app/media:ro
+      - prive:/app/prive:ro
       - backups:/app/backups
     depends_on:
       db:
@@ -69,6 +71,7 @@ services:
 volumes:
   db:
   media:
+  prive:
   backups:
   caddy_data:
   caddy_config:

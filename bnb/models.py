@@ -162,6 +162,8 @@ class Shop(models.Model):
     reject_reason = models.CharField(max_length=160, blank=True)
     reject_step = models.CharField(max_length=4, blank=True)
     created = models.DateTimeField(default=timezone.now)
+    report_freq = models.CharField('Résumé par SMS ou WhatsApp', max_length=8, choices=C.REPORT_FREQ, blank=True, default='')
+    report_sent = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ['created']
@@ -408,6 +410,8 @@ class Photo(models.Model):
     image = models.ImageField(upload_to=photo_path)
     thumb = models.ImageField(upload_to=thumb_path, blank=True, help_text='Vignette de 480 px pour les listes')
     position = models.PositiveSmallIntegerField(default=0)
+    credit = models.CharField('Crédit photo', max_length=300, blank=True, help_text='Auteur et licence (photos libres de la démonstration)')
+    credit_url = models.URLField(max_length=400, blank=True)
 
     @property
     def small_url(self):
@@ -1124,3 +1128,63 @@ class Notice(models.Model):
 
     class Meta:
         ordering = ['-created']
+
+
+# ---------------------------------------------------------------- documents des établissements (chiffrés)
+
+class ShopDocument(models.Model):
+    """Pièce justificative d'un compte (RCCM, NIF…) ou d'un établissement (patente, bail, devanture).
+
+    Le fichier est chiffré (AES-256-GCM, voir vault.py) dans un dossier privé que le site ne sert jamais.
+    Seule l'équipe de validation de la Console peut l'ouvrir ; chaque ouverture est inscrite au journal.
+    La boutique voit l'état de ses documents mais ne peut plus les télécharger."""
+    id = models.CharField(primary_key=True, max_length=40, default=gen_id)
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='documents')
+    shop = models.ForeignKey(Shop, null=True, blank=True, on_delete=models.CASCADE, related_name='documents',
+                             help_text='Établissement concerné (vide : document commun au compte)')
+    kind = models.CharField(max_length=12, choices=[(k, n) for k, n, _ in C.DOC_KINDS])
+    name_enc = models.TextField('Nom d’origine (chiffré)')
+    ext = models.CharField(max_length=6)
+    size = models.PositiveIntegerField(default=0)
+    fingerprint = models.CharField(max_length=64, db_index=True)
+    blob = models.CharField(max_length=200, help_text='Fichier chiffré, relatif au dossier privé')
+    status = models.CharField(max_length=10, choices=C.DOC_STATUS, default='attente')
+    note = models.CharField(max_length=300, blank=True)
+    uploaded_by = models.CharField(max_length=160, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    reviewed_by = models.CharField(max_length=160, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    views = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['-created']
+        indexes = [models.Index(fields=['account', 'kind', 'status'])]
+
+    @property
+    def kind_name(self):
+        return C.DOC_NAME.get(self.kind, self.kind)
+
+    @property
+    def status_name(self):
+        return dict(C.DOC_STATUS).get(self.status, self.status)
+
+    @property
+    def status_class(self):
+        return C.DOC_CLASS.get(self.status, '')
+
+    @property
+    def name(self):
+        from . import vault
+        try:
+            return vault.decrypt_text(self.name_enc, self.id + ':nom')
+        except Exception:
+            return f'document.{self.ext}'
+
+    @property
+    def size_txt(self):
+        return f'{self.size / 1024 / 1024:.1f} Mo'.replace('.', ',') if self.size >= 1024 * 1024 else f'{max(1, self.size // 1024)} Ko'
+
+    @property
+    def format_name(self):
+        from .vault import FORMATS
+        return FORMATS.get(self.ext, ('', self.ext.upper()))[1]

@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from .. import access
 from .. import commerce as K
 from .. import constants as C
+from .. import documents as D
 from .. import notify
 from .. import services as S
 from ..models import Message, Order, Photo, Product, Review, Shop, Variant
@@ -458,19 +459,28 @@ def register(request):
         data['pays'] = P.getlist('pays')
         if P.get('password') != P.get('password2'):
             messages.error(request, 'Les deux mots de passe ne correspondent pas.')
+        elif access.throttle(request, 'inscription', 12, 3600):
+            messages.error(request, 'Trop d’inscriptions depuis cette connexion : réessayez dans une heure.')
         else:
             try:
-                user, shop = S.register(data, P.get('password', ''))
+                files = []
+                for kind, _n, _sc in C.DOC_KINDS:  # vérifiés avant toute création : un fichier refusé n'ouvre pas de compte
+                    for f in request.FILES.getlist('doc_' + kind)[:3 if kind == 'autre' else 1]:
+                        files.append((kind,) + D.read_upload(f))
+                user, shop = S.register(data, P.get('password', ''), files)
             except S.BnbError as e:
                 messages.error(request, str(e))
             else:
                 login(request, user)
                 request.session['shop_id'] = shop.id
-                messages.success(request, f'{shop.name} est créée. BNB la valide en trois étapes ; ajoutez déjà vos articles.')
+                miss = D.missing(shop)
+                messages.success(request, f'{shop.name} est créée. BNB la valide en trois étapes ; ajoutez déjà vos articles.'
+                                 + (f' Documents encore à joindre : {", ".join(miss)}.' if miss else ' Vos documents sont chiffrés et transmis à l’équipe de validation.'))
                 return redirect('bnb:shop')
     from ..models import Plan
     return render(request, 'bnb/market/register.html', {
         'd': data, 'communes': C.COMMUNES, 'types': C.TYPES, 'sectors': C.SECTORS, 'plans': Plan.objects.all(), 'kyc': C.KYC,
+        'doc_kinds': [(k, n, sc, k in C.KYC_DOCS) for k, n, sc in C.DOC_KINDS], 'doc_formats': C.DOC_FORMATS, 'doc_accept': C.DOC_ACCEPT,
         'palette': C.PALETTE, 'paychoices': C.PAY_CHOICES, 'f': {},
     })
 

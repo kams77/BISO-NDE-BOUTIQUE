@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from django.db import transaction
 
+from ...demo_docs import load as load_docs
 from ...demo_electro import extras as demo_extras
 from ...demo_electro import load as load_electro
 from ...loader import Loader
@@ -33,6 +34,8 @@ class Command(BaseCommand):
                 n[k] = n.get(k, 0) + v
             for k, v in demo_extras().items():
                 n[k] = n.get(k, 0) + v
+        for k, v in load_docs().items():  # spécimens chiffrés pour la boutique en attente de validation
+            n[k] = n.get(k, 0) + v
         self.stdout.write(self.style.SUCCESS('Données de démonstration chargées : ' + ', '.join(f'{v} {k}' for k, v in n.items())))
         self.stdout.write(f'Mot de passe de tous les accès : {o["password"]}')
         for name, login, role in ld.logins:

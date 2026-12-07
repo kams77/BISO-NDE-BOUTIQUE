@@ -225,3 +225,28 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .dvt td.num,.dvt th:not(:first-child){text-align:right}
 @media print{.noprint,.bnav{display:none!important}.devisp{max-width:none}}
 .acts select{width:auto;min-width:140px}
+/* documents légaux (chiffrés) */
+.docsafe{display:flex;gap:10px;align-items:flex-start;background:var(--ok-bg);border-radius:12px;padding:10px 14px;margin:10px 0}
+.docsafe>.ic{color:var(--ok);flex:none;margin-top:2px}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px}
+.docf span{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.docf input[type=file],.docup input[type=file]{padding:6px;font-size:14px;min-height:42px}
+.docf em{font-style:normal}
+.doclist{display:grid;gap:10px}
+.docrow.warnrow{border-color:var(--bad)}
+.docrow p{margin:6px 0}
+.docup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.docup input[type=file]{flex:1 1 220px;width:auto}
+.vdocs{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.vdocs h4{margin:0 0 6px;font-size:15px}
+.doclines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.doclines li{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:10px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.doclines li:first-child{border-top:0}
+.doclines .dv{display:grid;gap:6px}
+.doclines .dd{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.doclines .dd small{flex-basis:100%}
+.doclines .dacts{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
+.doclines .dno{display:flex;gap:6px}
+.doclines .dno input{min-height:38px;padding:4px 10px;font-size:14px;width:220px}
+.doclines .btn.sm{min-height:38px}
+@media(max-width:640px){.doclines li{grid-template-columns:1fr}.doclines .dno input{width:100%}}

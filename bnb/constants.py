@@ -114,6 +114,7 @@ SHOP_MODULES = [
     ('equipe', 'Équipe', 'team', 'Gestion', None, None, MGR),
     ('rapports', 'Rapports', 'chart', 'Gestion', 'pro', None, MGR),
     ('forfait', 'Mon forfait', 'crown', 'Gestion', None, None, ('proprietaire',)),
+    ('documents', 'Documents légaux', 'folder', 'Gestion', None, None, ('proprietaire',)),
     ('parametres', 'Paramètres', 'sliders', 'Gestion', None, None, MGR),
 ]
 DEPOT_HIDE = ('caisse', 'commandes', 'fidelite', 'livreurs', 'sav', 'devis', 'clients', 'gros', 'surmesure', 'messages', 'avis', 'boost',
@@ -188,3 +189,30 @@ DPLAN = {'1': 'essentiel', '2-3': 'pro', '4-15': 'entreprise', '15+': 'entrepris
 COUNTRIES = [('CD', 'République démocratique du Congo', '+243'), ('CG', 'République du Congo', '+242'), ('AO', 'Angola', '+244'),
              ('BI', 'Burundi', '+257'), ('RW', 'Rwanda', '+250'), ('UG', 'Ouganda', '+256'), ('CM', 'Cameroun', '+237'),
              ('CI', 'Côte d’Ivoire', '+225'), ('SN', 'Sénégal', '+221'), ('BE', 'Belgique', '+32'), ('FR', 'France', '+33')]
+
+
+# ---------------------------------------------------------------- documents des établissements (chiffrés)
+# (clé, nom, portée : « compte » = commun aux établissements, « etab » = propre à un établissement)
+DOC_KINDS = [
+    ('piece', 'Pièce d’identité du responsable', 'compte'),
+    ('rccm', 'RCCM (registre du commerce)', 'compte'),
+    ('idnat', 'Identification nationale (Id. Nat.)', 'compte'),
+    ('nif', 'Numéro d’impôt (NIF)', 'compte'),
+    ('patente', 'Patente ou autorisation d’exploitation', 'etab'),
+    ('local', 'Bail ou titre du local', 'etab'),
+    ('devanture', 'Photo de la devanture', 'etab'),
+    ('autre', 'Autre document', 'compte'),
+]
+DOC_NAME = {k: n for k, n, _ in DOC_KINDS}
+DOC_SCOPE = {k: sc for k, _, sc in DOC_KINDS}
+KYC_DOCS = ('piece', 'rccm', 'idnat', 'nif')  # documents exigés pour la validation (contrôles de la modération)
+DOC_STATUS = [('attente', 'À vérifier'), ('ok', 'Conforme'), ('refaire', 'À refaire'), ('remplace', 'Remplacé')]
+DOC_CLASS = {'attente': 'warn', 'ok': 'ok', 'refaire': 'bad', 'remplace': ''}
+DOC_VIEW_ROLES = ('super', 'moderation', 'finance')  # équipe de validation : seule à pouvoir ouvrir les documents
+DOC_REVIEW_ROLES = ('super', 'moderation')
+DOC_MAX_MB = 10
+DOC_FORMATS = 'PDF, JPG, PNG, WEBP, HEIC, Word (DOC, DOCX) ou ODT · 10 Mo au plus'
+DOC_ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx,.odt,application/pdf,image/jpeg,image/png,image/webp,image/heic'
+
+# Résumé des ventes envoyé au propriétaire (commande bnb_resumes, lancée chaque jour)
+REPORT_FREQ = [('', 'Jamais'), ('jour', 'Chaque matin (ventes de la veille)'), ('semaine', 'Chaque lundi (semaine écoulée)')]

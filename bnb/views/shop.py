@@ -42,6 +42,11 @@ def banners(shop):
         n = C.STEPS.index(cur)
         steps = ' → '.join(('✓ ' if i < n else '') + C.STEP_NAME[s] for i, s in enumerate(C.STEPS))
         out.append({'c': 'warn', 'html': f'<b>Validation BNB en cours : étape {n + 1} sur 3 ({C.STEP_NAME[cur]}).</b> {steps}. Ajoutez déjà vos articles : ils apparaîtront sur le Market dès l’activation.'})
+        from .. import documents as D
+        miss = D.missing(shop)
+        if miss:
+            out.append({'c': 'bad', 'html': f'<b>Documents à joindre pour la validation :</b> {", ".join(miss)}. Ils sont chiffrés dès l’envoi ; seule l’équipe de validation BNB peut les ouvrir.',
+                        'link': reverse('bnb:shop_module', args=['documents']), 'label': 'Joindre les documents'})
     elif st['k'] == 'suspendue':
         out.append({'c': 'bad', 'html': '<b>Boutique suspendue par BNB.</b> Vos articles sont retirés du Market. Contactez le support BNB.'})
     elif st['k'] == 'grace':
@@ -712,3 +717,7 @@ from . import shop_more as _more  # noqa: E402  (modules ajoutés : ils réutili
 
 MODULES.update({'clients': _more.clients, 'gros': _more.gros, 'devis': _more.devis, 'appro': _more.appro, 'surmesure': _more.surmesure,
                 'messages': _more.messages_view, 'avis': _more.avis, 'boost': _more.boost, 'rapports': _more.rapports})
+
+from . import docs as _docs  # noqa: E402
+
+MODULES['documents'] = _docs.documents_view

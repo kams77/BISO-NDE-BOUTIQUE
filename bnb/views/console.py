@@ -8,10 +8,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .. import constants as C
+from .. import documents as D
 from .. import services as S
 from .. import vippi
 from ..access import console_view
-from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Plan, PlatformConfig, Report, Shop, User,
+from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Plan, PlatformConfig, Report, Shop, ShopDocument, User,
                       WalletEntry)
 from ..utils import dec, digits, to_int
 
@@ -128,7 +129,16 @@ def fiche(request, sid):
                                                        delivered=orders.filter(status='livree').aggregate(s=Sum('total'))['s'] or 0,
                                                        n_products=s.products.count(), balance=s.balance(), ref=vippi.shop_ref(s),
                                                        vals={v.step: v for v in s.validations.all()}, steps=C.STEPS, kyc=C.KYC,
-                                                       siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME))
+                                                       siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME,
+                                                       docs=_doc_rows(s), can_docs=request.user.role in C.DOC_VIEW_ROLES))
+
+
+def _doc_rows(shop):
+    rows = D.checklist(shop)
+    for r in rows:
+        for d in r['docs']:
+            d.dups = list(D.duplicates(d)[:3])
+    return rows
 
 
 @console_view('validations')
@@ -150,6 +160,10 @@ def validations(request):
             elif act == 'reexam':
                 S.reexamine(s, u)
                 messages.success(request, f'{s.name} : inscription réexaminée.')
+            elif act in ('doc_ok', 'doc_no'):
+                doc = get_object_or_404(ShopDocument, pk=request.POST.get('doc'), account_id=s.account_id)
+                D.review(doc, u, act == 'doc_ok', request.POST.get('note', ''))
+                messages.success(request, f'{doc.kind_name} : ' + ('document conforme.' if act == 'doc_ok' else 'à refaire, la boutique est prévenue.'))
         except S.BnbError as e:
             messages.error(request, str(e))
         return redirect(f"{request.path}?f={request.GET.get('f', '')}")
@@ -160,7 +174,7 @@ def validations(request):
         vals = {v.step: v for v in s.validations.all()}
         cards.append({'s': s, 'cur': cur, 'vals': vals, 'mine': C.STEP_ROLE.get(cur) == u.role, 'checks': S.step_checks(s, cur) if cur else [],
                       'ready': S.step_ready(s, cur) if cur else False, 'signed': any(v.ok and v.user_id == u.id for v in vals.values()),
-                      'ref': vippi.shop_ref(s), 'n_shops': s.account.shops.count()})
+                      'ref': vippi.shop_ref(s), 'n_shops': s.account.shops.count(), 'docs': _doc_rows(s), 'missing': D.missing(s)})
     mine = [c for c in cards if c['mine']]
     f = request.GET.get('f') or ('mine' if mine else 'all')
     steps = [{'k': k, 'n': C.STEP_NAME[k], 'd': C.STEP_DESC[k], 'role': dict(C.ADMIN_ROLES)[C.STEP_ROLE[k]], 'me': C.STEP_ROLE[k] == u.role,
@@ -168,6 +182,7 @@ def validations(request):
     refused = Shop.objects.filter(status='refusee').prefetch_related('validations')
     return render(request, 'bnb/console/validations.html', ctx(request, cards=mine if f == 'mine' else cards, n_mine=len(mine), n_all=len(cards), f=f,
                                                              steps=steps, refused=refused, reasons=C.REJECT_REASONS, step_names=C.STEP_NAME,
+                                                             can_review=u.role in C.DOC_REVIEW_ROLES,
                                                              step_roles={k: dict(C.ADMIN_ROLES)[r] for k, r in C.STEP_ROLE.items()}))
 
 

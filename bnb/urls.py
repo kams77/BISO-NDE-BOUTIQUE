@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import console, livbnb, market, shop
+from .views import console, docs, livbnb, market, shop
 
 app_name = 'bnb'
 
@@ -38,6 +38,7 @@ urlpatterns = [
     # Console BNB
     path('console/', console.home, name='console'),
     path('console/boutiques/<str:sid>/', console.fiche, name='console_fiche'),
+    path('console/documents/<str:did>/', docs.console_document, name='console_doc'),
     path('console/<str:module>/', console.module, name='console_module'),
     # LivBNB
     path('livbnb/', livbnb.page, name='livbnb'),

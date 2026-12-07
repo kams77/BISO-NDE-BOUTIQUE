@@ -722,6 +722,13 @@ def toggle_check(shop, user, kind, key, on):
     if kind == 'kyc':
         if step != 'mod' or key not in dict(C.KYC):
             raise BnbError('Les documents sont vérifiés par la modération.')
+        if key in C.KYC_DOCS:  # contrôle lié à un document joint : il faut l'avoir reçu
+            from . import documents
+            documents.mark_kind(shop, user, key, on)
+            shop.refresh_from_db(fields=['kyc'])
+            shop.kyc = dict(shop.kyc or {}, **{key: bool(on)})
+            shop.save(update_fields=['kyc'])
+            return
         shop.kyc = dict(shop.kyc or {}, **{key: bool(on)})
     else:
         if key not in dict(C.VCHK[step]):
@@ -798,8 +805,9 @@ def set_shop_status(shop, user, status):
 
 # ---------------------------------------------------------------- inscription et établissements
 
-def register(data, password):
-    """« Créer ma boutique » : compte, premier établissement, propriétaire. Statut : en attente de validation."""
+def register(data, password, files=()):
+    """« Créer ma boutique » : compte, premier établissement, propriétaire. Statut : en attente de validation.
+    files : documents déjà vérifiés par documents.read_upload, [(genre, octets, extension, nom)], chiffrés après la création."""
     from .utils import login_key
     name = data.get('name', '').strip()
     owner = data.get('owner', '').strip()
@@ -828,6 +836,11 @@ def register(data, password):
         user = User.objects.create_user(username=key, password=password, kind='shop', role='proprietaire', account=acct,
                                         display_name=owner, phone=phone)
         TeamMember.objects.create(shop=shop, name=owner, role='proprietaire', phone=phone, user=user)
+    if files:
+        from . import documents
+        for kind, blob, ext, fname in files:
+            documents.store(acct, shop, kind, blob, ext, fname, by=owner)
+        audit(user, 'Inscription avec documents', shop.name, ', '.join(C.DOC_NAME[k] for k, *_ in files))
     return user, shop
 
 

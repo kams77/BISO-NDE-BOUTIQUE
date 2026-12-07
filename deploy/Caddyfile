@@ -2,6 +2,11 @@
 {$BNB_DOMAIN} {
 	encode zstd gzip
 
+	# inscription avec documents (10 Mo par fichier au plus)
+	request_body {
+		max_size 100MB
+	}
+
 	# photos des articles : servies directement, mises en cache par les téléphones
 	handle_path /media/* {
 		root * /srv/media

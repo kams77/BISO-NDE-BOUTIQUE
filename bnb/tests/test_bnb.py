@@ -485,6 +485,7 @@ class CarteTests(BnbTestCase):
 
     def test_carte_de_suivi_client_et_itineraire_livreur(self):
         o = self.mission()
+        Agent.objects.filter(pk=o.agent_id).update(vehicle='moto')
         S.agent_accept(o.agent, o)
         r = self.client.get('/suivi/', {'tel': o.customer_phone})
         self.assertContains(r, 'lmap lmap-client')
@@ -493,7 +494,10 @@ class CarteTests(BnbTestCase):
         c.post('/livbnb/', {'act': 'login', 'agent': o.agent_id, 'code': o.agent.code})
         r = c.get('/livbnb/etat/')
         self.assertContains(r, 'lmap lmap-agent')
-        self.assertContains(r, 'https://www.google.com/maps/dir/?api=1&amp;destination=')
+        self.assertContains(r, 'href="geo:')  # application de cartes du téléphone, aucun lien vers un autre site
+        self.assertContains(r, 'data-nav="')
+        self.assertContains(r, 'data-mode="l"')  # moto : navigation deux-roues
+        self.assertNotContains(r, 'google.com')
         self.assertContains(r, 'Itinéraire vers la boutique')
 
     def test_api_position_renvoie_la_mission(self):

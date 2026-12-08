@@ -1,7 +1,7 @@
 """Photos réelles des articles de démonstration (Wikimedia Commons, licences libres).
 
 Les fichiers sont dans bnb/fixtures/photos ; credits.json donne l'auteur, la licence et la page d'origine de chacun,
-affichés sous la photo sur la fiche article. Ils ont été choisis avec tools/photos/commons.py."""
+affichés en texte sous la photo sur la fiche article. Ils ont été choisis avec tools/photos/commons.py."""
 import json
 from pathlib import Path
 
@@ -43,8 +43,19 @@ def credit_text(c):
     return f'Photo : {author[:120]} · {c.get("license", "licence libre")} · Wikimedia Commons'
 
 
+# Photos supplémentaires (galerie de la fiche article) : la photo principale vient de BY_ID ou BY_NAME.
+EXTRA = {
+    'escarpins': ['escarpins-2', 'escarpins-3'], 'mocassins': ['mocassins-2'], 'jupe-crayon': ['jupe-crayon-2', 'jupe-crayon-3'],
+    'pagne-wax': ['pagne-wax-2'], 'ciment': ['ciment-2'], 'marteau': ['marteau-2'], 'galaxy-a15': ['galaxy-a15-2', 'galaxy-a15-3'],
+    'iphone12': ['iphone12-2'], 'enceinte': ['enceinte-2'], 'tecno': ['tecno-2'], 'laptop': ['laptop-2'], 'lave-linge': ['lave-linge-2'],
+}
+
+
 def attach():
-    """Ajoute la photo réelle aux articles de démonstration qui n'en ont pas. Renvoie le nombre de photos ajoutées."""
+    """Pose les photos réelles sur les articles de démonstration : la principale, puis celles de la galerie (5 au plus).
+
+    Un article qui a déjà des photos du vendeur (sans crédit) n'est pas touché. Renvoie le nombre de photos ajoutées."""
+    from .constants import MAX_PHOTOS
     cred = credits()
     cache = {}
     n = 0
@@ -52,16 +63,20 @@ def attach():
     products += list(Product.objects.filter(name__in=list(BY_NAME)).prefetch_related('photos'))
     for p in products:
         key = BY_ID.get(p.id) or BY_NAME.get(p.name)
-        path = DIR / f'{key}.jpg'
-        if not key or not path.exists() or p.photos.all():
+        if not key:
             continue
-        if key not in cache:
-            data = path.read_bytes()
-            main, small = images.process(SimpleUploadedFile(path.name, data, content_type='image/jpeg'))
-            cache[key] = (main.read(), small.read())
-        main, small = cache[key]
-        c = cred.get(key, {})
-        Photo.objects.create(product=p, image=ContentFile(main, name=f'{key}.jpg'), thumb=ContentFile(small, name=f'{key}.jpg'), position=0,
-                             credit=credit_text(c) if c else '', credit_url=c.get('source', '')[:400])
-        n += 1
+        have = list(p.photos.all())
+        if any(not ph.credit for ph in have):
+            continue  # photos du vendeur
+        keys = [k for k in [key] + EXTRA.get(key, []) if (DIR / f'{k}.jpg').exists()][:MAX_PHOTOS]
+        for pos, k in enumerate(keys[len(have):], start=len(have)):
+            if k not in cache:
+                path = DIR / f'{k}.jpg'
+                main, small = images.process(SimpleUploadedFile(path.name, path.read_bytes(), content_type='image/jpeg'))
+                cache[k] = (main.read(), small.read())
+            main, small = cache[k]
+            c = cred.get(k, {})
+            Photo.objects.create(product=p, image=ContentFile(main, name=f'{k}.jpg'), thumb=ContentFile(small, name=f'{k}.jpg'), position=pos,
+                                 credit=credit_text(c) if c else '', credit_url=c.get('source', '')[:400])
+            n += 1
     return n

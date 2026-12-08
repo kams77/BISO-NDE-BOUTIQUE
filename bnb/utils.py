@@ -28,6 +28,25 @@ def phone9(s):
     return digits(s)[-9:]
 
 
+def intl_phone(s):
+    """Numéro international sans « + » (243…), ou '' s'il est trop court."""
+    d = digits(s)
+    if len(d) == 9:
+        d = '243' + d
+    elif d.startswith('0') and len(d) == 10:
+        d = '243' + d[1:]
+    return d if len(d) >= 11 else ''
+
+
+def wa_app(phone, text=''):
+    """Lien qui ouvre l'application WhatsApp du téléphone (pas un lien vers un site)."""
+    from urllib.parse import quote
+    d = intl_phone(phone)
+    if not d:
+        return ''
+    return f'whatsapp://send?phone={d}' + (f'&text={quote(text)}' if text else '')
+
+
 def dec(v, default=D0):
     try:
         if v is None or str(v).strip() == '':

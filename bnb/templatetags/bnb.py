@@ -235,15 +235,22 @@ def pickmap(lat, lng, commune='Gombe', key='', name_lat='lat', name_lng='lng', a
 
 
 @register.simple_tag
-def navurl(order, target='shop'):
-    """Lien d'itinéraire Google Maps vers la boutique ou le client, adapté au véhicule du livreur."""
-    p = geo.shop_ll(order.shop) if target == 'shop' else geo.dest_ll(order)
-    return geo.nav_url(p, order.agent.vehicle if order.agent else 'moto')
+def navlink(order, target='shop'):
+    """Attributs du bouton d'itinéraire vers la boutique ou le client : lien « geo: » (application de cartes du téléphone)
+    et data-nav, que l'application LivBNB ouvre en navigation guidée adaptée au véhicule du livreur."""
+    if target == 'shop':
+        p, label = geo.shop_ll(order.shop), order.shop.name
+    else:
+        p, label = geo.dest_ll(order), order.customer_name
+    vehicle = order.agent.vehicle if order.agent else 'moto'
+    return format_html('href="{}" data-nav="{}" data-mode="{}" data-label="{}"', geo.nav_url(p, vehicle, label),
+                       f'{p["lat"]:.6f},{p["lng"]:.6f}', geo.NAV_MODE.get(vehicle, 'd'), label)
 
 
 @register.simple_tag
 def shopnav(shop):
-    return geo.nav_url(geo.shop_ll(shop), 'driving')
+    """Lien « geo: » vers la boutique : ouvre l'application de cartes du téléphone."""
+    return geo.nav_url(geo.shop_ll(shop), 'voiture', shop.name)
 
 
 @register.simple_tag

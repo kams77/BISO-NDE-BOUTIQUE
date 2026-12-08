@@ -159,6 +159,15 @@ def agent_token(agent):
     return signing.dumps({'a': agent.id}, salt=TOKEN_SALT)
 
 
+def token_recent(token, hours=24):
+    """Jeton émis il y a moins de `hours` heures : au-delà, l'application en reçoit un nouveau avec la réponse."""
+    try:
+        signing.loads(token, salt=TOKEN_SALT, max_age=hours * 3600)
+        return True
+    except signing.BadSignature:
+        return False
+
+
 def agent_from_token(token):
     try:
         d = signing.loads(token, salt=TOKEN_SALT, max_age=7 * 24 * 3600)

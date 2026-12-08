@@ -316,8 +316,22 @@ def article_edit(request, shop, pid=None):
                 p.delete()
                 messages.success(request, 'Article supprimé.')
             return back(request, 'articles')
-        if act == 'delphoto' and p.pk:
-            Photo.objects.filter(pk=request.POST.get('photo'), product=p).delete()
+        if act in ('delphoto', 'mainphoto') and p.pk:
+            ph = Photo.objects.filter(pk=request.POST.get('photo'), product=p).first()
+            if ph:
+                rest = [x for x in p.photos.all() if x.pk != ph.pk]
+                if act == 'delphoto':
+                    ph.image.delete(save=False)
+                    if ph.thumb:
+                        ph.thumb.delete(save=False)
+                    ph.delete()
+                    messages.success(request, 'Photo retirée.')
+                else:
+                    rest.insert(0, ph)
+                    messages.success(request, 'Photo principale changée : c’est elle qui s’affiche sur le Market.')
+                for i, x in enumerate(rest):  # positions 0, 1, 2… sans trou
+                    if x.position != i:
+                        Photo.objects.filter(pk=x.pk).update(position=i)
             return redirect('bnb:shop_article', pid=p.pk)
         pl = shop.account.plan
         if not p.pk and pl.max_products and shop.products.count() >= pl.max_products:
@@ -325,9 +339,8 @@ def article_edit(request, shop, pid=None):
             return back(request, 'articles')
         try:
             rows = _product_form(request, shop, p)
-            files = request.FILES.getlist('photos')
-            if p.published and not files and not (p.pk and p.photos.exists()) and not p.is_hw and False:
-                raise S.BnbError('Ajoutez au moins une photo pour publier l’article.')
+            files = request.FILES.getlist('photos')  # facultatives : sans photo, l'article garde son dessin
+            skipped = 0
             with transaction.atomic():
                 p.save()
                 keep = []
@@ -339,7 +352,9 @@ def article_edit(request, shop, pid=None):
                     keep.append(v.id)
                 p.variants.exclude(id__in=keep).delete()
                 n = p.photos.count()
-                for f in files[:max(0, 6 - n)]:
+                room = max(0, C.MAX_PHOTOS - n)
+                skipped = max(0, len(files) - room)
+                for f in files[:room]:
                     try:
                         main, small = images.process(f)  # vraie image vérifiée, réduite, sans métadonnées
                     except images.BadImage as e:
@@ -350,6 +365,9 @@ def article_edit(request, shop, pid=None):
             messages.error(request, str(e))
             return redirect('bnb:shop_article', pid=p.pk) if p.pk else back(request, 'articles')
         messages.success(request, 'Article enregistré.' + (' Il est publié sur le Market.' if p.published and shop.visible() else ''))
+        if skipped:
+            messages.error(request, f'{C.MAX_PHOTOS} photos au plus par article : {skipped} photo{"s" if skipped > 1 else ""} '
+                                    f'non ajoutée{"s" if skipped > 1 else ""}. Retirez-en une pour en mettre une autre.')
         return back(request, 'articles')
     segs = shop.segments
     cats = [c for sg in segs for c in C.SEG_CATS[sg]]
@@ -359,8 +377,9 @@ def article_edit(request, shop, pid=None):
         # appareils : garantie d'un an et suivi par numéro de série par défaut
         p.cat, p.kind, p.color, p.warranty_months, p.serial_tracked = 'electromenager', 'frigo', '#e5e7eb', 12, True
     variants = list(p.variants.all()) if p.pk else []
+    photos = list(p.photos.all()) if p.pk else []
     return render(request, 'bnb/shop/article_edit.html', ctx(request, shop, p=p, variants=variants + [None] * max(1, 4 - len(variants)),
-                                                           photos=list(p.photos.all()) if p.pk else [], cats=cats, kinds=kinds, units=C.UNITS,
+                                                           photos=photos, max_photos=C.MAX_PHOTOS, photo_room=max(0, C.MAX_PHOTOS - len(photos)), cats=cats, kinds=kinds, units=C.UNITS,
                                                            gros_ok=shop.type in C.GROS_TYPES or shop.is_depot, el=el, mode='mode' in segs,
                                                            conditions=C.CONDITIONS, serial_kinds=C.SERIAL_KINDS, bulky_kinds=C.BULKY_KINDS))
 
@@ -647,6 +666,8 @@ def parametres(request, shop):
             shop.phone = P['phone'].strip()[:40]
             shop.commune = P.get('commune') if P.get('commune') in C.COMMUNES else shop.commune
             shop.desc = P.get('desc', '').strip()[:600]
+            shop.address = ' '.join(P.get('address', '').split())[:240]
+            shop.hours = ' '.join(P.get('hours', '').split())[:160]
             shop.color = P.get('color', shop.color)[:9]
             shop.listed = P.get('listed') == '1' and not shop.is_depot
             shop.tva = P.get('tva') == '1'

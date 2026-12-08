@@ -15,6 +15,9 @@
 .pgal .art.big{display:block;width:100%;aspect-ratio:1;border-radius:22px;overflow:hidden}
 .pgal .art.big img{width:100%;height:100%;object-fit:cover}
 .thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs .thumb{padding:0;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;line-height:0}
+.thumbs .thumb[aria-current]{border-color:var(--blue)}
+.thumbs .thumb:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px}
 .pinfo{display:grid;gap:12px}
 .pinfo h1{margin:0;font:800 clamp(26px,3vw,36px)/1.1 var(--disp)}
@@ -47,8 +50,11 @@
 .chkb .box0{border:2px solid var(--mut)}
 .chkb.on .ic{background:var(--ac);color:#fff;padding:2px}
 .phlist{display:flex;gap:10px;flex-wrap:wrap}
-.phi{display:grid;gap:4px;justify-items:center}
-.phi img{width:96px;height:96px;object-fit:cover;border-radius:10px}
+.phi{display:grid;gap:6px;justify-items:stretch;align-content:start;width:124px}
+.phi img{width:124px;height:124px;object-fit:cover;border-radius:10px}
+.phi.main img{outline:3px solid var(--blue);outline-offset:2px}
+.phi .btn{width:100%;justify-content:center}
+.phmain{font-size:12.5px;font-weight:700;color:var(--blue);text-align:center;padding:6px 0}
 .receipt{max-width:480px;margin:40px auto}
 @media print{.receipt .acts{display:none}}
 .lvform{display:grid;gap:12px}
@@ -156,6 +162,14 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .lvbatt{display:flex;gap:10px;align-items:flex-start;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
 .lvbatt .ic{flex:none;width:18px;height:18px;margin-top:2px}
 .lvbatt button{margin-top:6px}
+.lvupd{display:flex;gap:10px;align-items:flex-start;background:#eef4ff;border:1px solid #c7d7fe;color:#1e3a8a;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
+.lvupd .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.lvupd button{margin-top:8px}
+.lvscreen>.lvupd,.lvscreen>.lvbatt{margin:10px 12px 0}
+/* écran du livreur en colonne : les bandeaux (mise à jour, batterie) s'ajoutent sans déformer la mission */
+.lvscreen{display:flex;flex-direction:column}
+.lvscreen>.lvbody{flex:1 1 auto;min-height:0}
+.lvscreen>.lvlog{flex:1 1 auto;overflow:auto}
 /* ---- écrans repris de l’ancienne version ---- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grosf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -274,7 +288,6 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .rtable tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel) 45%,transparent)}
 .rtable .empty,.rtable>p{padding:12px 16px}
 .pcredit{margin:6px 2px 0;font-size:11.5px;color:var(--mut);line-height:1.35}
-.pcredit a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .rtabs a{text-decoration:none}
 /* caisse : promotions, crédit, sans connexion */
 .promo-t{color:var(--red);font-weight:700}
@@ -305,3 +318,26 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .favc{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
 .prose h3{margin:16px 0 6px}
 .prose ul{padding-left:20px;display:grid;gap:6px}
+/* fiche article et vitrine : la boutique en détail */
+.pshop{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin-top:24px;border-left:6px solid var(--sc)}
+.pshop-main{display:grid;gap:12px;align-content:start}
+.pshop-head{display:flex;gap:12px;align-items:center}
+.pshop-head h2{margin:0;font:800 clamp(20px,2.4vw,26px)/1.15 var(--disp)}
+.pshop-head p{margin:2px 0 0}
+.pshop-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.pshop-badges a.pill{text-decoration:none;color:inherit}
+.pshop-badges .stars{color:#e0a100}
+.pfacts{margin:0;display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pfacts>div{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2.2fr);gap:12px;padding:9px 12px;font-size:14px;line-height:1.45}
+.pfacts>div:nth-child(odd){background:var(--panel)}
+.pfacts dt{color:var(--mut)}
+.pfacts dd{margin:0;font-weight:600}
+.pshop-map{display:grid;gap:8px;align-content:start}
+.pshop-map .lmap{height:300px;margin:0}
+.pshop-map p{margin:0}
+.pshop-map .btn{justify-self:start}
+.mk-in>.pshop:first-child{margin-top:0;margin-bottom:20px}
+.pdetails{margin-top:4px}
+@media(max-width:820px){.pshop{grid-template-columns:1fr}.pfacts>div{grid-template-columns:1fr;gap:2px}}
+.lvtabs button{display:grid;justify-items:center;align-content:start;gap:3px;width:100%;border:0;background:none;padding:9px 0 12px;font:600 12px var(--body);color:#6b7280;cursor:pointer}
+.lvtabs button .ic{width:20px;height:20px}

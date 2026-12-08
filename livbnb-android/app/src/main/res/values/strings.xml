@@ -21,4 +21,13 @@
     <string name="tracking_waiting">en ligne, en attente d’une mission</string>
     <string name="mission_title">Nouvelle mission LivBNB</string>
     <string name="mission_text">%1$s · %2$s → %3$s (%4$.1f km). Répondez dans les 3 minutes.</string>
+    <string name="setup_version">Version %1$s</string>
+    <string name="no_app">Aucune application du téléphone ne sait ouvrir ce lien.</string>
+    <string name="no_maps">Aucune application de cartes sur ce téléphone : installez Google Maps pour la navigation guidée.</string>
+    <string name="download_started">Téléchargement lancé : suivez-le dans les notifications.</string>
+    <string name="download_failed">Le téléchargement n’a pas abouti. Réessayez avec une meilleure connexion.</string>
+    <string name="update_allow">Autorisez LivBNB à installer sa mise à jour, puis revenez dans l’application.</string>
+    <string name="update_title">Mise à jour de LivBNB</string>
+    <string name="update_text">Nouvelle version de l’application des livreurs</string>
+    <string name="update_downloading">Mise à jour en cours de téléchargement : Android proposera de l’installer.</string>
 </resources>

@@ -153,6 +153,8 @@ class Shop(models.Model):
     lat = models.FloatField('Latitude', null=True, blank=True, help_text='Emplacement réel choisi sur la carte')
     lng = models.FloatField('Longitude', null=True, blank=True)
     phone = models.CharField(max_length=40)
+    address = models.CharField('Adresse', max_length=240, blank=True, help_text='Avenue, numéro et repère, affichés aux clients')
+    hours = models.CharField('Horaires d’ouverture', max_length=160, blank=True)
     color = models.CharField(max_length=9, default='#1f3fd6')
     desc = models.TextField(blank=True)
     status = models.CharField(max_length=12, choices=C.SHOP_STATUS, default='attente')

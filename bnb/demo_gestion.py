@@ -11,8 +11,29 @@ from .models import CashSession, Expense, Promo, Sale, Shop, StockAdjust, User, 
 from .utils import login_key
 
 
+# Adresses et horaires des établissements de démonstration (fictifs), affichés sur les fiches articles et les vitrines
+SHOP_INFO = {
+    's1': ('Av. du Commerce 41, en face de la Poste centrale', 'Lun–sam 9 h–19 h · dim. 13 h–18 h'),
+    's2': ('Av. Kasa-Vubu 212, près du marché de Bandal', 'Lun–sam 8 h 30–18 h 30 · dim. fermé'),
+    's3': ('Av. Lukusa 18, rond-point Kintambo Magasin', 'Lun–sam 9 h–19 h 30 · dim. 14 h–19 h'),
+    's4': ('Av. Kanda-Kanda 7, quartier Matonge', 'Lun–ven 8 h–17 h · sam. 8 h–13 h'),
+    's5': ('Av. de l’Université 54, Lemba Terminus', 'Lun–sam 9 h–18 h · dim. fermé'),
+    's6': ('Bd Lumumba 1203, 7e rue Limete', 'Lun–sam 7 h 30–18 h · dim. fermé'),
+    's7': ('Route de Mokali 88, arrêt Bibwa', 'Lun–sam 7 h–17 h 30 · dim. 8 h–12 h'),
+    's8': ('Av. Bokassa 33, près du stade Tata Raphaël', 'Lun–sam 9 h–19 h · dim. fermé'),
+    's9': ('Av. de la Libération 150, Binza Delvaux', 'Lun–sam 7 h 30–18 h · dim. fermé'),
+    's10': ('Av. Colonel Ebeya 9, 1er étage', 'Lun–sam 10 h–19 h, sur rendez-vous le dimanche'),
+    's11': ('Bd Lumumba 980, 5e rue Limete', 'Lun–ven 8 h–17 h · sam. 8 h–13 h'),
+    's12': ('Bd du 30 Juin 77, rez-de-chaussée', 'Lun–sam 8 h 30–19 h · dim. 10 h–15 h'),
+    's13': ('Av. Victoire 140, rond-point Victoire', 'Lun–sam 8 h–20 h · dim. 10 h–16 h'),
+}
+
+
 def load():
     n = {}
+    for sid, (address, hours) in SHOP_INFO.items():
+        n.setdefault('adresses', 0)
+        n['adresses'] += Shop.objects.filter(pk=sid).update(address=address, hours=hours)
     s1 = Shop.objects.filter(pk='s1').first()
     if s1:
         today = timezone.localdate()

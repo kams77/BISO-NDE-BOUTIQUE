@@ -84,7 +84,7 @@ def settle(page, wait=1.2):
     time.sleep(wait)
 
 
-def shot(page, name, title, url=None, scroll=None, element=None, height=None, wait=1.2):
+def shot(page, name, title, url=None, scroll=None, element=None, height=None, wait=1.2, js=None):
     try:
         if url:
             page.goto(BASE + url, wait_until='domcontentloaded', timeout=30000)
@@ -101,6 +101,9 @@ def shot(page, name, title, url=None, scroll=None, element=None, height=None, wa
                 time.sleep(0.8)
             else:
                 page.evaluate('window.scrollTo(0, 0)')
+            if js:
+                page.evaluate(js)
+                time.sleep(0.6)
             if height:
                 # fenêtre agrandie à la hauteur voulue : barres fixes (menu du bas, barre latérale) à leur place
                 vw, vh = page.viewport_size['width'], page.viewport_size['height']
@@ -273,7 +276,9 @@ def main():
         d2.close()
         o.refresh_from_db()
         S.client_confirm(o)
-        shot(p, 'l03_valider', 'LivBNB : le client a confirmé, le livreur valide', '/livbnb/', scroll='.lvok', wait=3)
+        shot(p, 'l03_valider', 'LivBNB : le client a confirmé, le livreur valide', '/livbnb/', wait=3,
+             js="const b=document.getElementById('lvbody'),e=document.querySelector('.lvok');"
+                "if(b&&e){b.scrollTop+=e.getBoundingClientRect().top-b.getBoundingClientRect().top-60}")
         shot(p, 'l04_historique', 'LivBNB : historique des livraisons', '/livbnb/?t=hist', wait=2)
         m.close()
         m = br.new_context(**MOB, locale='fr-FR')

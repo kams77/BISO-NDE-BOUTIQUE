@@ -12,6 +12,7 @@ from datetime import timedelta
 
 sys.path.insert(0, os.getcwd())
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bnb_site.settings')
+os.environ['DJANGO_ALLOW_ASYNC_UNSAFE'] = 'true'  # Playwright (synchrone) tourne dans une boucle asyncio
 import django  # noqa: E402
 
 django.setup()

@@ -1,0 +1,46 @@
+# Captures d'écran du guide d'utilisation (tools/manuel/captures.py) sur un serveur de démonstration.
+# Les captures se téléchargent dans l'onglet Actions (Artifact « manuel-captures »).
+name: Captures du guide
+on:
+  workflow_dispatch:
+  push:
+    branches: [django]
+    paths: ['tools/manuel/**', '.github/workflows/manuel-captures.yml']
+permissions:
+  contents: write
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Serveur de démonstration
+        run: |
+          pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+          python manage.py migrate --noinput -v0
+          python manage.py bnb_demo -v0 > /dev/null
+          nohup python manage.py runserver 127.0.0.1:8000 --noreload > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/api/ping/ >/dev/null && break; sleep 1; done
+      - name: Captures
+        run: python tools/manuel/captures.py manuel-captures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manuel-captures
+          path: manuel-captures/
+      - name: Captures sur la branche manuel-captures
+        if: always()
+        run: |
+          [ -d manuel-captures ] || exit 0
+          cp server.log manuel-captures/ 2>/dev/null || true
+          cd manuel-captures
+          git init -q -b manuel-captures
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Captures du guide ($GITHUB_SHA)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" manuel-captures

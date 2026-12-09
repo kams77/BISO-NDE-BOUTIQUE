@@ -1,0 +1,60 @@
+# Tests dans un vrai navigateur (caisse sans connexion) et test de charge, sur un serveur de démonstration
+# (PostgreSQL + gunicorn, comme en production). Lancés à chaque envoi sur la branche django et à la demande.
+name: Navigateur et charge
+on:
+  push:
+    branches: [django]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigateur:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bnb
+          POSTGRES_USER: bnb
+          POSTGRES_PASSWORD: bnb
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U bnb" --health-interval 5s --health-retries 10
+    env:
+      BNB_DB: postgresql
+      BNB_DB_PASSWORD: bnb
+      BNB_DB_HOST: 127.0.0.1
+      BNB_SECRET_KEY: cle-de-test-seulement-pour-la-ci
+      BNB_ALLOWED_HOSTS: 127.0.0.1,localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Serveur de démonstration (PostgreSQL + gunicorn)
+        run: |
+          pip install -r requirements.txt playwright gunicorn "psycopg[binary]>=3.1"
+          python -m playwright install --with-deps chromium
+          python manage.py migrate --noinput -v0
+          python manage.py createcachetable
+          python manage.py bnb_demo -v0 > /dev/null
+          python manage.py collectstatic --noinput -v0
+          BNB_SERVE_MEDIA=1 nohup gunicorn bnb_site.wsgi --bind 127.0.0.1:8000 --workers 3 --threads 2 > server.log 2>&1 &
+          nohup python manage.py bnb_worker > worker.log 2>&1 &
+          for i in $(seq 1 40); do curl -fs http://127.0.0.1:8000/api/ping/ >/dev/null && break; sleep 1; done
+      - name: Caisse sans connexion (Chromium)
+        run: |
+          python tools/tests-navigateur/caisse_hors_ligne.py http://127.0.0.1:8000
+          python manage.py shell -c "from bnb.models import Sale; n = Sale.objects.exclude(offline_uid=None).count(); assert n >= 1, n; print(n, 'vente(s) hors connexion enregistrée(s)')"
+      - name: Test de charge (30 visiteurs, 60 s)
+        run: python tools/charge/charge.py http://127.0.0.1:8000 --visiteurs 30 --duree 60 --p95 2500
+      - name: Santé du service
+        run: curl -fs http://127.0.0.1:8000/api/sante/ && echo
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: navigateur-echecs
+          path: |
+            echecs/
+            server.log
+            worker.log

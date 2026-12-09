@@ -363,10 +363,30 @@ class Product(models.Model):
     serial_tracked = models.BooleanField('Suivi par numéro de série / IMEI', default=False)
     bulky = models.BooleanField('Encombrant : livré en voiture', default=False)
     specs = models.JSONField('Caractéristiques', default=list, blank=True, help_text='[[libellé, valeur], …]')
+    # index du Market (tenus à jour à chaque enregistrement de l'article ou de ses variantes) : filtres et recherche en base
+    search_text = models.TextField('Texte de recherche (minuscules, sans accents)', blank=True, default='')
+    seg = models.CharField('Rayon', max_length=20, blank=True, default='', db_index=True)
+    price_min = models.DecimalField('Prix le plus bas', max_digits=12, decimal_places=2, default=Decimal('0'), db_index=True)
 
     class Meta:
         ordering = ['-created']
-        indexes = [models.Index(fields=['shop', 'published', 'blocked'])]
+        indexes = [models.Index(fields=['shop', 'published', 'blocked']), models.Index(fields=['published', 'blocked', 'seg', 'cat'])]
+
+    def index_values(self):
+        """Valeurs de l'index du Market : texte de recherche normalisé, rayon, prix le plus bas."""
+        from .utils import norm
+        vs = list(self.variants.all()) if self.pk else []
+        cat = dict((k, n) for k, n, *_ in C.ALLCATS).get(self.cat, self.cat)
+        words = [self.name, self.desc, self.shop.name, self.cat, cat, self.kind, self.brand, self.model, self.ref] + [v.color for v in vs] + [v.size for v in vs]
+        return {'search_text': ' '.join(norm(' '.join(w for w in words if w)).split())[:4000],
+                'seg': C.CAT_SEG.get(self.cat) or C.TYPE_SEG.get(self.shop.type, 'mode'),
+                'price_min': min((self.vprice(v) for v in vs), default=self.price)}
+
+    def reindex(self):
+        vals = self.index_values()
+        Product.objects.filter(pk=self.pk).update(**vals)
+        for k, v in vals.items():
+            setattr(self, k, v)
 
     def __str__(self):
         return self.name

@@ -2,7 +2,7 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch, Q
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -50,36 +50,41 @@ def filters(request):
     return {k: g.get(k, '').strip() for k in ('q', 'seg', 'cat', 'commune', 'size', 'max', 'sort', 'shop', 'brand', 'cond')}
 
 
+def _instock():
+    return Exists(Variant.objects.filter(product=OuterRef('pk'), qty__gt=0))
+
+
 def home(request):
     shops = visible_shops()
     ids = [s.id for s in shops]
-    allp = list(market_products(ids))
-    instock = [p for p in allp if p.stock() > 0]
-    mode = [p for p in instock if not p.is_hw]
-    mode.sort(key=lambda p: (not p.wax))
+    base = Product.objects.filter(shop_id__in=ids, published=True, blocked=False)
+    instock = market_products(ids).filter(_instock())
+    mode = list(instock.exclude(kind__in=C.HW_KINDS).order_by('-wax', '-created')[:2])
     order = ['perceuse', 'brouette', 'ciment', 'tole', 'peinture']
-    hw = sorted([p for p in instock if p.is_hw], key=lambda p: order.index(p.kind) if p.kind in order else 9)
+    hw = sorted(instock.filter(kind__in=C.HW_KINDS)[:40], key=lambda p: order.index(p.kind) if p.kind in order else 9)
     pick = []
-    for p in [mode[0] if mode else None, hw[0] if hw else None, mode[1] if len(mode) > 1 else None] + instock:
+    for p in [mode[0] if mode else None, hw[0] if hw else None, mode[1] if len(mode) > 1 else None] + list(instock[:3]):
         if p and p not in pick:
             pick.append(p)
+    counts = {}
+    for r in base.values('seg', 'cat').annotate(n=Count('id')):
+        counts[(r['seg'], r['cat'])] = r['n']
     rows = []
     for seg, name, sub in C.SEGMENTS:
-        n = sum(1 for p in allp if seg_of(p) == seg)
+        n = sum(v for (sg, _c), v in counts.items() if sg == seg)
         if not n:
             continue
         tiles = []
         for s2, k, label in C.MKNAV:
-            if s2 != seg:
-                continue
-            c = sum(1 for p in allp if seg_of(p) == seg and p.cat == k)
+            c = counts.get((seg, k), 0) if s2 == seg else 0
             if c:
                 kind, color = C.CAT_TILES[k]
                 tiles.append({'k': k, 'label': label, 'n': c, 'art': {'id': 'ct' + k, 'kind': kind, 'color': color, 'wax': k == 'pagne'}})
         rows.append({'seg': seg, 'name': name, 'sub': sub, 'n': n, 'tiles': tiles})
-    latest = sorted(allp, key=lambda p: p.created, reverse=True)[:12]
+    latest = list(market_products(ids).order_by('-created')[:12])
+    per_shop = dict(base.values_list('shop_id').annotate(n=Count('id')))
     for s in shops:
-        s.n_market = sum(1 for p in allp if p.shop_id == s.id)
+        s.n_market = per_shop.get(s.id, 0)
     vis = {sh.id for sh in shops}
     spons, spons_shops = [], []
     for b in K.live_boosts():
@@ -90,52 +95,66 @@ def home(request):
         elif not b.product_id and b.shop not in spons_shops:
             spons_shops.append(b.shop)
     return render(request, 'bnb/market/home.html', {
-        'shops': shops, 'n_products': len(allp), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
+        'shops': shops, 'n_products': sum(per_shop.values()), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
         'rows': rows, 'latest': [card_info(p) for p in latest], 'f': {}, 'spons': spons[:8], 'spons_shops': spons_shops[:4],
     })
 
 
+PAGE_SIZE = 48
+
+
+def search(qs, q):
+    """Recherche sans accents ni majuscules, sur le nom, la description, la marque, la boutique, les couleurs et tailles.
+    Chaque mot doit être trouvé. Sur PostgreSQL, une faute de frappe est tolérée (similarité de trigrammes, pg_trgm)."""
+    words = [w for w in norm(q).split() if len(w) >= 2][:6]
+    if not words:
+        return qs
+    exact = qs
+    for w in words:
+        exact = exact.filter(search_text__contains=w)
+    from django.db import connection
+    if connection.vendor != 'postgresql' or exact.exists():
+        return exact
+    from django.contrib.postgres.search import TrigramWordSimilarity
+    return (qs.annotate(sim=TrigramWordSimilarity(' '.join(words), 'search_text')).filter(sim__gte=0.45).order_by('-sim'))
+
+
 def catalogue(request):
+    from django.core.paginator import Paginator
     f = filters(request)
     shops = visible_shops()
     ids = [s.id for s in shops]
-    allp = list(market_products(ids))
-    q = norm(f['q'])
-    out = []
-    for p in allp:
-        if f['shop'] and p.shop_id != f['shop']:
-            continue
-        if f['seg'] and seg_of(p) != f['seg']:
-            continue
-        if f['cat'] and p.cat != f['cat']:
-            continue
-        vs = list(p.variants.all())
-        if f['size'] and not any(v.size == f['size'] and v.qty > 0 for v in vs):
-            continue
-        if f['commune'] and p.shop.commune != f['commune']:
-            continue
-        if f['max'] and p.price > to_int(f['max'], 10 ** 9):
-            continue
-        if f['brand'] and norm(p.brand) != norm(f['brand']):
-            continue
-        if f['cond'] and p.condition != f['cond']:
-            continue
-        if q and q not in norm(' '.join([p.name, p.desc, p.shop.name, p.cat, p.brand, p.model, ' '.join(v.color for v in vs)])):
-            continue
-        out.append(p)
-    if f['sort'] == 'asc':
-        out.sort(key=lambda p: p.min_price())
-    elif f['sort'] == 'desc':
-        out.sort(key=lambda p: p.min_price(), reverse=True)
-    else:
-        out.sort(key=lambda p: p.created, reverse=True)
-    pool = [p for p in allp if not f['seg'] or seg_of(p) == f['seg']]
-    sizes = sorted({v.size for p in pool for v in p.variants.all() if v.qty > 0 and v.size})
-    brands = sorted({p.brand.strip() for p in pool if p.brand.strip()}, key=norm)
+    qs = market_products(ids)
+    if f['shop']:
+        qs = qs.filter(shop_id=f['shop'])
+    if f['seg']:
+        qs = qs.filter(seg=f['seg'])
+    pool = qs  # tailles et marques proposées : celles du rayon choisi
+    if f['cat']:
+        qs = qs.filter(cat=f['cat'])
+    if f['size']:
+        qs = qs.filter(Exists(Variant.objects.filter(product=OuterRef('pk'), size=f['size'], qty__gt=0)))
+    if f['commune']:
+        qs = qs.filter(shop__commune=f['commune'])
+    if f['max']:
+        qs = qs.filter(price_min__lte=to_int(f['max'], 10 ** 9))
+    if f['brand']:
+        qs = qs.filter(brand__iexact=f['brand'].strip())
+    if f['cond']:
+        qs = qs.filter(condition=f['cond'])
+    if f['q']:
+        qs = search(qs, f['q'])
+    if not (f['q'] and qs.query.order_by):
+        qs = qs.order_by({'asc': 'price_min', 'desc': '-price_min'}.get(f['sort'], '-created'), 'id')
+    page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
+    sizes = sorted(set(Variant.objects.filter(product__in=pool.order_by().values('pk'), qty__gt=0).exclude(size='').values_list('size', flat=True)))
+    brands = sorted({b.strip() for b in pool.exclude(brand='').values_list('brand', flat=True).distinct()}, key=norm)
     cat_name = dict((k, n) for k, n, *_ in C.ALLCATS).get(f['cat'], '') if f['cat'] else ''
+    keep = request.GET.copy()
+    keep.pop('page', None)
     return render(request, 'bnb/market/catalogue.html', {
-        'f': f, 'items': [card_info(p) for p in out[:120]], 'count': len(out), 'sizes': sizes, 'brands': brands, 'conditions': C.CONDITIONS,
-        'segments': C.SEGMENTS, 'seg_name': C.SEG_NAME.get(f['seg'], ''),
+        'f': f, 'items': [card_info(p) for p in page.object_list], 'count': page.paginator.count, 'page': page, 'keep': keep.urlencode(),
+        'sizes': sizes, 'brands': brands, 'conditions': C.CONDITIONS, 'segments': C.SEGMENTS, 'seg_name': C.SEG_NAME.get(f['seg'], ''),
         'communes': sorted({s.commune for s in shops}), 'cat_name': cat_name, 'shops': shops,
         'shop': next((s for s in shops if s.id == f['shop']), None),
     })

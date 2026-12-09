@@ -296,3 +296,28 @@ class SecuriteReelleTests(BnbTestCase):
         self.assertEqual(self.client.post('/api/pawapay/autre/', '{}', content_type='application/json').status_code, 404)
         self.assertEqual(self.client.get('/paiement/inconnu/etat/').status_code, 404)
         json.dumps({})
+
+
+class CatalogueTests(BnbTestCase):
+    def test_recherche_en_base_sans_accents_et_pages(self):
+        from bnb.models import Product
+        p = Product.objects.filter(published=True, blocked=False, shop_id='s1').first()
+        self.assertIn(p.name.split()[0].lower()[:4], p.search_text)
+        word = p.name.split()[0]
+        r = self.client.get('/articles/', {'q': word.upper()})
+        self.assertContains(r, p.name)
+        # nouveaux articles : indexés dès leur enregistrement, recherche sans accents
+        q = Product.objects.create(shop_id='s1', name='Écharpe brodée Kinoise', price=Decimal('9'), cat=p.cat)
+        q.variants.create(size='Unique', color='Rouge', qty=3)
+        q.refresh_from_db()
+        self.assertIn('echarpe brodee kinoise', q.search_text)
+        self.assertEqual(q.price_min, Decimal('9'))
+        self.assertContains(self.client.get('/articles/', {'q': 'echarpe brodee'}), 'Écharpe brodée Kinoise')
+        self.assertNotContains(self.client.get('/articles/', {'q': 'echarpe introuvable'}), 'Écharpe brodée Kinoise')
+        for i in range(60):
+            Product.objects.create(shop_id='s1', name=f'Article page {i}', price=Decimal('1'), cat=p.cat).variants.create(size='U', color='Noir', qty=1)
+        r = self.client.get('/articles/', {'q': 'article page'})
+        self.assertEqual(len(r.context['items']), 48)
+        self.assertContains(r, 'Page suivante')
+        r2 = self.client.get('/articles/', {'q': 'article page', 'page': 2})
+        self.assertEqual(len(r2.context['items']), 12)

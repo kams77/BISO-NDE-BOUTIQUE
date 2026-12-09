@@ -193,7 +193,7 @@ def main():
     wait_focus('MainActivity', 60)
     p = Page()
     p.connect()
-    p.wait("!!document.querySelector('select[name=agent]')", 120)
+    p.wait("!!document.querySelector('.lvform input[name=phone]')", 120)
     time.sleep(3)
     shot('01-connexion')
     info = p.js("JSON.stringify({v: LivBNBNative.version(), code: LivBNBNative.versionCode(), app: document.body.classList.contains('lvapp'),"
@@ -201,7 +201,8 @@ def main():
     note('application ' + str(info))
     check('"code":4' in (info or ''), 'pont LivBNBNative présent dans la version minifiée (R8)')
 
-    p.js(f"var f=document.querySelector('.lvform');f.agent.value={json.dumps(a['id'])};f.code.value='2468';f.requestSubmit?f.requestSubmit():f.submit();1")
+    p.js(f"var f=document.querySelector('.lvform');f.phone.value={json.dumps(a['phone'])};f.code.value={json.dumps(a['code'])};"
+         "f.requestSubmit?f.requestSubmit():f.submit();1")
     p.wait("!!document.getElementById('lvbody')", 60)
     p.wait("!!document.querySelector('[data-mission][data-state=proposee]')", 40)
     time.sleep(5)

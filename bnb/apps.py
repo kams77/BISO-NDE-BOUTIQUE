@@ -4,7 +4,9 @@ from django.db.models.signals import post_migrate
 
 def _defaults(sender, **kwargs):
     """Après chaque migration : forfaits et réglages par défaut s'ils manquent."""
+    from django.core.management import call_command
     from .models import Plan, PlatformConfig
+    call_command('createcachetable', verbosity=0)  # cache partagé en base : table créée avec la base
     Plan.ensure_defaults()
     PlatformConfig.get()
 

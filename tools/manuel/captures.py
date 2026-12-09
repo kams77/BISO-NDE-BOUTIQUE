@@ -21,8 +21,11 @@ from django.contrib.sessions.backends.db import SessionStore  # noqa: E402
 from django.utils.timezone import now  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
+from django.contrib.auth.hashers import make_password  # noqa: E402
+
+from bnb import security  # noqa: E402
 from bnb import services as S  # noqa: E402
-from bnb.models import Agent, Customer, Order, PlatformConfig, Product, Sale, Shop  # noqa: E402
+from bnb.models import Agent, Customer, Order, PlatformConfig, Product, Sale, Shop, User  # noqa: E402
 from bnb.utils import login_key, phone9  # noqa: E402
 
 BASE = 'http://127.0.0.1:8000'
@@ -32,6 +35,7 @@ DESK = {'viewport': {'width': 1366, 'height': 800}, 'device_scale_factor': 1}
 MOB = {'viewport': {'width': 390, 'height': 844}, 'device_scale_factor': 2, 'is_mobile': True, 'has_touch': True,
        'user_agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36'}
 INFO = {}
+TOTP = {}
 ERRORS = []
 
 
@@ -47,7 +51,13 @@ def prepare():
     cfg.save()
     s1 = Shop.objects.get(pk='s1')
     a = Agent.objects.exclude(status='suspendu').filter(owner='bnb').order_by('name').first()
-    Agent.objects.filter(pk=a.pk).update(online=True, code='1234', vehicle='moto', lat=-4.3105, lng=15.3010, gps_at=now(), acc=8)
+    Agent.objects.filter(pk=a.pk).update(online=True, code=make_password('123456'), vehicle='moto', lat=-4.3105, lng=15.3010, gps_at=now(), acc=8)
+    # double vérification obligatoire pour l'équipe BNB : clé TOTP de démonstration pour les captures de la Console
+    for u in User.objects.filter(kind='admin', totp_on=False):
+        security.begin(u)
+        u.refresh_from_db()
+        security.enable(u, security.code_at(security.secret_of(u)))
+        TOTP[u.username] = security.secret_of(User.objects.get(pk=u.pk))
     Order.objects.filter(agent=a, liv__in=['proposee', 'acceptee', 'enroute', 'recue']).update(liv='aucun', agent=None)
     o = (Order.objects.filter(shop=s1, status='confirmee').exclude(liv__in=['proposee', 'acceptee', 'enroute', 'recue', 'validee']).first()
          or Order.objects.filter(status='confirmee').exclude(liv__in=['proposee', 'acceptee', 'enroute', 'recue', 'validee']).first())
@@ -59,7 +69,7 @@ def prepare():
     S.agent_take(a, o)
     o.refresh_from_db()
     c, _ = Customer.objects.get_or_create(phone=login_key(o.customer_phone), defaults={'name': o.customer_name})
-    INFO.update(agent=a.id, agent_name=a.name, order=o.id, num=o.num, tel=o.customer_phone, customer=c.id,
+    INFO.update(agent=a.id, agent_phone=a.phone, agent_name=a.name, order=o.id, num=o.num, tel=o.customer_phone, customer=c.id,
                 galaxy=Product.objects.get(name='Galaxy A15').id, sale=Sale.objects.filter(shop=s1).order_by('-created').first().id)
     log('préparation', INFO)
     return o
@@ -129,6 +139,10 @@ def login(page, phone, espace='boutique'):
     page.fill('input[name=password]', PW)
     page.locator('input[name=password]').press('Enter')
     page.wait_for_load_state('domcontentloaded')
+    if '/connexion/code/' in page.url and login_key(phone) in TOTP:  # double vérification de l'équipe BNB
+        page.fill('input[name=code]', security.code_at(TOTP[login_key(phone)]))
+        page.locator('input[name=code]').press('Enter')
+        page.wait_for_load_state('domcontentloaded')
     settle(page, 0.5)
     log('connexion', phone, '→', page.url)
 
@@ -262,8 +276,8 @@ def main():
         p = m.new_page()
         shot(p, 'l01_connexion', 'LivBNB : connexion du livreur', '/livbnb/')
         try:
-            p.select_option('select[name=agent]', str(INFO['agent']))
-            p.fill('input[name=code]', '1234')
+            p.fill('input[name=phone]', INFO['agent_phone'])
+            p.fill('input[name=code]', '123456')
             p.locator('.lvform button.lvbtn.pri').last.click()
             p.wait_for_load_state('domcontentloaded')
         except Exception as e:  # noqa: BLE001

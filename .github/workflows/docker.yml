@@ -18,7 +18,7 @@ jobs:
         run: docker build -t bnb .
       - name: Démarrer et interroger le serveur
         run: |
-          docker run -d --name bnb -p 8000:8000 -e BNB_SECRET_KEY=essai-ci -e BNB_DEBUG=0 -e BNB_DOMAIN=bnb.example.cd -e BNB_HTTPS=1 bnb
+          docker run -d --name bnb -p 8000:8000 -e BNB_SECRET_KEY=essai-ci -e BNB_DEBUG=0 -e BNB_DOMAIN=bnb.example.cd -e BNB_HTTPS=1 -e BNB_BACKUP_KEY=dGVzdC1jbGUtZGUtc2F1dmVnYXJkZS0zMi1vY3RldHM bnb
           for i in $(seq 1 30); do
             if curl -fsS -H 'Host: bnb.example.cd' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/api/ping/; then echo; break; fi
             sleep 2

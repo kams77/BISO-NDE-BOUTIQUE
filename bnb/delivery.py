@@ -19,6 +19,7 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from . import geo
 from .errors import BnbError
@@ -155,11 +156,11 @@ def rate_agent(o, phone, stars, comment=''):
     except (TypeError, ValueError):
         stars = 0
     if phone9(o.customer_phone) != phone9(phone) or o.liv != 'validee' or not o.agent_id:
-        raise BnbError('Vous ne pouvez noter que le livreur de votre propre commande livrée.')
+        raise BnbError(_('Vous ne pouvez noter que le livreur de votre propre commande livrée.'))
     if o.agent_stars:
-        raise BnbError('Vous avez déjà noté ce livreur.')
+        raise BnbError(_('Vous avez déjà noté ce livreur.'))
     if not 1 <= stars <= 5:
-        raise BnbError('Choisissez une note de 1 à 5 étoiles.')
+        raise BnbError(_('Choisissez une note de 1 à 5 étoiles.'))
     o.agent_stars, o.agent_comment = stars, (comment or '').strip()[:300]
     o.save(update_fields=['agent_stars', 'agent_comment'])
     return o
@@ -231,8 +232,10 @@ def send_handover_code(o):
     code = f'{secrets.randbelow(10000):04d}'
     o.handover_hash, o.handover_tries = _hash_code(o, code), 0
     o.save(update_fields=['handover_hash', 'handover_tries'])
-    n = notify.send(o.customer_phone, f'BNB : code de remise de votre commande {o.num} : {code}. Donnez-le au livreur seulement '
-                                      f'quand vous avez le colis en main.', 'code_remise', secret=code)
+    from django.utils import translation
+    with translation.override(o.lang or 'fr'):
+        txt = _('BNB : code de remise de votre commande {num} : {code}. Donnez-le au livreur seulement quand vous avez le colis en main.')
+    n = notify.send(o.customer_phone, txt.format(num=o.num, code=code), 'code_remise', secret=code)
     return n
 
 
@@ -240,7 +243,7 @@ def check_handover_code(o, code):
     if not o.handover_hash:
         return True  # commande antérieure au code de remise
     if o.handover_tries >= 5:
-        raise BnbError('Trop de codes faux : le client doit demander un nouveau code dans « Suivre une commande », ou appelez le support.')
+        raise BnbError(_('Trop de codes faux : le client doit demander un nouveau code dans « Suivre une commande », ou appelez le support.'))
     if secrets.compare_digest(o.handover_hash, _hash_code(o, (code or '').strip())):
         return True
     Order.objects.filter(pk=o.pk).update(handover_tries=o.handover_tries + 1)
@@ -248,7 +251,7 @@ def check_handover_code(o, code):
     if o.handover_tries >= 5:
         from .models import AuditLog
         AuditLog.objects.create(actor='LivBNB', action='Code de remise bloqué (5 erreurs)', target=o.num, detail=o.agent.name if o.agent else '')
-    raise BnbError('Code de remise incorrect : demandez au client le code reçu par SMS.')
+    raise BnbError(_('Code de remise incorrect : demandez au client le code reçu par SMS.'))
 
 
 # ---------------------------------------------------------------- preuve de livraison

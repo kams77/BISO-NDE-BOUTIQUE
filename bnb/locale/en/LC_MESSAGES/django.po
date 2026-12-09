@@ -1,0 +1,2366 @@
+# Boutique nde Biso — English (produit par tools/i18n/build.py depuis tools/i18n/en.json)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bnb/constants.py
+msgid "Mode"
+msgstr "Fashion"
+
+#: bnb/constants.py
+msgid "Quincaillerie"
+msgstr "Hardware"
+
+#: bnb/constants.py
+msgid "Électro"
+msgstr "Electronics"
+
+#: bnb/constants.py
+msgid "femme, homme, enfant, wax"
+msgstr "women, men, children, wax"
+
+#: bnb/constants.py
+msgid "matériaux, outillage, plomberie"
+msgstr "materials, tools, plumbing"
+
+#: bnb/constants.py
+msgid "électroménager, téléphones, TV, solaire"
+msgstr "appliances, phones, TV, solar"
+
+#: bnb/constants.py
+msgid "Femme"
+msgstr "Women"
+
+#: bnb/constants.py
+msgid "Homme"
+msgstr "Men"
+
+#: bnb/constants.py
+msgid "Enfant"
+msgstr "Children"
+
+#: bnb/constants.py
+msgid "Chaussures"
+msgstr "Shoes"
+
+#: bnb/constants.py
+msgid "Accessoires"
+msgstr "Accessories"
+
+#: bnb/constants.py
+msgid "Pagne et wax"
+msgstr "Loincloth and wax"
+
+#: bnb/constants.py
+msgid "Matériaux"
+msgstr "Materials"
+
+#: bnb/constants.py
+msgid "Outillage"
+msgstr "Tools"
+
+#: bnb/constants.py
+msgid "Plomberie"
+msgstr "Plumbing"
+
+#: bnb/constants.py
+msgid "Électricité"
+msgstr "Electrical"
+
+#: bnb/constants.py
+msgid "Peinture"
+msgstr "Paint"
+
+#: bnb/constants.py
+msgid "Visserie"
+msgstr "Screws and bolts"
+
+#: bnb/constants.py
+msgid "Sécurité"
+msgstr "Security"
+
+#: bnb/constants.py
+msgid "Électroménager"
+msgstr "Home appliances"
+
+#: bnb/constants.py
+msgid "Petit ménager"
+msgstr "Small appliances"
+
+#: bnb/constants.py
+msgid "TV et audio"
+msgstr "TV and audio"
+
+#: bnb/constants.py
+msgid "Téléphones"
+msgstr "Phones"
+
+#: bnb/constants.py
+msgid "Informatique"
+msgstr "Computers"
+
+#: bnb/constants.py
+msgid "Énergie"
+msgstr "Energy"
+
+#: bnb/constants.py
+msgid "Accessoires tech"
+msgstr "Tech accessories"
+
+#: bnb/constants.py
+msgid "Neuf"
+msgstr "New"
+
+#: bnb/constants.py
+msgid "Reconditionné"
+msgstr "Refurbished"
+
+#: bnb/constants.py
+msgid "Occasion"
+msgstr "Used"
+
+#: bnb/constants.py
+msgid "Mobile Money (pawaPay)"
+msgstr "Mobile Money (pawaPay)"
+
+#: bnb/constants.py
+msgid "Paiement à la livraison"
+msgstr "Cash on delivery"
+
+#: bnb/constants.py
+msgid "Retrait et paiement en boutique"
+msgstr "Pick up and pay in store"
+
+#: bnb/constants.py
+msgid "Nouvelle"
+msgstr "New"
+
+#: bnb/constants.py
+msgid "Confirmée"
+msgstr "Confirmed"
+
+#: bnb/constants.py
+msgid "Expédiée"
+msgstr "Shipped"
+
+#: bnb/constants.py
+msgid "Livrée"
+msgstr "Delivered"
+
+#: bnb/constants.py
+msgid "Annulée"
+msgstr "Cancelled"
+
+#: bnb/constants.py
+msgid "Colis non reçu"
+msgstr "Parcel not received"
+
+#: bnb/constants.py
+msgid "Article non conforme"
+msgstr "Item not as described"
+
+#: bnb/constants.py
+msgid "Article endommagé"
+msgstr "Item damaged"
+
+#: bnb/constants.py
+msgid "Autre"
+msgstr "Other"
+
+#: bnb/constants.py
+msgid "Moto"
+msgstr "Motorbike"
+
+#: bnb/constants.py
+msgid "Vélo"
+msgstr "Bicycle"
+
+#: bnb/constants.py
+msgid "Voiture"
+msgstr "Car"
+
+#: bnb/constants.py
+msgid "À pied"
+msgstr "On foot"
+
+#: bnb/constants.py
+msgid "article"
+msgstr "item"
+
+#: bnb/constants.py
+msgid "articles"
+msgstr "items"
+
+#: bnb/constants.py
+msgid "jour"
+msgstr "day"
+
+#: bnb/constants.py
+msgid "jours"
+msgstr "days"
+
+#: bnb/constants.py
+msgid "commune"
+msgstr "commune"
+
+#: bnb/constants.py
+msgid "communes"
+msgstr "communes"
+
+#: bnb/constants.py
+msgid "avis"
+msgstr "review"
+
+#: bnb/constants.py
+msgid "commande livrée"
+msgstr "delivered order"
+
+#: bnb/constants.py
+msgid "commandes livrées"
+msgstr "delivered orders"
+
+#: bnb/constants.py
+msgid "établissement vérifié"
+msgstr "verified store"
+
+#: bnb/constants.py
+msgid "établissements vérifiés"
+msgstr "verified stores"
+
+#: bnb/constants.py
+msgid "livraison"
+msgstr "delivery"
+
+#: bnb/constants.py
+msgid "livraisons"
+msgstr "deliveries"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Mes gains"
+msgstr "My earnings"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "À recevoir de BNB"
+msgstr "Owed to you by BNB"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Versé chaque lundi sur votre Mobile Money"
+msgstr "Paid every Monday to your Mobile Money"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Opérateur"
+msgstr "Operator"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Numéro Mobile Money de vos gains"
+msgstr "Mobile Money number for your earnings"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Enregistrer"
+msgstr "Save"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Espèces à remettre aux boutiques"
+msgstr "Cash to hand over to stores"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Remise en retard : plus de commandes payées en espèces tant que la boutique n’a pas confirmé."
+msgstr "Late handover: no more cash orders until the store has confirmed."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Vous livrez pour %(owner_label)s : votre boutique vous rémunère directement."
+msgstr "You deliver for %(owner_label)s: your store pays you directly."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Plafond : %(cap)s. Au-delà, plus de commandes payées en espèces."
+msgstr "Limit: %(cap)s. Above it, no more cash orders."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "30 derniers jours : %(n)s livraison%(n2)s"
+msgstr "Last 30 days: %(n)s deliveries"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "· note %(stars)s/5 (%(rated)s avis)"
+msgstr "· rating %(stars)s/5 (%(rated)s reviews)"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "· %(minutes)s min en moyenne"
+msgstr "· %(minutes)s min on average"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Position GPS du téléphone"
+msgstr "Phone GPS position"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "GPS indisponible : activez la localisation du téléphone, sinon le client ne voit pas votre position"
+msgstr "GPS unavailable: turn on location on your phone, otherwise the customer cannot see where you are"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Passez en ligne pour partager votre position."
+msgstr "Go online to share your position."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "En attente d’une mission"
+msgstr "Waiting for a mission"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vous êtes hors ligne"
+msgstr "You are offline"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Restez en ligne : BNB vous propose les livraisons dont le client est le plus proche de vous."
+msgstr "Stay online: BNB offers you the deliveries whose customer is closest to you."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Passez en ligne pour recevoir des missions."
+msgstr "Go online to receive missions."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Nouvelle mission"
+msgstr "New mission"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "À encaisser :"
+msgstr "To collect:"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "en espèces"
+msgstr "in cash"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Déjà payé par Mobile Money ·"
+msgstr "Already paid by Mobile Money ·"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Boutique"
+msgstr "Store"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Client"
+msgstr "Customer"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Client à"
+msgstr "Customer"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "de vous ·"
+msgstr "from you ·"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Répondez vite : sans réponse, la mission passe au livreur suivant au bout de 3 minutes."
+msgstr "Answer quickly: without an answer, the mission goes to the next rider after 3 minutes."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Refuser"
+msgstr "Decline"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Accepter"
+msgstr "Accept"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Délai inconnu tant que le GPS ne donne pas votre position."
+msgstr "Arrival time unknown until GPS gives your position."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Itinéraire vers la boutique"
+msgstr "Directions to the store"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Appeler la boutique"
+msgstr "Call the store"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Itinéraire vers le client"
+msgstr "Directions to the customer"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "La boutique n’a pas encore confirmé la commande : attendez sa confirmation avant de prendre le colis."
+msgstr "The store has not confirmed the order yet: wait for its confirmation before picking up the parcel."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Je prends la main pour livraison"
+msgstr "I am taking the parcel for delivery"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Appeler le client"
+msgstr "Call the customer"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Le client a confirmé la réception."
+msgstr "The customer has confirmed receipt."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Code de remise donné par le client"
+msgstr "Handover code given by the customer"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Photo du colis remis (facultatif)"
+msgstr "Photo of the delivered parcel (optional)"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Valider la livraison"
+msgstr "Confirm the delivery"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Le client a reçu ce code par SMS quand vous avez pris le colis. Votre position GPS est enregistrée comme preuve de remise."
+msgstr "The customer received this code by SMS when you picked up the parcel. Your GPS position is recorded as proof of delivery."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "· précision ± %(acc)s m"
+msgstr "· accuracy ± %(acc)s m"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "dont livraison %(delivery_fee)s"
+msgstr "including delivery %(delivery_fee)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "%(commune)s · Tél. %(phone)s"
+msgstr "%(commune)s · Tel. %(phone)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "%(km)s km"
+msgstr "%(km)s km"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vers la boutique : %(eta)s"
+msgstr "To the store: %(eta)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vers le client : %(eta)s"
+msgstr "To the customer: %(eta)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "J’ai encaissé %(amount_due)s en espèces"
+msgstr "I have collected %(amount_due)s in cash"
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Elle se télécharge depuis le serveur BNB et s’installe en une minute."
+msgstr "It downloads from the BNB server and installs in a minute."
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Cette version de l’application ne sait pas se mettre à jour seule : ouvrez cette page dans Chrome pour télécharger la nouvelle, désinstallez l’ancienne puis installez-la."
+msgstr "This version of the app cannot update itself: open this page in Chrome to download the new one, uninstall the old one, then install it."
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Mettre à jour"
+msgstr "Update"
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Nouvelle version %(name)s de l’application"
+msgstr "New version %(name)s of the app"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "LivBNB Tracker"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Boutique nde Biso"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "L’application des livreurs BNB, reliée à la plateforme."
+msgstr "The BNB riders' app, connected to the platform."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Paiement et livraison demandée"
+msgstr "Payment and delivery requested"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "BNB propose la mission au livreur en ligne le plus proche du client."
+msgstr "BNB offers the mission to the online rider closest to the customer."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le livreur accepte"
+msgstr "The rider accepts"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Il se rend à la boutique, puis touche « Je prends la main pour livraison »."
+msgstr "They go to the store, then tap “I am taking the parcel for delivery”."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Suivi en direct"
+msgstr "Live tracking"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client voit la vraie position GPS du livreur et reçoit son code de remise par SMS."
+msgstr "The customer sees the rider's real GPS position and receives a handover code by SMS."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Remise avec code"
+msgstr "Handover with a code"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client donne son code au livreur, qui valide avec sa position (et une photo) : BNB confirme la transaction."
+msgstr "The customer gives the code to the rider, who confirms with their position (and a photo): BNB confirms the transaction."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client suit votre vraie position GPS pendant la mission : gardez la localisation du téléphone activée (application LivBNB, ou autorisation du navigateur)."
+msgstr "The customer follows your real GPS position during the mission: keep your phone's location on (LivBNB app, or browser permission)."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Application des livreurs Boutique nde Biso"
+msgstr "Boutique nde Biso riders' app"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre numéro de téléphone"
+msgstr "Your phone number"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Code LivBNB"
+msgstr "LivBNB code"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Se connecter"
+msgstr "Log in"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre code vous a été envoyé par SMS quand votre compte livreur a été créé. Code perdu : demandez-en un nouveau à BNB ou à votre boutique."
+msgstr "Your code was sent to you by SMS when your rider account was created. Lost code: ask BNB or your store for a new one."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Télécharger l’application Android"
+msgstr "Download the Android app"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "(APK)"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Installer l’application sur ce téléphone"
+msgstr "Install the app on this phone"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Application Android LivBNB&nbsp;"
+msgstr "LivBNB Android app&nbsp;"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Changer de serveur"
+msgstr "Change server"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "En ligne"
+msgstr "Online"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Hors ligne"
+msgstr "Offline"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre téléphone peut couper LivBNB écran éteint et vous faire perdre des missions."
+msgstr "Your phone may stop LivBNB when the screen is off and make you miss missions."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Autoriser LivBNB sans restriction de batterie"
+msgstr "Allow LivBNB without battery restrictions"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Mes livraisons validées"
+msgstr "My completed deliveries"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Aucune livraison validée pour l’instant."
+msgstr "No completed delivery yet."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Mission"
+msgstr "Mission"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Gains"
+msgstr "Earnings"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Historique"
+msgstr "History"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Quitter"
+msgstr "Exit"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Vendu par"
+msgstr "Sold by"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Vérifiée par BNB"
+msgstr "Verified by BNB"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Pas encore d’avis"
+msgstr "No reviews yet"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Adresse"
+msgstr "Address"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Horaires"
+msgstr "Opening hours"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Téléphone"
+msgstr "Phone"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Sur BNB depuis"
+msgstr "On BNB since"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Articles en ligne"
+msgstr "Items online"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Paiements acceptés"
+msgstr "Payments accepted"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Livraison"
+msgstr "Delivery"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "LivBNB dans"
+msgstr "LivBNB in"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "LivBNB dans tout Kinshasa, suivie en direct"
+msgstr "LivBNB across Kinshasa, tracked live"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Retrait en boutique"
+msgstr "In-store pickup"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Oui : commandez en ligne, payez et retirez sur place"
+msgstr "Yes: order online, pay and pick up in store"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Non : livraison seulement"
+msgstr "No: delivery only"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Retours"
+msgstr "Returns"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "après l’achat, article non porté et avec son ticket"
+msgstr "after purchase, item unworn and with its receipt"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Pas de retour, sauf article défectueux"
+msgstr "No returns, except for faulty items"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Prix"
+msgstr "Prices"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Prix nets, sans TVA"
+msgstr "Net prices, no VAT"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Appeler"
+msgstr "Call"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "WhatsApp"
+msgstr ""
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Poser une question"
+msgstr "Ask a question"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Voir la boutique ·"
+msgstr "See the store ·"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Emplacement indiqué par la boutique."
+msgstr "Location set by the store."
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Emplacement approximatif : centre de la commune."
+msgstr "Approximate location: centre of the commune."
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "%(avg)s sur 5 ·"
+msgstr "%(avg)s out of 5 ·"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "%(commune)s, Kinshasa"
+msgstr "%(commune)s, Kinshasa"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Livraison dans tout Kinshasa · Mobile Money sécurisé par pawaPay"
+msgstr "Delivery across Kinshasa · Mobile Money secured by pawaPay"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Liens utiles"
+msgstr "Useful links"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Mon compte"
+msgstr "My account"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Suivre une commande"
+msgstr "Track an order"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vendre sur BNB"
+msgstr "Sell on BNB"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Espace boutique"
+msgstr "Store area"
+
+#: bnb/templates/bnb/market/base.html
+msgid "LivBNB"
+msgstr ""
+
+#: bnb/templates/bnb/market/base.html
+msgid "Accueil Boutique nde Biso"
+msgstr "Boutique nde Biso home"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Le marché des boutiques de Kinshasa"
+msgstr "The marketplace of Kinshasa's stores"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rayon"
+msgstr "Department"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Tous les rayons"
+msgstr "All departments"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Robe wax, ciment, frigo, téléphone…"
+msgstr "Wax dress, cement, fridge, phone…"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rechercher un article"
+msgstr "Search for an item"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rechercher"
+msgstr "Search"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Ouvrir le panier"
+msgstr "Open the cart"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Panier"
+msgstr "Cart"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rayons et catégories"
+msgstr "Departments and categories"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Tout le Market"
+msgstr "The whole Market"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Le marché des boutiques de Kinshasa. Paiements Mobile Money par pawaPay : BNB garde l’argent jusqu’à la livraison, puis le verse à la boutique."
+msgstr "The marketplace of Kinshasa's stores. Mobile Money payments through pawaPay: BNB keeps the money until delivery, then pays the store."
+
+#: bnb/templates/bnb/market/base.html
+msgid "Acheter"
+msgstr "Buy"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Mon compte client"
+msgstr "My customer account"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vos données personnelles"
+msgstr "Your personal data"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Conditions de vente"
+msgstr "Terms of sale"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vendre"
+msgstr "Sell"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Créer ma boutique"
+msgstr "Create my store"
+
+#: bnb/templates/bnb/market/base.html
+msgid "LivBNB Tracker (livreurs)"
+msgstr "LivBNB Tracker (riders)"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Conditions des vendeurs"
+msgstr "Seller terms"
+
+#: bnb/templates/bnb/market/base.html
+msgid "BNB"
+msgstr ""
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Panier · Boutique nde Biso"
+msgstr "Cart · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Votre panier"
+msgstr "Your cart"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Quantité"
+msgstr "Quantity"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Retirer"
+msgstr "Remove"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Total"
+msgstr "Total"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Une commande par boutique. Payé en Mobile Money, l’argent est gardé par BNB jusqu’à la livraison."
+msgstr "One order per store. Paid by Mobile Money, the money is kept by BNB until delivery."
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Commander"
+msgstr "Order"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Continuer mes achats"
+msgstr "Continue shopping"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Votre panier est vide."
+msgstr "Your cart is empty."
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Voir les articles"
+msgstr "See the items"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Stock disponible : %(qty)s"
+msgstr "Stock available: %(qty)s"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Sous-total %(name)s"
+msgstr "Subtotal %(name)s"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Market · Boutique nde Biso"
+msgstr ""
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Filtres"
+msgstr "Filters"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Catégorie"
+msgstr "Category"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Toutes"
+msgstr "All"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Marque"
+msgstr "Brand"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "État"
+msgstr "Condition"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Neuf ou d’occasion"
+msgstr "New or used"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Version ou capacité"
+msgstr "Version or capacity"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Taille ou format"
+msgstr "Size or format"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Commune de la boutique"
+msgstr "Store's commune"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Tout Kinshasa"
+msgstr "All of Kinshasa"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix maximum ($)"
+msgstr "Maximum price ($)"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Trier"
+msgstr "Sort"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Les plus récents"
+msgstr "Newest"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix croissant"
+msgstr "Price: low to high"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix décroissant"
+msgstr "Price: high to low"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Appliquer"
+msgstr "Apply"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Effacer"
+msgstr "Clear"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Tous les articles"
+msgstr "All items"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Pages"
+msgstr "Pages"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page précédente"
+msgstr "Previous page"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page suivante"
+msgstr "Next page"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Aucun article ne correspond. Essayez une autre recherche ou effacez les filtres."
+msgstr "No item matches. Try another search or clear the filters."
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page %(number)s sur %(num_pages)s"
+msgstr "Page %(number)s of %(num_pages)s"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Commande · Boutique nde Biso"
+msgstr "Order · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Votre commande"
+msgstr "Your order"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Choisissez une adresse enregistrée ou écrivez-en une nouvelle."
+msgstr "Choose a saved address or type a new one."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Adresse enregistrée"
+msgstr "Saved address"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Connectez-vous à votre compte client"
+msgstr "Log in to your customer account"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "pour retrouver vos adresses et l’historique de vos commandes. Ce n’est pas obligatoire."
+msgstr "to find your addresses and order history. It is not required."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Votre nom"
+msgstr "Your name"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Commune"
+msgstr "Commune"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Adresse de livraison"
+msgstr "Delivery address"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Avenue, numéro, repère"
+msgstr "Avenue, number, landmark"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Indiquer ma position exacte au livreur"
+msgstr "Show my exact position to the rider"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "(facultatif)"
+msgstr "(optional)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Sans position, le livreur est guidé vers votre commune et vous appelle. Avec votre position, il arrive à votre porte."
+msgstr "Without a position, the rider is guided to your commune and calls you. With your position, they come to your door."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Utiliser ma position"
+msgstr "Use my position"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Ne pas partager"
+msgstr "Do not share"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Position enregistrée."
+msgstr "Position saved."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Touchez « Utiliser ma position » ou placez le repère sur la carte."
+msgstr "Tap “Use my position” or place the pin on the map."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Paiement"
+msgstr "Payment"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Vous validez le paiement sur votre téléphone (code PIN). BNB garde l’argent jusqu’à la livraison ; sans livraison, vous êtes remboursé."
+msgstr "You confirm the payment on your phone (PIN code). BNB keeps the money until delivery; without delivery, you are refunded."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "En espèces, au livreur"
+msgstr "In cash, to the rider"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Vous passez prendre la commande en boutique"
+msgstr "You collect the order at the store"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Code promo (facultatif)"
+msgstr "Promo code (optional)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "SOLDES20"
+msgstr ""
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Enregistrer cette adresse dans mon compte"
+msgstr "Save this address in my account"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Opérateur Mobile Money"
+msgstr "Mobile Money operator"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Numéro qui paie (si différent)"
+msgstr "Paying number (if different)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "km par la route)"
+msgstr "km by road)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "+ livraison"
+msgstr "+ delivery"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "J’accepte les"
+msgstr "I accept the"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "conditions générales de vente"
+msgstr "general terms of sale"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "et la"
+msgstr "and the"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "politique de confidentialité"
+msgstr "privacy policy"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Confirmer la commande"
+msgstr "Confirm the order"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Les prix et le stock sont vérifiés par BNB au moment de la commande."
+msgstr "Prices and stock are checked by BNB when you order."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Connecté à votre compte client (%(phone_display)s)."
+msgstr "Logged in to your customer account (%(phone_display)s)."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Livraison depuis %(name)s (≈"
+msgstr "Delivery from %(name)s (≈"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "articles %(total)s"
+msgstr "items %(total)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mon compte · Boutique nde Biso"
+msgstr "My account · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Connecté avec le"
+msgstr "Logged in with"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Se déconnecter"
+msgstr "Log out"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Suivre, donner mon avis"
+msgstr "Track, leave a review"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Racheter"
+msgstr "Buy again"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucune commande avec ce numéro pour le moment."
+msgstr "No order with this number yet."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Voir le Market"
+msgstr "See the Market"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Touchez « Ajouter aux favoris » sur un article pour le retrouver ici."
+msgstr "Tap “Add to favourites” on an item to find it here."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Points de fidélité"
+msgstr "Loyalty points"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Pas encore de points. Donnez votre numéro en caisse dans les boutiques qui ont la fidélité."
+msgstr "No points yet. Give your number at the till in stores with a loyalty programme."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Avoirs"
+msgstr "Store credits"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucun avoir."
+msgstr "No store credit."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Achats à crédit"
+msgstr "Credit purchases"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Soldé"
+msgstr "Paid off"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Appareil"
+msgstr "Device"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "N° de série"
+msgstr "Serial no."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Garanti jusqu’au"
+msgstr "Under warranty until"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Les garanties de vos appareils électroniques apparaissent ici après l’achat."
+msgstr "The warranties of your electronic devices appear here after purchase."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mes adresses"
+msgstr "My addresses"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Supprimer"
+msgstr "Delete"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucune adresse enregistrée."
+msgstr "No saved address."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Ajouter une adresse"
+msgstr "Add an address"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Nom"
+msgstr "Name"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Ajouter"
+msgstr "Add"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Profil"
+msgstr "Profile"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "E-mail (facultatif)"
+msgstr "Email (optional)"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "J’accepte de recevoir les offres des boutiques par SMS ou WhatsApp"
+msgstr "I agree to receive store offers by SMS or WhatsApp"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Sans cette case, vous ne recevez que les messages liés à vos commandes."
+msgstr "Without this box, you only receive messages about your orders."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mes données"
+msgstr "My data"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Téléchargez tout ce que BNB sait de vous (compte, adresses, commandes, garanties, fidélité, crédits, avis)."
+msgstr "Download everything BNB knows about you (account, addresses, orders, warranties, loyalty, credits, reviews)."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Télécharger mes données"
+msgstr "Download my data"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Supprimer mon compte"
+msgstr "Delete my account"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Vos adresses, favoris et préférences sont effacés. Vos commandes restent chez les boutiques pour leur comptabilité, sans lien avec un compte."
+msgstr "Your addresses, favourites and preferences are erased. Your orders stay with the stores for their accounts, no longer linked to an account."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Écrivez SUPPRIMER"
+msgstr "Type SUPPRIMER"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Écrivez SUPPRIMER pour confirmer"
+msgstr "Type SUPPRIMER to confirm"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Comment BNB protège vos données"
+msgstr "How BNB protects your data"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Bonjour %(name)s"
+msgstr "Hello %(name)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "%(points)s points"
+msgstr "%(points)s points"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "%(name)s · jusqu’au %(expires)s"
+msgstr "%(name)s · until %(expires)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "À payer avant le %(due)s"
+msgstr "To pay before %(due)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Terminée le %(end)s"
+msgstr "Ended on %(end)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Choix fait le %(marketing_at)s."
+msgstr "Choice made on %(marketing_at)s."
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Code de connexion · Boutique nde Biso"
+msgstr "Login code · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Retour au Market"
+msgstr "Back to the Market"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Besoin d’aide ?"
+msgstr "Need help?"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Compte client"
+msgstr "Customer account"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Saisissez"
+msgstr "Enter"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "le code"
+msgstr "the code"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Code à 6 chiffres"
+msgstr "6-digit code"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Me connecter"
+msgstr "Log me in"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Changer de numéro ou recevoir un nouveau code"
+msgstr "Change number or get a new code"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Envoyé au %(phone)s. Il expire dans 10 minutes."
+msgstr "Sent to %(phone)s. It expires in 10 minutes."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Retrouvez"
+msgstr "Find"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "vos achats"
+msgstr "your purchases"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Commandes, adresses, favoris, points de fidélité et garanties, sur tous vos téléphones. Pas de mot de passe : un code arrive par SMS ou WhatsApp."
+msgstr "Orders, addresses, favourites, loyalty points and warranties, on all your phones. No password: a code arrives by SMS or WhatsApp."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Recevoir mon code"
+msgstr "Get my code"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Commander reste possible sans compte."
+msgstr "You can still order without an account."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Les comptes clients ouvrent dès que l’envoi de SMS ou WhatsApp est branché. En attendant, suivez vos commandes avec votre numéro :"
+msgstr "Customer accounts open as soon as SMS or WhatsApp sending is connected. Meanwhile, track your orders with your number:"
+
+#: bnb/templates/bnb/market/home.html
+msgid "à Kinshasa"
+msgstr "in Kinshasa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Achetez en confiance dans les boutiques de Kin."
+msgstr "Shop with confidence in Kin's stores."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Mode, quincaillerie et électro :"
+msgstr "Fashion, hardware and electronics:"
+
+#: bnb/templates/bnb/market/home.html
+msgid "chez des commerçants contrôlés par BNB. Payé en Mobile Money par pawaPay, votre argent est gardé par BNB jusqu’à la livraison."
+msgstr "from traders checked by BNB. Paid by Mobile Money through pawaPay, your money is kept by BNB until delivery."
+
+#: bnb/templates/bnb/market/home.html
+msgid "articles en ligne"
+msgstr "items online"
+
+#: bnb/templates/bnb/market/home.html
+msgid "établissements"
+msgstr "stores"
+
+#: bnb/templates/bnb/market/home.html
+msgid "À la une"
+msgstr "Featured"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Vos garanties sur BNB"
+msgstr "Your guarantees on BNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Boutiques vérifiées"
+msgstr "Verified stores"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Trois contrôles BNB avant la mise en ligne"
+msgstr "Three BNB checks before going online"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Paiement protégé"
+msgstr "Protected payment"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Mobile Money par pawaPay, gardé jusqu’à la livraison"
+msgstr "Mobile Money through pawaPay, kept until delivery"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Remboursement garanti"
+msgstr "Guaranteed refund"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Réclamation fondée : BNB vous rembourse sur votre Mobile Money"
+msgstr "Valid claim: BNB refunds you on your Mobile Money"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Livreurs LivBNB"
+msgstr "LivBNB riders"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Suivez votre livreur jusqu’à votre porte"
+msgstr "Follow your rider to your door"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Acheter par rayon"
+msgstr "Shop by department"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market."
+msgstr "Every store is checked by BNB before appearing on the Market."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Établissements"
+msgstr "Stores"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Établissement vérifié par BNB"
+msgstr "Store verified by BNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Sponsorisé"
+msgstr "Sponsored"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Boutiques et articles mis en avant par BNB."
+msgstr "Stores and items promoted by BNB."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Nouveautés"
+msgstr "New arrivals"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Voir tous les articles"
+msgstr "See all items"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Tout le rayon %(name)s"
+msgstr "The whole %(name)s department"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Market"
+msgstr ""
+
+#: bnb/templates/bnb/market/product.html
+msgid "dès"
+msgstr "from"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Prix de gros :"
+msgstr "Wholesale price:"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Format"
+msgstr "Format"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Version et couleur"
+msgstr "Version and colour"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Taille et couleur"
+msgstr "Size and colour"
+
+#: bnb/templates/bnb/market/product.html
+msgid "rupture"
+msgstr "out of stock"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Ajouter au panier"
+msgstr "Add to cart"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Dans vos favoris"
+msgstr "In your favourites"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Ajouter aux favoris"
+msgstr "Add to favourites"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Détails de l’article"
+msgstr "Item details"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Référence"
+msgstr "Reference"
+
+#: bnb/templates/bnb/market/product.html
+msgid "· tissu wax"
+msgstr "· wax fabric"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Marque et modèle"
+msgstr "Brand and model"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Formats"
+msgstr "Formats"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Versions"
+msgstr "Versions"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Tailles"
+msgstr "Sizes"
+
+#: bnb/templates/bnb/market/product.html
+msgid "disponibles"
+msgstr "available"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Couleurs disponibles"
+msgstr "Colours available"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Disponibilité"
+msgstr "Availability"
+
+#: bnb/templates/bnb/market/product.html
+msgid "pièce"
+msgstr "piece"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Rupture de stock : demandez le prochain arrivage à la boutique"
+msgstr "Out of stock: ask the store about the next arrival"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie"
+msgstr "Warranty"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", numéro de série noté à la vente"
+msgstr ", serial number recorded at sale"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Pas de garantie annoncée"
+msgstr "No warranty announced"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article encombrant : livreur LivBNB en voiture"
+msgstr "Bulky item: LivBNB rider by car"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livreur LivBNB, suivi en direct"
+msgstr "LivBNB rider, tracked live"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", ou retrait en boutique"
+msgstr ", or in-store pickup"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Retour"
+msgstr "Return"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Sous"
+msgstr "Within"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", avec le ticket"
+msgstr ", with the receipt"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article défectueux seulement"
+msgstr "Faulty items only"
+
+#: bnb/templates/bnb/market/product.html
+msgid "En ligne depuis le"
+msgstr "Online since"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Caractéristiques"
+msgstr "Specifications"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Le numéro de série de votre appareil est noté à la vente. En cas de panne, la boutique le répare ou l’échange ; gardez votre numéro de commande."
+msgstr "Your device's serial number is recorded at sale. If it breaks down, the store repairs or exchanges it; keep your order number."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Paiement gardé jusqu’à la livraison"
+msgstr "Payment kept until delivery"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livraison LivBNB en voiture"
+msgstr "LivBNB delivery by car"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article encombrant : la livraison est confiée à un livreur en voiture, suivi en direct jusqu’à votre porte."
+msgstr "Bulky item: delivery is entrusted to a rider by car, tracked live to your door."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livraison LivBNB"
+msgstr "LivBNB delivery"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Un livreur proche de vous, suivi en direct jusqu’à votre porte."
+msgstr "A rider near you, tracked live to your door."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Avis des clients"
+msgstr "Customer reviews"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Pas encore d’avis sur cet article. Seuls les clients livrés peuvent en donner un, depuis le suivi de leur commande."
+msgstr "No reviews of this item yet. Only delivered customers can leave one, from their order tracking."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Une question sur cet article ?"
+msgstr "A question about this item?"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Votre question"
+msgstr "Your question"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Existe-t-il en bleu ? Livrez-vous à Kintambo ?"
+msgstr "Is it available in blue? Do you deliver to Kintambo?"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Envoyer la question"
+msgstr "Send the question"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Signaler cet article à BNB"
+msgstr "Report this item to BNB"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Motif"
+msgstr "Reason"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Précisions (facultatif)"
+msgstr "Details (optional)"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Envoyer le signalement"
+msgstr "Send the report"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(avg)s sur 5 · %(nrev)s avis vérifié%(nrev2)s"
+msgstr "%(avg)s out of 5 · %(nrev)s verified review%(nrev2)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie %(warranty_months)s mois"
+msgstr "%(warranty_months)s-month warranty"
+
+#: bnb/templates/bnb/market/product.html
+msgid "· par %(unit)s"
+msgstr "· per %(unit)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Promotion : %(label)s"
+msgstr "Promotion: %(label)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "dès %(gros_min)s %(unit)s"
+msgstr "from %(gros_min)s %(unit)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(qty)s en stock"
+msgstr "%(qty)s in stock"
+
+#: bnb/templates/bnb/market/product.html
+msgid "En stock · %(stock)s"
+msgstr "In stock · %(stock)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(warranty_months)s mois chez %(name)s"
+msgstr "%(warranty_months)s months at %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie %(warranty_months)s mois chez %(name)s"
+msgstr "%(warranty_months)s-month warranty at %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Avec Mobile Money, BNB garde votre argent jusqu’à la livraison et vous rembourse si elle n’a pas lieu. Sans livraison sous %(escrow_days)s jours, il vous est rendu."
+msgstr "With Mobile Money, BNB keeps your money until delivery and refunds you if it does not happen. Without delivery within %(escrow_days)s days, it is returned to you."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Achat vérifié · %(created)s"
+msgstr "Verified purchase · %(created)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Réponse de %(name)s :"
+msgstr "Reply from %(name)s:"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(name)s vous répond par SMS ou WhatsApp. Retrouvez la réponse dans « Suivre une commande »."
+msgstr "%(name)s replies by SMS or WhatsApp. Find the answer in “Track an order”."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Autres articles chez %(name)s"
+msgstr "Other items at %(name)s"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Articles"
+msgstr "Items"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Cette boutique n’a pas encore d’article en ligne."
+msgstr "This store has no items online yet."
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Derniers avis"
+msgstr "Latest reviews"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Réponse de la boutique :"
+msgstr "Store's reply:"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "%(name)s · Boutique nde Biso"
+msgstr "%(name)s · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Validez le paiement sur votre téléphone"
+msgstr "Confirm the payment on your phone"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Une demande de paiement est arrivée sur ce téléphone : tapez votre code PIN Mobile Money pour l’accepter. Si rien n’arrive, composez le menu de votre opérateur et ouvrez « Paiements en attente »."
+msgstr "A payment request has arrived on this phone: enter your Mobile Money PIN to accept it. If nothing arrives, dial your operator's menu and open “Pending payments”."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Le paiement n’a pas abouti"
+msgstr "The payment did not go through"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Merci, votre commande est envoyée."
+msgstr "Thank you, your order has been sent."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Paiement reçu : un livreur LivBNB proche de vous est en train d’être désigné."
+msgstr "Payment received: a LivBNB rider near you is being assigned."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "La boutique confirme votre commande, puis un livreur LivBNB vous l’apporte."
+msgstr "The store confirms your order, then a LivBNB rider brings it to you."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Revenir au panier"
+msgstr "Back to the cart"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Suivre ma commande"
+msgstr "Track my order"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "à payer avec %(provider_name)s au %(phone_masked)s."
+msgstr "to pay with %(provider_name)s on %(phone_masked)s."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "%(failure)s. Votre commande est annulée et rien n’a été prélevé. Vous pouvez la refaire."
+msgstr "%(failure)s. Your order is cancelled and nothing was charged. You can place it again."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Suivre une commande · Boutique nde Biso"
+msgstr "Track an order · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Nous avons envoyé un code à 6 chiffres au"
+msgstr "We sent a 6-digit code to"
+
+#: bnb/templates/bnb/market/track.html
+msgid "par SMS ou WhatsApp."
+msgstr "by SMS or WhatsApp."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Code reçu"
+msgstr "Code received"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Voir mes commandes"
+msgstr "See my orders"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Renvoyer un code"
+msgstr "Send a new code"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Changer de numéro"
+msgstr "Change number"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Paiement en attente"
+msgstr "Payment pending"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Remboursée"
+msgstr "Refunded"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Réclamation non retenue."
+msgstr "Claim not upheld."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Votre note"
+msgstr "Your rating"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Commentaire (facultatif)"
+msgstr "Comment (optional)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Ponctualité, politesse, état du colis…"
+msgstr "Punctuality, politeness, condition of the parcel…"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Envoyer ma note"
+msgstr "Send my rating"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Votre avis (facultatif)"
+msgstr "Your review (optional)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Qualité, livraison, accueil…"
+msgstr "Quality, delivery, welcome…"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Publier mon avis"
+msgstr "Publish my review"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Signaler un problème avec cette commande"
+msgstr "Report a problem with this order"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Le support BNB examine votre réclamation"
+msgstr "BNB support reviews your claim"
+
+#: bnb/templates/bnb/market/track.html
+msgid ". Si elle est fondée, BNB vous rembourse sur votre Mobile Money."
+msgstr ". If it is valid, BNB refunds you on your Mobile Money."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Expliquez en quelques mots"
+msgstr "Explain in a few words"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Envoyer la réclamation"
+msgstr "Send the claim"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Aucune commande trouvée pour ce numéro."
+msgstr "No order found for this number."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Vos questions aux boutiques"
+msgstr "Your questions to stores"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Vos points de fidélité"
+msgstr "Your loyalty points"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Donnez votre numéro à la caisse pour gagner et utiliser vos points."
+msgstr "Give your number at the till to earn and use your points."
+
+#: bnb/templates/bnb/market/track.html
+msgid "(dont livraison %(delivery_fee)s)"
+msgstr "(including delivery %(delivery_fee)s)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "jusqu’au %(end)s"
+msgstr "until %(end)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "terminée le %(end)s"
+msgstr "ended on %(end)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "En cas de panne, rapportez l’appareil chez %(name)s avec le numéro de commande."
+msgstr "If it breaks down, bring the device back to %(name)s with the order number."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Réclamation : %(reason)s"
+msgstr "Claim: %(reason)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "En cours d’examen par le support BNB depuis le %(created)s."
+msgstr "Being reviewed by BNB support since %(created)s."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Remboursé : %(refund)s par Mobile Money."
+msgstr "Refunded: %(refund)s by Mobile Money."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Noter le livreur %(name)s"
+msgstr "Rate the rider %(name)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Donner mon avis sur %(name)s"
+msgstr "Review %(name)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "(possible jusqu’à %(dispute_days)s jours après la livraison)"
+msgstr "(possible up to %(dispute_days)s days after delivery)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "%(disc)s de réduction en caisse"
+msgstr "%(disc)s off at the till"
+
+#: bnb/templates/bnb/market/track.html
+msgid "encore %(left)s points avant %(ly_val)s"
+msgstr "%(left)s more points before %(ly_val)s"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Rupture de stock"
+msgstr "Out of stock"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Bientôt de retour"
+msgstr "Back soon"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Gros :"
+msgstr "Wholesale:"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "par %(unit)s"
+msgstr "per %(unit)s"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "dès %(gros_min)s"
+msgstr "from %(gros_min)s"
+
+#: bnb/templates/bnb/partials/langue.html
+msgid "Langue"
+msgstr "Language"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· position GPS du livreur en direct"
+msgstr "· rider's live GPS position"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· position du livreur pas encore disponible"
+msgstr "· rider's position not available yet"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Votre"
+msgstr "Your"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "code de remise"
+msgstr "handover code"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "vous a été envoyé par SMS : donnez-le au livreur seulement quand vous avez le colis en main."
+msgstr "has been sent to you by SMS: give it to the rider only when you have the parcel in your hands."
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "J’ai reçu ma commande"
+msgstr "I received my order"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Renvoyer le code"
+msgstr "Resend the code"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Vers vous : %(eta)s"
+msgstr "To you: %(eta)s"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· dernière position GPS à %(seen)s"
+msgstr "· last GPS position at %(seen)s"
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Article"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Variante"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Envoyé"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Reçu"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "· écart de"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "signalé"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Corrigez une quantité si le colis est incomplet : l’écart est noté et le reste n’entre pas en stock."
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Réceptionner"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Annuler le transfert"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Reçu le %(received_at)s"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "par %(received_by)s"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Tant qu’il n’est pas réceptionné, l’annulation remet le stock dans %(name)s."
+msgstr ""
+
+#: bnb/notify.py
+msgid "commande {num} reçue par {shop} ({total}). Suivez-la ici :"
+msgstr "order {num} received by {shop} ({total}). Track it here:"
+
+#: bnb/notify.py
+msgid "{shop} a confirmé votre commande {num}."
+msgstr "{shop} confirmed your order {num}."
+
+#: bnb/notify.py
+msgid "Un livreur LivBNB va être désigné."
+msgstr "A LivBNB rider is being assigned."
+
+#: bnb/notify.py
+msgid "votre commande {num} chez {shop} est annulée."
+msgstr "your order {num} at {shop} is cancelled."
+
+#: bnb/notify.py
+msgid "Votre paiement Mobile Money vous est remboursé par pawaPay."
+msgstr "Your Mobile Money payment is refunded to you by pawaPay."
+
+#: bnb/notify.py
+msgid "votre livreur {name} ({phone}) a votre colis {num} et arrive. Suivez-le en direct :"
+msgstr "your rider {name} ({phone}) has your parcel {num} and is on the way. Follow them live:"
+
+#: bnb/notify.py
+msgid "commande {num} livrée. Merci ! Donnez votre avis sur {shop} :"
+msgstr "order {num} delivered. Thank you! Review {shop}:"
+
+#: bnb/notify.py
+msgid "le paiement de votre commande {num} n’a pas abouti ({why}). La commande est annulée ; vous pouvez la refaire."
+msgstr "the payment for your order {num} did not go through ({why}). The order is cancelled; you can place it again."
+
+#: bnb/notify.py
+msgid "{amount} remboursés sur votre Mobile Money pour la commande {num}."
+msgstr "{amount} refunded to your Mobile Money for order {num}."
+
+#: bnb/delivery.py
+msgid "Vous ne pouvez noter que le livreur de votre propre commande livrée."
+msgstr "You can only rate the rider of your own delivered order."
+
+#: bnb/delivery.py
+msgid "Vous avez déjà noté ce livreur."
+msgstr "You have already rated this rider."
+
+#: bnb/delivery.py
+msgid "Choisissez une note de 1 à 5 étoiles."
+msgstr "Choose a rating from 1 to 5 stars."
+
+#: bnb/delivery.py
+msgid "BNB : code de remise de votre commande {num} : {code}. Donnez-le au livreur seulement quand vous avez le colis en main."
+msgstr "BNB: handover code for your order {num}: {code}. Give it to the rider only when you have the parcel in your hands."
+
+#: bnb/delivery.py
+msgid "Trop de codes faux : le client doit demander un nouveau code dans « Suivre une commande », ou appelez le support."
+msgstr "Too many wrong codes: the customer must request a new code in “Track an order”, or call support."
+
+#: bnb/delivery.py
+msgid "Code de remise incorrect : demandez au client le code reçu par SMS."
+msgstr "Wrong handover code: ask the customer for the code received by SMS."
+
+#: bnb/geo.py
+msgid "moins d’une minute"
+msgstr "less than a minute"
+
+#: bnb/geo.py
+msgid "≈ {n} min"
+msgstr "≈ {n} min"
+
+#: bnb/geo.py
+msgid "Le livreur"
+msgstr "The rider"
+
+#: bnb/geo.py
+msgid "Vous êtes à la boutique {shop} : attendez la confirmation de la commande"
+msgstr "You are at the store {shop}: wait for the order to be confirmed"
+
+#: bnb/geo.py
+msgid "Vous êtes à la boutique {shop} : prenez le colis"
+msgstr "You are at the store {shop}: pick up the parcel"
+
+#: bnb/geo.py
+msgid "Direction la boutique {shop}"
+msgstr "Heading to the store {shop}"
+
+#: bnb/geo.py
+msgid "Vous êtes arrivé : demandez le code de remise au client"
+msgstr "You have arrived: ask the customer for the handover code"
+
+#: bnb/geo.py
+msgid "En route vers le client à {commune}"
+msgstr "On the way to the customer in {commune}"
+
+#: bnb/geo.py
+msgid "Le client a confirmé la réception : validez la livraison avec son code"
+msgstr "The customer confirmed receipt: confirm the delivery with their code"
+
+#: bnb/geo.py
+msgid "Livraison validée : BNB a confirmé la transaction"
+msgstr "Delivery confirmed: BNB has confirmed the transaction"
+
+#: bnb/geo.py
+msgid "Recherche d’un livreur proche de vous…"
+msgstr "Looking for a rider near you…"
+
+#: bnb/geo.py
+msgid "{name} est à la boutique {shop}"
+msgstr "{name} is at the store {shop}"
+
+#: bnb/geo.py
+msgid "{name} se rend à la boutique {shop}"
+msgstr "{name} is going to the store {shop}"
+
+#: bnb/geo.py
+msgid "{name} est arrivé à destination"
+msgstr "{name} has arrived"
+
+#: bnb/geo.py
+msgid "{name} est en route vers vous"
+msgstr "{name} is on the way to you"
+
+#: bnb/geo.py
+msgid "Vous avez confirmé la réception. Le livreur valide la livraison."
+msgstr "You have confirmed receipt. The rider is confirming the delivery."
+
+#: bnb/geo.py
+msgid "Aucun livreur en voiture disponible pour le moment (article encombrant)"
+msgstr "No rider with a car available at the moment (bulky item)"
+
+#: bnb/geo.py
+msgid "Aucun livreur disponible pour le moment"
+msgstr "No rider available at the moment"
+
+#: bnb/services.py
+msgid "Indiquez votre nom et un numéro de téléphone valide."
+msgstr "Enter your name and a valid phone number."
+
+#: bnb/services.py
+msgid "Choisissez votre commune."
+msgstr "Choose your commune."
+
+#: bnb/services.py
+msgid "Choisissez un moyen de paiement."
+msgstr "Choose a payment method."
+
+#: bnb/services.py
+msgid "Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse."
+msgstr "Enter the delivery address: a LivBNB rider will come to this address."
+
+#: bnb/services.py
+msgid "Le paiement Mobile Money n’est pas encore ouvert : choisissez le paiement à la livraison ou en boutique."
+msgstr "Mobile Money payment is not open yet: choose cash on delivery or in-store payment."
+
+#: bnb/services.py
+msgid "Choisissez votre opérateur Mobile Money."
+msgstr "Choose your Mobile Money operator."
+
+#: bnb/services.py
+msgid "Un article de votre panier n’est plus disponible."
+msgstr "An item in your cart is no longer available."
+
+#: bnb/services.py
+msgid "{name} n’accepte plus de commandes pour le moment."
+msgstr "{name} is not accepting orders at the moment."
+
+#: bnb/services.py
+msgid "{name} n’accepte pas ce moyen de paiement."
+msgstr "{name} does not accept this payment method."
+
+#: bnb/services.py
+msgid "{name} ne livre pas à {commune}."
+msgstr "{name} does not deliver to {commune}."
+
+#: bnb/services.py
+msgid "{name} accepte seulement Mobile Money pour le moment."
+msgstr "{name} only accepts Mobile Money for now."
+
+#: bnb/services.py
+msgid "Stock insuffisant : {name} ({label})."
+msgstr "Not enough stock: {name} ({label})."
+
+#: bnb/services.py
+msgid "Code promo « {upper} » inconnu pour les boutiques de ce panier."
+msgstr "Promo code “{upper}” is unknown for the stores in this cart."
+
+#: bnb/services.py
+msgid "Le livreur n’a pas encore pris votre colis."
+msgstr "The rider has not picked up your parcel yet."
+
+#: bnb/services.py
+msgid "Cette mission n’est pas en cours de livraison."
+msgstr "This mission is not being delivered."
+
+#: bnb/services.py
+msgid "Confirmez que vous avez encaissé {amount_due_} en espèces."
+msgstr "Confirm that you collected {amount_due_} in cash."
+
+#: bnb/views/market.py
+msgid "Trop de messages envoyés : réessayez dans une heure."
+msgstr "Too many messages sent: try again in an hour."
+
+#: bnb/views/market.py
+msgid "Trop de signalements envoyés : réessayez dans une heure."
+msgstr "Too many reports sent: try again in an hour."
+
+#: bnb/views/market.py
+msgid "Merci : l’équipe de modération BNB va vérifier cet article."
+msgstr "Thank you: the BNB moderation team will check this item."
+
+#: bnb/views/market.py
+msgid "Cet article n’est plus disponible."
+msgstr "This item is no longer available."
+
+#: bnb/views/market.py
+msgid "Cette taille est en rupture de stock."
+msgstr "This size is out of stock."
+
+#: bnb/views/market.py
+msgid "Acceptez les conditions générales de vente pour commander."
+msgstr "Accept the general terms of sale to order."
+
+#: bnb/views/market.py
+msgid "Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code."
+msgstr "Wrong or expired code. Check the latest message received, or request a new code."
+
+#: bnb/views/market.py
+msgid "Numéro de téléphone invalide."
+msgstr "Invalid phone number."
+
+#: bnb/views/market.py
+msgid "Trop de codes demandés : réessayez dans une heure."
+msgstr "Too many codes requested: try again in an hour."
+
+#: bnb/views/market.py
+msgid "Le code n’a pas pu être envoyé par SMS ou WhatsApp. Réessayez dans un instant."
+msgstr "The code could not be sent by SMS or WhatsApp. Try again in a moment."
+
+#: bnb/views/market.py
+msgid "Trop d’envois : réessayez dans une heure."
+msgstr "Too many submissions: try again in an hour."
+
+#: bnb/views/market.py
+msgid "Réclamation envoyée : le support BNB l’examine et vous répond par SMS ou WhatsApp."
+msgstr "Claim sent: BNB support reviews it and replies by SMS or WhatsApp."
+
+#: bnb/views/market.py
+msgid "Trop de demandes envoyées : réessayez dans une heure."
+msgstr "Too many requests sent: try again in an hour."
+
+#: bnb/views/market.py
+msgid "Le livreur n’a pas votre colis en ce moment."
+msgstr "The rider does not have your parcel at the moment."
+
+#: bnb/views/market.py
+msgid "Nouveau code de remise envoyé par SMS. L’ancien ne marche plus."
+msgstr "New handover code sent by SMS. The old one no longer works."
+
+#: bnb/views/market.py
+msgid "Le SMS n’a pas pu partir : réessayez dans un instant."
+msgstr "The SMS could not be sent: try again in a moment."
+
+#: bnb/views/market.py
+msgid "Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction."
+msgstr "Thank you! The rider will confirm the delivery, then BNB will confirm the transaction."
+
+#: bnb/views/market.py
+msgid "Les deux mots de passe ne correspondent pas."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Acceptez les conditions des vendeurs pour créer la boutique."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Code de vérification du téléphone incorrect ou expiré : touchez « Recevoir le code »."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Trop d’inscriptions depuis cette connexion : réessayez dans une heure."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Trop d’essais : réessayez dans 10 minutes."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Identifiant ou mot de passe incorrect."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Ce compte n’a pas accès à la Console BNB."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Vous êtes déconnecté."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Mot de passe actuel incorrect."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Le nouveau mot de passe doit contenir au moins 8 caractères."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Les deux nouveaux mots de passe ne correspondent pas."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Mot de passe changé."
+msgstr ""
+
+#: bnb/views/livbnb.py
+msgid "Numéro ou code incorrect, ou compte suspendu."
+msgstr "Wrong number or code, or account suspended."
+
+#: bnb/views/livbnb.py
+msgid "Numéro Mobile Money de vos gains enregistré."
+msgstr "Mobile Money number for your earnings saved."
+
+#: bnb/views/livbnb.py
+msgid "Mission refusée : elle passe au livreur suivant."
+msgstr "Mission declined: it goes to the next rider."
+
+#: bnb/views/livbnb.py
+msgid "Vous avez pris la main : le client suit votre trajet en direct."
+msgstr "You have taken over: the customer follows your route live."
+
+#: bnb/views/livbnb.py
+msgid "Livraison validée : BNB a confirmé la transaction."
+msgstr "Delivery confirmed: BNB has confirmed the transaction."
+
+#: bnb/views/compte.py
+msgid "Les comptes clients s’ouvrent dès que l’envoi de SMS ou WhatsApp est branché."
+msgstr "Customer accounts open as soon as SMS or WhatsApp sending is connected."
+
+#: bnb/views/compte.py
+msgid "Indiquez un numéro de téléphone valide."
+msgstr "Enter a valid phone number."
+
+#: bnb/views/compte.py
+msgid "Profil enregistré."
+msgstr "Profile saved."
+
+#: bnb/views/compte.py
+msgid "Adresse ajoutée."
+msgstr "Address added."
+
+#: bnb/views/compte.py
+msgid "Votre compte est supprimé. Vos commandes restent chez les boutiques pour leur comptabilité."
+msgstr "Your account is deleted. Your orders stay with the stores for their accounts."
+
+#: bnb/views/compte.py
+msgid "Vous êtes déconnecté de votre compte client."
+msgstr "You are logged out of your customer account."
+
+#: bnb/views/compte.py
+msgid "Connectez-vous à votre compte pour garder vos articles favoris."
+msgstr "Log in to your account to keep your favourite items."

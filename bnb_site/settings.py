@@ -75,6 +75,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
+    'bnb.middleware.StaffFrenchMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -100,6 +102,7 @@ TEMPLATES = [{
     'APP_DIRS': True,
     'OPTIONS': {'context_processors': [
         'django.template.context_processors.request',
+        'django.template.context_processors.i18n',
         'django.contrib.auth.context_processors.auth',
         'django.contrib.messages.context_processors.messages',
         'bnb.context.bnb',
@@ -136,6 +139,13 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGIN_URL = 'bnb:login'
 
 LANGUAGE_CODE = 'fr'
+# Market, LivBNB et SMS aux clients : français, lingala, swahili, anglais (tools/i18n). Espace boutique et Console : français.
+LANGUAGES = [('fr', 'Français'), ('ln', 'Lingála'), ('sw', 'Kiswahili'), ('en', 'English')]
+LOCALE_PATHS = [BASE_DIR / 'bnb' / 'locale']
+LANGUAGE_COOKIE_NAME = 'bnb_langue'
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600
+import django.conf.locale  # noqa: E402  (le lingala n'est pas livré avec Django)
+django.conf.locale.LANG_INFO.setdefault('ln', {'bidi': False, 'code': 'ln', 'name': 'Lingala', 'name_local': 'Lingála'})
 TIME_ZONE = 'Africa/Kinshasa'
 USE_I18N = True
 USE_TZ = True

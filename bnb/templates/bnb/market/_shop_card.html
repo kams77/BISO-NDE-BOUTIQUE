@@ -1,21 +1,21 @@
-{% load bnb %}<section class="box pshop" id="boutique" style="--sc:{{ s.color }}" aria-labelledby="pshop-h">
+{% load bnb i18n %}<section class="box pshop" id="boutique" style="--sc:{{ s.color }}" aria-labelledby="pshop-h">
 <div class="pshop-main">
-<div class="pshop-head">{% dot s True %}<div><h2 id="pshop-h">{% if p %}Vendu par {% endif %}{{ s.name }}</h2><p class="mut">{{ s.type_name }}{% if sf.segments %} · {{ sf.segments|join:', ' }}{% endif %} · {{ s.commune }}</p></div></div>
-<p class="pshop-badges"><span class="pill ok">{% icon 'shield' %}Vérifiée par BNB</span>{% if sf.nrev %}<a class="pill" href="{% if p %}{% url 'bnb:vitrine' s.id %}{% endif %}#avis-boutique"><span class="stars" aria-hidden="true">★</span> {{ sf.avg }} sur 5 · {% plural sf.nrev 'avis' 'avis' %}</a>{% else %}<span class="pill">Pas encore d’avis</span>{% endif %}{% if sf.delivered %}<span class="pill blue">{% plural sf.delivered 'commande livrée' 'commandes livrées' %}</span>{% endif %}</p>
+<div class="pshop-head">{% dot s True %}<div><h2 id="pshop-h">{% if p %}{% translate "Vendu par" %} {% endif %}{{ s.name }}</h2><p class="mut">{{ s.type_name }}{% if sf.segments %} · {{ sf.segments|join:', ' }}{% endif %} · {{ s.commune }}</p></div></div>
+<p class="pshop-badges"><span class="pill ok">{% icon 'shield' %}{% translate "Vérifiée par BNB" %}</span>{% if sf.nrev %}<a class="pill" href="{% if p %}{% url 'bnb:vitrine' s.id %}{% endif %}#avis-boutique"><span class="stars" aria-hidden="true">★</span> {% blocktranslate trimmed with avg=sf.avg %}{{ avg }} sur 5 ·{% endblocktranslate %} {% plural sf.nrev 'avis' 'avis' %}</a>{% else %}<span class="pill">{% translate "Pas encore d’avis" %}</span>{% endif %}{% if sf.delivered %}<span class="pill blue">{% plural sf.delivered 'commande livrée' 'commandes livrées' %}</span>{% endif %}</p>
 {% if s.desc %}<p>{{ s.desc }}</p>{% endif %}
 <dl class="pfacts">
-<div><dt>Adresse</dt><dd>{% if s.address %}{{ s.address }}, {% endif %}{{ s.commune }}, Kinshasa</dd></div>
-<div><dt>Horaires</dt><dd>{{ s.hours|default:'Non indiqués : appelez avant de passer' }}</dd></div>
-<div><dt>Téléphone</dt><dd>{% if sf.tel %}<a href="tel:+{{ sf.tel }}">{{ s.phone }}</a>{% else %}{{ s.phone }}{% endif %}</dd></div>
-<div><dt>Sur BNB depuis</dt><dd>{{ s.created|date:'F Y'|capfirst }}</dd></div>
-<div><dt>Articles en ligne</dt><dd>{{ sf.items }}</dd></div>
-<div><dt>Paiements acceptés</dt><dd>{{ sf.pays|join:' · ' }}</dd></div>
-<div><dt>Livraison</dt><dd>{% if sf.zones %}LivBNB dans {% plural sf.zones|length 'commune' %} : {{ sf.zones|join:', ' }}{% else %}LivBNB dans tout Kinshasa, suivie en direct{% endif %}</dd></div>
-<div><dt>Retrait en boutique</dt><dd>{% if sf.pickup %}Oui : commandez en ligne, payez et retirez sur place{% else %}Non : livraison seulement{% endif %}</dd></div>
-<div><dt>Retours</dt><dd>{% if s.return_days %}{% plural s.return_days 'jour' %} après l’achat, article non porté et avec son ticket{% else %}Pas de retour, sauf article défectueux{% endif %}</dd></div>
-<div><dt>Prix</dt><dd>{% if s.tva %}TTC, TVA 16 % indiquée sur le ticket{% else %}Prix nets, sans TVA{% endif %}</dd></div>
+<div><dt>{% translate "Adresse" %}</dt><dd>{% if s.address %}{{ s.address }}, {% endif %}{% blocktranslate trimmed with commune=s.commune %}{{ commune }}, Kinshasa{% endblocktranslate %}</dd></div>
+<div><dt>{% translate "Horaires" %}</dt><dd>{{ s.hours|default:'Non indiqués : appelez avant de passer' }}</dd></div>
+<div><dt>{% translate "Téléphone" %}</dt><dd>{% if sf.tel %}<a href="tel:+{{ sf.tel }}">{{ s.phone }}</a>{% else %}{{ s.phone }}{% endif %}</dd></div>
+<div><dt>{% translate "Sur BNB depuis" %}</dt><dd>{{ s.created|date:'F Y'|capfirst }}</dd></div>
+<div><dt>{% translate "Articles en ligne" %}</dt><dd>{{ sf.items }}</dd></div>
+<div><dt>{% translate "Paiements acceptés" %}</dt><dd>{{ sf.pays|join:' · ' }}</dd></div>
+<div><dt>{% translate "Livraison" %}</dt><dd>{% if sf.zones %}{% translate "LivBNB dans" %} {% plural sf.zones|length 'commune' %} : {{ sf.zones|join:', ' }}{% else %}{% translate "LivBNB dans tout Kinshasa, suivie en direct" %}{% endif %}</dd></div>
+<div><dt>{% translate "Retrait en boutique" %}</dt><dd>{% if sf.pickup %}{% translate "Oui : commandez en ligne, payez et retirez sur place" %}{% else %}{% translate "Non : livraison seulement" %}{% endif %}</dd></div>
+<div><dt>{% translate "Retours" %}</dt><dd>{% if s.return_days %}{% plural s.return_days 'jour' %} {% translate "après l’achat, article non porté et avec son ticket" %}{% else %}{% translate "Pas de retour, sauf article défectueux" %}{% endif %}</dd></div>
+<div><dt>{% translate "Prix" %}</dt><dd>{% if s.tva %}TTC, TVA 16 % indiquée sur le ticket{% else %}{% translate "Prix nets, sans TVA" %}{% endif %}</dd></div>
 </dl>
-<div class="acts">{% if sf.tel %}<a class="btn sm" href="tel:+{{ sf.tel }}">{% icon 'phone' %}Appeler</a>{% endif %}{% if sf.wa %}<a class="btn sm" href="{{ sf.wa }}">{% icon 'chat' %}WhatsApp</a>{% endif %}{% if p %}<a class="btn sm" href="#questions">{% icon 'send' %}Poser une question</a><a class="btn sm pri" href="{% url 'bnb:vitrine' s.id %}">Voir la boutique · {% plural sf.items 'article' %}</a>{% endif %}</div>
+<div class="acts">{% if sf.tel %}<a class="btn sm" href="tel:+{{ sf.tel }}">{% icon 'phone' %}{% translate "Appeler" %}</a>{% endif %}{% if sf.wa %}<a class="btn sm" href="{{ sf.wa }}">{% icon 'chat' %}{% translate "WhatsApp" %}</a>{% endif %}{% if p %}<a class="btn sm" href="#questions">{% icon 'send' %}{% translate "Poser une question" %}</a><a class="btn sm pri" href="{% url 'bnb:vitrine' s.id %}">{% translate "Voir la boutique ·" %} {% plural sf.items 'article' %}</a>{% endif %}</div>
 </div>
-<div class="pshop-map">{% shopmap s %}<p class="mut small">{% if sf.located %}Emplacement indiqué par la boutique.{% else %}Emplacement approximatif : centre de la commune.{% endif %}</p><a class="btn sm" href="{% shopnav s %}">{% icon 'pin' %}Itinéraire vers la boutique</a></div>
+<div class="pshop-map">{% shopmap s %}<p class="mut small">{% if sf.located %}{% translate "Emplacement indiqué par la boutique." %}{% else %}{% translate "Emplacement approximatif : centre de la commune." %}{% endif %}</p><a class="btn sm" href="{% shopnav s %}">{% icon 'pin' %}{% translate "Itinéraire vers la boutique" %}</a></div>
 </section>

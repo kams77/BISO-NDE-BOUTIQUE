@@ -66,10 +66,14 @@ class NativeBridge(private val act: MainActivity) {
         act.runOnUiThread { act.navigate(lat, lng, mode ?: "d", label ?: "") }
     }
 
+    /** false pour la version Google Play : les mises à jour passent par le Play Store. */
+    @JavascriptInterface
+    fun selfUpdate(): Boolean = BuildConfig.SELF_UPDATE
+
     /** Télécharge et installe la nouvelle version de l'application (adresse de l'APK sur le serveur BNB). */
     @JavascriptInterface
     fun installUpdate(url: String?) {
-        if (url.isNullOrBlank()) return
+        if (url.isNullOrBlank() || !BuildConfig.SELF_UPDATE) return
         act.runOnUiThread { act.installUpdate(url) }
     }
 

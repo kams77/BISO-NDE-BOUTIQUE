@@ -32,6 +32,8 @@ class BnbTestCase(TestCase):
     def setUp(self):
         from django.core.cache import cache
         cache.clear()  # limites d'envoi et de connexion remises à zéro entre deux tests
+        from django.utils import translation
+        translation.activate('fr')  # langue par défaut (un test précédent a pu en activer une autre)
         self.pawapay = FakePawaPay()  # l'API pawaPay et le fournisseur SMS sont remplacés par des doublures
         self.sms = SmsBox()
         for target, fake in (('bnb.pawapay._request', self.pawapay), ('bnb.notify._via', self.sms)):

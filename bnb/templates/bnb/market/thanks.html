@@ -1,13 +1,13 @@
-{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% extends 'bnb/market/base.html' %}{% load bnb i18n %}
 {% block main %}
 <section class="mk-sec"><div class="mk-in narrow"><div class="box">
-{% if pending %}<h2>Validez le paiement sur votre téléphone</h2>
+{% if pending %}<h2>{% translate "Validez le paiement sur votre téléphone" %}</h2>
 <div class="paywait" data-payment="{% url 'bnb:payment_status' pending.id %}" role="status" aria-live="polite">
-<p><b>{{ pending.amount|money }}</b> à payer avec {{ pending.provider_name }} au {{ pending.phone_masked }}.</p>
-<p data-payment-text>Une demande de paiement est arrivée sur ce téléphone : tapez votre code PIN Mobile Money pour l’accepter. Si rien n’arrive, composez le menu de votre opérateur et ouvrez « Paiements en attente ».</p></div>
-{% elif failed %}<h2>Le paiement n’a pas abouti</h2><p>{{ failed.failure|capfirst }}. Votre commande est annulée et rien n’a été prélevé. Vous pouvez la refaire.</p>
-{% else %}<h2>Merci, votre commande est envoyée.</h2>{% endif %}
+<p><b>{{ pending.amount|money }}</b> {% blocktranslate trimmed with provider_name=pending.provider_name phone_masked=pending.phone_masked %}à payer avec {{ provider_name }} au {{ phone_masked }}.{% endblocktranslate %}</p>
+<p data-payment-text>{% translate "Une demande de paiement est arrivée sur ce téléphone : tapez votre code PIN Mobile Money pour l’accepter. Si rien n’arrive, composez le menu de votre opérateur et ouvrez « Paiements en attente »." %}</p></div>
+{% elif failed %}<h2>{% translate "Le paiement n’a pas abouti" %}</h2><p>{% blocktranslate trimmed with failure=failed.failure|capfirst %}{{ failure }}. Votre commande est annulée et rien n’a été prélevé. Vous pouvez la refaire.{% endblocktranslate %}</p>
+{% else %}<h2>{% translate "Merci, votre commande est envoyée." %}</h2>{% endif %}
 {% for o in orders %}<div class="oh"><span><b class="num">{{ o.num }}</b> · {{ o.shop.name }}</span><b class="num">{{ o.total|money }}</b></div>{% endfor %}
-{% if not pending and not failed %}<p>{% if orders.0.paid %}Paiement reçu : un livreur LivBNB proche de vous est en train d’être désigné.{% else %}La boutique confirme votre commande, puis un livreur LivBNB vous l’apporte.{% endif %}</p>{% endif %}
-<div class="acts">{% if failed %}<a class="btn pri" href="{% url 'bnb:cart' %}">Revenir au panier</a>{% else %}<a class="btn pri" href="{% url 'bnb:track' %}">Suivre ma commande</a>{% endif %}<a class="btn" href="{% url 'bnb:market' %}">Retour au Market</a></div></div></div></section>
+{% if not pending and not failed %}<p>{% if orders.0.paid %}{% translate "Paiement reçu : un livreur LivBNB proche de vous est en train d’être désigné." %}{% else %}{% translate "La boutique confirme votre commande, puis un livreur LivBNB vous l’apporte." %}{% endif %}</p>{% endif %}
+<div class="acts">{% if failed %}<a class="btn pri" href="{% url 'bnb:cart' %}">{% translate "Revenir au panier" %}</a>{% else %}<a class="btn pri" href="{% url 'bnb:track' %}">{% translate "Suivre ma commande" %}</a>{% endif %}<a class="btn" href="{% url 'bnb:market' %}">{% translate "Retour au Market" %}</a></div></div></div></section>
 {% endblock %}

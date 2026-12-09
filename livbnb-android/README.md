@@ -88,7 +88,7 @@ Le workflow **LivBNB essai Android** démarre un serveur BNB de démonstration e
 2. **File → Open**, choisissez le dossier `livbnb-android`. Android Studio télécharge Gradle et les outils Android (connexion Internet nécessaire la première fois).
 3. Branchez un téléphone en mode développeur, ou lancez un émulateur, puis **Run ▶** (version de test « LivBNB test »).
 4. Version finale signée : **Build → Generate Signed App Bundle / APK**, choisissez `livbnb-release.jks`, alias `livbnb`. Ou en ligne de commande, avec la clé :
-   `./gradlew assembleRelease -PLIVBNB_KEYSTORE=/chemin/livbnb-release.jks -PLIVBNB_KEYSTORE_PASSWORD=…`
+   `./gradlew assembleDirectRelease bundlePlayRelease -PLIVBNB_KEYSTORE=/chemin/livbnb-release.jks -PLIVBNB_KEYSTORE_PASSWORD=…`
    (Windows : `gradlew.bat …`). L’APK est dans `app/build/outputs/apk/release/`.
 
 ## Publier sur le Play Store

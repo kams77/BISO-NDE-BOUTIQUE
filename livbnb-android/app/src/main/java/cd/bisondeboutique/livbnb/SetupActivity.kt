@@ -53,6 +53,10 @@ class SetupActivity : Activity() {
             status.setText(R.string.setup_empty)
             return
         }
+        if (!BuildConfig.ALLOW_HTTP && !url.startsWith("https://", ignoreCase = true)) {
+            status.setText(R.string.setup_https)  // version finale : connexion chiffrée obligatoire
+            return
+        }
         candidate = url
         ok.isEnabled = false
         anyway.visibility = View.GONE

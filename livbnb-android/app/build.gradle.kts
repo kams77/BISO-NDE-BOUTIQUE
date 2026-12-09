@@ -19,14 +19,32 @@ android {
         applicationId = "cd.bisondeboutique.livbnb"
         minSdk = 26          // Android 8.0 et plus récent
         targetSdk = 35
-        versionCode = 4
-        versionName = "3.0.0"
+        versionCode = 5
+        versionName = "3.1.0"
         // Adresse du serveur BNB intégrée à l'application (facultatif) : le livreur n'a rien à saisir au premier lancement.
         val server = (setting("LIVBNB_SERVER") ?: "").replace("\"", "")
         buildConfigField("String", "DEFAULT_SERVER", "\"$server\"")
         manifestPlaceholders["appLabel"] = "LivBNB"
         // Essai automatique sur émulateur seulement (workflow « LivBNB essai Android ») : jamais dans la version distribuée
-        buildConfigField("boolean", "WEB_DEBUG", if (setting("LIVBNB_WEB_DEBUG") == "1") "true" else "false")
+        val webDebug = setting("LIVBNB_WEB_DEBUG") == "1"
+        buildConfigField("boolean", "WEB_DEBUG", if (webDebug) "true" else "false")
+        // Version finale : HTTPS seulement. HTTP simple (serveur de test sur le Wi-Fi) : version de test et essai sur émulateur.
+        buildConfigField("boolean", "ALLOW_HTTP", if (webDebug) "true" else "false")
+        manifestPlaceholders["netConfig"] = if (webDebug) "@xml/network_security_config_test" else "@xml/network_security_config"
+    }
+
+    // Deux distributions : « direct » (APK téléchargé depuis le serveur BNB, mise à jour par l'application)
+    // et « play » (Google Play : fichier AAB, mises à jour par le Play Store, sans droit d'installer des applications).
+    flavorDimensions += "store"
+    productFlavors {
+        create("direct") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+        }
     }
 
     signingConfigs {
@@ -54,6 +72,8 @@ android {
             applicationIdSuffix = ".test"
             versionNameSuffix = "-test"
             manifestPlaceholders["appLabel"] = "LivBNB test"
+            manifestPlaceholders["netConfig"] = "@xml/network_security_config_test"
+            buildConfigField("boolean", "ALLOW_HTTP", "true")
         }
     }
 

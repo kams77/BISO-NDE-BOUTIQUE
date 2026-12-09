@@ -1,0 +1,35 @@
+# Application iPhone LivBNB : projet produit par XcodeGen, construit pour le simulateur (vérifie que le code compile).
+# La version App Store se signe avec le compte Apple Developer de BNB (voir livbnb-ios/README.md).
+name: LivBNB iPhone
+on:
+  push:
+    branches: [django]
+    paths: ['livbnb-ios/**', '.github/workflows/livbnb-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: livbnb-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Projet Xcode (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Construire pour le simulateur
+        run: |
+          xcodebuild -project LivBNB.xcodeproj -target LivBNB -sdk iphonesimulator -configuration Release \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build | tail -40
+          ls build/Release-iphonesimulator/LivBNB.app
+          plutil -p build/Release-iphonesimulator/LivBNB.app/Info.plist | grep -E "CFBundleShortVersionString|UIBackgroundModes|NSLocationAlways" -A1
+      - name: Archive de l'application (simulateur)
+        run: cd build/Release-iphonesimulator && zip -qr ../../LivBNB-simulateur.zip LivBNB.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livbnb-ios-simulateur
+          path: livbnb-ios/LivBNB-simulateur.zip
+          retention-days: 30

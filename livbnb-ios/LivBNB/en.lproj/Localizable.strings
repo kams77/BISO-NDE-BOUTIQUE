@@ -1,0 +1,12 @@
+"setup_intro" = "Boutique nde Biso riders' app. Enter the address of the BNB server (https://), the same as the website.";
+"setup_ok" = "Check and continue";
+"setup_checking" = "Checking the server…";
+"setup_failed" = "The BNB server does not answer at this address (%@). Check the address and the connection.";
+"setup_not_bnb" = "this address does not answer like a BNB server";
+"setup_https" = "Enter the BNB server address with https:// (encrypted connection required).";
+"setup_version" = "Version %@";
+"mission_title" = "New LivBNB mission";
+"mission_text" = "%@ · %@ → %@ (%.1f km). Answer within 3 minutes.";
+"offline" = "The BNB server cannot be reached. Check your Internet connection.";
+"retry" = "Try again";
+"cancel" = "Cancel";

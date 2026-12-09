@@ -218,9 +218,10 @@ def _liv_state(o, now=None):
 
 
 def eta_txt(m):
+    from django.utils.translation import gettext as _
     if m is None:
         return ''
-    return 'moins d’une minute' if m < 1 else f'≈ {math.ceil(m)} min'
+    return _('moins d’une minute') if m < 1 else _('≈ {n} min').format(n=math.ceil(m))
 
 
 def _eta(x):
@@ -228,27 +229,49 @@ def _eta(x):
 
 
 def liv_txt(o, who='shop'):
+    """Texte de l'étape de livraison, dans la langue de la page (client et livreur) ; l'Espace boutique reste en français."""
+    from django.utils.translation import gettext as _
     a = o.agent
-    n = a.name if a else 'Le livreur'
+    n = a.name if a else _('Le livreur')
     x = liv_state(o)
     s = o.shop
     st = o.liv
+    arrived = x['k'] >= 1
     if who == 'agent':
-        return {
-            'proposee': 'Nouvelle mission',
-            'acceptee': (f'Vous êtes à la boutique {s.name}' + (' : attendez la confirmation de la commande' if o.status == 'nouvelle' else ' : prenez le colis')) if x['k'] >= 1 else f'Direction la boutique {s.name}{_eta(x)}',
-            'enroute': 'Vous êtes arrivé : remettez le colis au client' if x['k'] >= 1 else f'En route vers le client à {o.customer_commune}{_eta(x)}',
-            'recue': 'Le client a confirmé la réception : validez la livraison',
-            'validee': 'Livraison validée : BNB a confirmé la transaction',
-        }.get(st, '')
-    return {
-        'proposee': 'Recherche d’un livreur proche de vous…' if who == 'client' else f'Proposée à {n}, en attente de sa réponse',
-        'acceptee': (f'{n} est à la boutique {s.name}' + (' : la commande doit être confirmée' if o.status == 'nouvelle' else '')) if x['k'] >= 1 else f'{n} se rend à la boutique {s.name}{_eta(x)}',
-        'enroute': f'{n} est arrivé à destination' if x['k'] >= 1 else f'{n} est en route vers ' + ('vous' if who == 'client' else o.customer_commune) + _eta(x),
-        'recue': 'Vous avez confirmé la réception. Le livreur valide la livraison.' if who == 'client' else f'Le client a confirmé la réception : {n} doit valider',
-        'validee': 'Livraison validée par le client et le livreur : BNB a confirmé la transaction',
-        'aucun': ('Aucun livreur en voiture disponible pour le moment (article encombrant)' if st == 'aucun' and o.bulky else 'Aucun livreur disponible pour le moment'),
-    }.get(st, '')
+        if st == 'proposee':
+            return _('Nouvelle mission')
+        if st == 'acceptee':
+            if arrived:
+                return (_('Vous êtes à la boutique {shop} : attendez la confirmation de la commande') if o.status == 'nouvelle'
+                        else _('Vous êtes à la boutique {shop} : prenez le colis')).format(shop=s.name)
+            return _('Direction la boutique {shop}').format(shop=s.name) + _eta(x)
+        if st == 'enroute':
+            return _('Vous êtes arrivé : demandez le code de remise au client') if arrived else \
+                _('En route vers le client à {commune}').format(commune=o.customer_commune) + _eta(x)
+        if st == 'recue':
+            return _('Le client a confirmé la réception : validez la livraison avec son code')
+        if st == 'validee':
+            return _('Livraison validée : BNB a confirmé la transaction')
+        return ''
+    if st == 'proposee':
+        return _('Recherche d’un livreur proche de vous…') if who == 'client' else f'Proposée à {n}, en attente de sa réponse'
+    if st == 'acceptee':
+        if arrived:
+            return (_('{name} est à la boutique {shop}').format(name=n, shop=s.name)
+                    + (' : la commande doit être confirmée' if o.status == 'nouvelle' and who != 'client' else ''))
+        return _('{name} se rend à la boutique {shop}').format(name=n, shop=s.name) + _eta(x)
+    if st == 'enroute':
+        if arrived:
+            return _('{name} est arrivé à destination').format(name=n)
+        return (_('{name} est en route vers vous').format(name=n) if who == 'client'
+                else f'{n} est en route vers {o.customer_commune}') + _eta(x)
+    if st == 'recue':
+        return _('Vous avez confirmé la réception. Le livreur valide la livraison.') if who == 'client' else f'Le client a confirmé la réception : {n} doit valider'
+    if st == 'validee':
+        return _('Livraison validée : BNB a confirmé la transaction')
+    if st == 'aucun':
+        return _('Aucun livreur en voiture disponible pour le moment (article encombrant)') if o.bulky else _('Aucun livreur disponible pour le moment')
+    return ''
 
 
 def mxy(p):

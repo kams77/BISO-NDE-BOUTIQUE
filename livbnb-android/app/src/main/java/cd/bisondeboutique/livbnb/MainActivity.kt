@@ -25,7 +25,9 @@ import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.RenderProcessGoneDetail
+import android.provider.MediaStore
 import android.webkit.URLUtil
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -45,6 +47,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_LOCATION = 11
         private const val REQ_NOTIFICATIONS = 12
+        private const val REQ_FILE = 13
         const val EXTRA_MISSION = "mission"
         private const val MAPS_PACKAGE = "com.google.android.apps.maps"
         private const val APK_MIME = "application/vnd.android.package-archive"
@@ -62,6 +65,8 @@ class MainActivity : Activity() {
     private var offline = false
     private var webDead = false
     private var pendingUpdate: String? = null
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraFile: File? = null
     private var netCallback: ConnectivityManager.NetworkCallback? = null
     private var downloads: BroadcastReceiver? = null
 
@@ -135,6 +140,13 @@ class MainActivity : Activity() {
         web.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
                 callback?.invoke(origin, hasLocationPermission(), false)
+            }
+
+            /** Photo de remise du colis : appareil photo ou galerie du téléphone. */
+            override fun onShowFileChooser(view: WebView?, cb: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = cb
+                return chooseFile(params)
             }
         }
         web.setDownloadListener { url, _, disposition, mime, _ -> download(url, disposition, mime) }
@@ -288,8 +300,55 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun chooseFile(params: WebChromeClient.FileChooserParams?): Boolean {
+        val pick = try {
+            params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+        } catch (e: Exception) {
+            Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+        }
+        pick.addCategory(Intent.CATEGORY_OPENABLE)
+        val extra = ArrayList<Intent>()
+        val photo = File(PhotoProvider.dir(this), "remise-${System.currentTimeMillis()}.jpg")
+        val uri = PhotoProvider.uriFor(this, photo)
+        val cam = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri)
+            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (cam.resolveActivity(packageManager) != null) {
+            cameraFile = photo
+            extra.add(cam)
+        }
+        val chooser = Intent.createChooser(pick, getString(R.string.photo_choose)).putExtra(Intent.EXTRA_INITIAL_INTENTS, extra.toTypedArray())
+        return try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(chooser, REQ_FILE)
+            true
+        } catch (e: Exception) {
+            fileCallback?.onReceiveValue(null)
+            fileCallback = null
+            toast(R.string.no_app)
+            false
+        }
+    }
+
+    @Deprecated("Activité sans AndroidX : résultat du choix de la photo")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_FILE) return
+        val shot = cameraFile?.takeIf { it.exists() && it.length() > 0 }
+        val result: Array<Uri>? = when {
+            resultCode != RESULT_OK -> null
+            data?.data != null || data?.clipData != null -> WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            shot != null -> arrayOf(PhotoProvider.uriFor(this, shot))
+            else -> null
+        }
+        fileCallback?.onReceiveValue(result)
+        fileCallback = null
+        cameraFile = null
+    }
+
     /** Télécharge la nouvelle version de LivBNB depuis le serveur BNB puis ouvre l'installateur d'Android. */
     fun installUpdate(url: String) {
+        if (!BuildConfig.SELF_UPDATE) return  // version Google Play : le Play Store s'en charge
         val abs = try {
             java.net.URL(java.net.URL(server), url).toString()
         } catch (e: Exception) {

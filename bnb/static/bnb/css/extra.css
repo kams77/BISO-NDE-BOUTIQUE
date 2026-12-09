@@ -347,3 +347,5 @@ a.pill{min-height:32px;cursor:pointer;border:0}
 .lvgain.warn{border-color:#f59e0b;background:#fffbeb}
 .paywait{border:1px solid var(--line,#e2e5ea);border-radius:12px;padding:14px 16px;margin:8px 0 14px;background:color-mix(in srgb,var(--bg,#fff) 92%,#1f3fd6)}
 .pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:18px 0}
+.langsw{display:inline-flex;align-items:center;margin-left:8px}.langsw select{font:inherit;font-size:13px;padding:2px 6px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

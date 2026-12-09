@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_intro">Application ya ba livreur ya Boutique nde Biso. Koma adresse ya serveur BNB, ndenge moko na ya site.</string>
+    <string name="setup_label">Adresse ya serveur BNB</string>
+    <string name="setup_help">Adresse ya site BNB, na https://, ndakisa https://bnb.example.cd/. Version ya test endimaka mpe adresse ya ordinateur na Wi-Fi moko.</string>
+    <string name="setup_ok">Tala mpe kobá</string>
+    <string name="setup_anyway">Salela adresse oyo ata bongo</string>
+    <string name="setup_empty">Koma adresse ya serveur BNB.</string>
+    <string name="setup_checking">Tozali kotala serveur…</string>
+    <string name="setup_failed">Serveur BNB ezali koyanola te na adresse oyo (%1$s). Tala adresse, Wi-Fi mpe soki serveur epelisami.</string>
+    <string name="setup_not_bnb">adresse oyo eyanolaka lokola serveur BNB te</string>
+    <string name="ch_missions">Ba mission ya livraison</string>
+    <string name="ch_missions_desc">Mission ya sika oyo BNB epesi.</string>
+    <string name="ch_tracking">Esika na direct</string>
+    <string name="ch_tracking_desc">Elakisi ete esika ozali ezali komonana ntango ozali en ligne.</string>
+    <string name="tracking_title">LivBNB : esika ezali komonana</string>
+    <string name="tracking_text">client mpe BNB bazali kolanda nzela na yo</string>
+    <string name="tracking_waiting">en ligne, ozali kozela mission</string>
+    <string name="mission_title">Mission ya sika LivBNB</string>
+    <string name="mission_text">%1$s · %2$s → %3$s (%4$.1f km). Yanola na kati ya miniti 3.</string>
+    <string name="setup_version">Version %1$s</string>
+    <string name="no_app">Application moko te na telefone oyo ekoki kofungola lien oyo.</string>
+    <string name="no_maps">Application ya carte ezali te na telefone oyo : tia Google Maps mpo na kolakisa nzela.</string>
+    <string name="download_started">Bokitisi ebandi : landa yango na ba notification.</string>
+    <string name="download_failed">Bokitisi elongi te. Meka lisusu na connexion ya malamu.</string>
+    <string name="update_allow">Pesa LivBNB nzela ya kotia mise à jour na yango, sima zonga na application.</string>
+    <string name="update_title">Mise à jour ya LivBNB</string>
+    <string name="update_text">Version ya sika ya application ya ba livreur</string>
+    <string name="update_downloading">Mise à jour ezali kokita : Android ekolobela yo kotia yango.</string>
+    <string name="setup_https">Adresse eboyami : connexion na serveur BNB esengeli kobatelama (adresse na https://).</string>
+    <string name="photo_choose">Foto ya colis opesi</string>
+</resources>

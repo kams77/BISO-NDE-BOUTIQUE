@@ -24,7 +24,8 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
 from .models import Notice
 from .utils import digits, fmt_money
@@ -230,19 +231,28 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
     trk = link('bnb:track')
     if kind == 'order_new':
         send(o.shop.phone, _sig(f'nouvelle commande {o.num} de {fmt_money(o.total)} ({o.customer_name}, {o.customer_commune}). Confirmez-la dans votre Espace boutique.'), kind)
-        send(o.customer_phone, _sig(f'commande {o.num} reçue par {o.shop.name} ({fmt_money(o.total)}). Suivez-la ici :', trk), kind)
+        with translation.override(o.lang or 'fr'):
+            send(o.customer_phone, _sig(_('commande {num} reçue par {shop} ({total}). Suivez-la ici :').format(
+                num=o.num, shop=o.shop.name, total=fmt_money(o.amount_due)), trk), kind)
     elif kind == 'order_confirmed':
-        send(o.customer_phone, _sig(f'{o.shop.name} a confirmé votre commande {o.num}.' + (' Un livreur LivBNB va être désigné.' if o.needs_delivery else ''), trk), kind)
+        with translation.override(o.lang or 'fr'):
+            send(o.customer_phone, _sig(_('{shop} a confirmé votre commande {num}.').format(shop=o.shop.name, num=o.num)
+                                        + (' ' + _('Un livreur LivBNB va être désigné.') if o.needs_delivery else ''), trk), kind)
     elif kind == 'order_cancelled':
-        send(o.customer_phone, _sig(f'votre commande {o.num} chez {o.shop.name} est annulée.' + (' Votre paiement Mobile Money vous est remboursé par pawaPay.' if o.paid else '')), kind)
+        with translation.override(o.lang or 'fr'):
+            send(o.customer_phone, _sig(_('votre commande {num} chez {shop} est annulée.').format(num=o.num, shop=o.shop.name)
+                                        + (' ' + _('Votre paiement Mobile Money vous est remboursé par pawaPay.') if o.paid else '')), kind)
     elif kind == 'mission':
         a = o.agent
         send(a.phone, _sig(f'LivBNB : nouvelle mission {o.num}, {o.shop.name} → {o.customer_commune}. Répondez dans les 3 minutes dans l’application.'), kind)
     elif kind == 'liv_enroute':
         a = o.agent
-        send(o.customer_phone, _sig(f'votre livreur {a.name} ({a.phone}) a votre colis {o.num} et arrive. Suivez-le en direct :', trk), kind)
+        with translation.override(o.lang or 'fr'):
+            send(o.customer_phone, _sig(_('votre livreur {name} ({phone}) a votre colis {num} et arrive. Suivez-le en direct :').format(
+                name=a.name, phone=a.phone, num=o.num), trk), kind)
     elif kind == 'delivered':
-        send(o.customer_phone, _sig(f'commande {o.num} livrée. Merci ! Donnez votre avis sur {o.shop.name} :', trk), kind)
+        with translation.override(o.lang or 'fr'):
+            send(o.customer_phone, _sig(_('commande {num} livrée. Merci ! Donnez votre avis sur {shop} :').format(num=o.num, shop=o.shop.name), trk), kind)
         if o.paid:
             send(o.shop.phone, _sig(f'{o.num} livrée : {fmt_money(o.total - o.commission)} crédités sur votre portefeuille BNB (retirable vers Mobile Money).'), kind)
     elif kind == 'question':
@@ -269,11 +279,15 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
     elif kind == 'resume':
         send(shop.phone, _sig(msg[:600]), kind)
     elif kind == 'payment_failed':
-        send(o.customer_phone, _sig(f'le paiement de votre commande {o.num} n’a pas abouti ({msg}). La commande est annulée ; vous pouvez la refaire.'), kind)
+        with translation.override(o.lang or 'fr'):
+            send(o.customer_phone, _sig(_('le paiement de votre commande {num} n’a pas abouti ({why}). La commande est annulée ; vous pouvez la refaire.').format(
+                num=o.num, why=msg)), kind)
     elif kind == 'refund_done':
         p = msg
         if o:
-            send(o.customer_phone, _sig(f'{fmt_money(p.amount)} remboursés sur votre Mobile Money pour la commande {o.num}.'), kind)
+            with translation.override(o.lang or 'fr'):
+                send(o.customer_phone, _sig(_('{amount} remboursés sur votre Mobile Money pour la commande {num}.').format(
+                    amount=fmt_money(p.amount), num=o.num)), kind)
     elif kind == 'payout_number':
         send(shop.phone, _sig(f'nouveau numéro de retrait enregistré pour {shop.name} : {msg}. Premier retrait possible dans 48 h. '
                               f'Si ce n’est pas vous, appelez le support BNB.'), kind)

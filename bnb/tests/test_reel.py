@@ -321,3 +321,30 @@ class CatalogueTests(BnbTestCase):
         self.assertContains(r, 'Page suivante')
         r2 = self.client.get('/articles/', {'q': 'article page', 'page': 2})
         self.assertEqual(len(r2.context['items']), 12)
+
+
+class LanguesTests(BnbTestCase):
+    def test_market_livbnb_et_sms_dans_la_langue_choisie(self):
+        from django.conf import settings
+        self.assertContains(self.client.get('/'), 'Suivre une commande')
+        self.client.post('/langue/', {'language': 'en', 'next': '/'})
+        self.assertEqual(self.client.cookies[settings.LANGUAGE_COOKIE_NAME].value, 'en')
+        r = self.client.get('/')
+        self.assertContains(r, 'Track an order')
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'sw'
+        self.assertContains(self.client.get('/livbnb/'), 'Namba yako ya simu')
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'ln'
+        self.assertContains(self.client.get('/panier/'), 'Panier na yo')
+        # Espace boutique et Console : toujours en français
+        self.owner()
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        self.assertContains(self.client.get('/boutique/tableau/'), 'Tableau de bord')
+        # SMS au client dans la langue de sa commande
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=1).first()
+        c = self.client_class()
+        c.cookies[settings.LANGUAGE_COOKIE_NAME] = 'sw'
+        c.post('/panier/', {'act': 'add', 'v': v.id, 'q': 1})
+        c.post('/commande/', {'name': 'Amani', 'phone': '+243 81 444 1212', 'commune': 'Gombe', 'addr': 'Av. 3', 'pay': 'livraison', 'cgv': '1'})
+        o = Order.objects.get(customer_phone='+243 81 444 1212')
+        self.assertEqual(o.lang, 'sw')
+        self.assertIn('limepokelewa', self.sms.last('+243 81 444 1212'))

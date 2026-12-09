@@ -1,10 +1,10 @@
-{% extends 'bnb/market/base.html' %}{% load bnb %}
-{% block title %}{{ s.name }} · Boutique nde Biso{% endblock %}
+{% extends 'bnb/market/base.html' %}{% load bnb i18n %}
+{% block title %}{% blocktranslate trimmed with name=s.name %}{{ name }} · Boutique nde Biso{% endblocktranslate %}{% endblock %}
 {% block main %}
 <section class="mk-sec"><div class="mk-in">
 {% include 'bnb/market/_shop_card.html' %}
-<div class="mk-sh"><h2>Articles<span>{{ items|length }}</span></h2></div>
-{% if items %}<div class="grid">{% for c in items %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'hanger' %}<p>Cette boutique n’a pas encore d’article en ligne.</p></div>{% endif %}
-{% if revs %}<section class="box" id="avis-boutique" style="margin-top:24px"><h2>Derniers avis</h2><ul class="revs">{% for r in revs %}<li><div class="oh"><b>{{ r.name }}</b><span class="stars" aria-label="{{ r.stars }} sur 5">{% for i in '12345' %}{% if forloop.counter <= r.stars %}★{% else %}☆{% endif %}{% endfor %}</span></div>{% if r.text %}<p>{{ r.text }}</p>{% endif %}{% if r.reply %}<p class="rreply"><b>Réponse de la boutique :</b> {{ r.reply }}</p>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+<div class="mk-sh"><h2>{% translate "Articles" %}<span>{{ items|length }}</span></h2></div>
+{% if items %}<div class="grid">{% for c in items %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% else %}<div class="empty">{% icon 'hanger' %}<p>{% translate "Cette boutique n’a pas encore d’article en ligne." %}</p></div>{% endif %}
+{% if revs %}<section class="box" id="avis-boutique" style="margin-top:24px"><h2>{% translate "Derniers avis" %}</h2><ul class="revs">{% for r in revs %}<li><div class="oh"><b>{{ r.name }}</b><span class="stars" aria-label="{{ r.stars }} sur 5">{% for i in '12345' %}{% if forloop.counter <= r.stars %}★{% else %}☆{% endif %}{% endfor %}</span></div>{% if r.text %}<p>{{ r.text }}</p>{% endif %}{% if r.reply %}<p class="rreply"><b>{% translate "Réponse de la boutique :" %}</b> {{ r.reply }}</p>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
 </div></section>
 {% endblock %}

@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.i18n import set_language
 
 from .views import compte, console, docs, gestion, livbnb, market, paiement, securite, shop
 
@@ -63,6 +64,7 @@ urlpatterns = [
     path('api/livbnb/position/', livbnb.position, name='api_position'),
     path('api/itineraire/', livbnb.itineraire, name='api_route'),
     path('api/sante/', livbnb.sante, name='api_health'),
+    path('langue/', set_language, name='set_language'),
     path('api/pawapay/<str:kind>/', paiement.callback, name='api_pawapay'),
     path('paiement/<str:pid>/etat/', paiement.status, name='payment_status'),
 ]

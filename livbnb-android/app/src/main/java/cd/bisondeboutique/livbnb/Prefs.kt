@@ -56,11 +56,13 @@ object Prefs {
         prefs(ctx).edit().putLong(KEY_UPDATE, id).apply()
     }
 
-    /** « 192.168.1.15/biso-nde-boutique » devient « http://192.168.1.15/biso-nde-boutique/ ». */
+    /** « bnb.example.cd » devient « https://bnb.example.cd/ » (« http:// » seulement dans la version de test). */
     fun normalize(raw: String?): String? {
         var u = raw?.trim() ?: return null
         if (u.isEmpty()) return null
-        if (!u.startsWith("http://", ignoreCase = true) && !u.startsWith("https://", ignoreCase = true)) u = "http://$u"
+        if (!u.startsWith("http://", ignoreCase = true) && !u.startsWith("https://", ignoreCase = true)) {
+            u = (if (BuildConfig.ALLOW_HTTP) "http://" else "https://") + u
+        }
         u = u.substringBefore('#').substringBefore('?')
         if (u.endsWith("/index.html")) u = u.removeSuffix("index.html")
         if (!u.endsWith("/")) u += "/"

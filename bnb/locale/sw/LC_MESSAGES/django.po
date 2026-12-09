@@ -1,0 +1,2366 @@
+# Boutique nde Biso — Kiswahili (produit par tools/i18n/build.py depuis tools/i18n/sw.json)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sw\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bnb/constants.py
+msgid "Mode"
+msgstr "Mitindo"
+
+#: bnb/constants.py
+msgid "Quincaillerie"
+msgstr "Vifaa vya ujenzi"
+
+#: bnb/constants.py
+msgid "Électro"
+msgstr "Elektroniki"
+
+#: bnb/constants.py
+msgid "femme, homme, enfant, wax"
+msgstr "wanawake, wanaume, watoto, wax"
+
+#: bnb/constants.py
+msgid "matériaux, outillage, plomberie"
+msgstr "vifaa vya ujenzi, zana, mabomba"
+
+#: bnb/constants.py
+msgid "électroménager, téléphones, TV, solaire"
+msgstr "vifaa vya nyumbani, simu, TV, sola"
+
+#: bnb/constants.py
+msgid "Femme"
+msgstr "Wanawake"
+
+#: bnb/constants.py
+msgid "Homme"
+msgstr "Wanaume"
+
+#: bnb/constants.py
+msgid "Enfant"
+msgstr "Watoto"
+
+#: bnb/constants.py
+msgid "Chaussures"
+msgstr "Viatu"
+
+#: bnb/constants.py
+msgid "Accessoires"
+msgstr "Mapambo"
+
+#: bnb/constants.py
+msgid "Pagne et wax"
+msgstr "Vitenge na wax"
+
+#: bnb/constants.py
+msgid "Matériaux"
+msgstr "Vifaa vya ujenzi"
+
+#: bnb/constants.py
+msgid "Outillage"
+msgstr "Zana"
+
+#: bnb/constants.py
+msgid "Plomberie"
+msgstr "Mabomba"
+
+#: bnb/constants.py
+msgid "Électricité"
+msgstr "Umeme"
+
+#: bnb/constants.py
+msgid "Peinture"
+msgstr "Rangi"
+
+#: bnb/constants.py
+msgid "Visserie"
+msgstr "Skurubu na bolti"
+
+#: bnb/constants.py
+msgid "Sécurité"
+msgstr "Usalama"
+
+#: bnb/constants.py
+msgid "Électroménager"
+msgstr "Vifaa vya nyumbani"
+
+#: bnb/constants.py
+msgid "Petit ménager"
+msgstr "Vifaa vidogo vya nyumbani"
+
+#: bnb/constants.py
+msgid "TV et audio"
+msgstr "TV na sauti"
+
+#: bnb/constants.py
+msgid "Téléphones"
+msgstr "Simu"
+
+#: bnb/constants.py
+msgid "Informatique"
+msgstr "Kompyuta"
+
+#: bnb/constants.py
+msgid "Énergie"
+msgstr "Nishati"
+
+#: bnb/constants.py
+msgid "Accessoires tech"
+msgstr "Vifaa vya teknolojia"
+
+#: bnb/constants.py
+msgid "Neuf"
+msgstr "Mpya"
+
+#: bnb/constants.py
+msgid "Reconditionné"
+msgstr "Iliyokarabatiwa"
+
+#: bnb/constants.py
+msgid "Occasion"
+msgstr "Iliyotumika"
+
+#: bnb/constants.py
+msgid "Mobile Money (pawaPay)"
+msgstr "Mobile Money (pawaPay)"
+
+#: bnb/constants.py
+msgid "Paiement à la livraison"
+msgstr "Kulipa wakati wa kupokea"
+
+#: bnb/constants.py
+msgid "Retrait et paiement en boutique"
+msgstr "Kuchukua na kulipa dukani"
+
+#: bnb/constants.py
+msgid "Nouvelle"
+msgstr "Mpya"
+
+#: bnb/constants.py
+msgid "Confirmée"
+msgstr "Imethibitishwa"
+
+#: bnb/constants.py
+msgid "Expédiée"
+msgstr "Imetumwa"
+
+#: bnb/constants.py
+msgid "Livrée"
+msgstr "Imefikishwa"
+
+#: bnb/constants.py
+msgid "Annulée"
+msgstr "Imefutwa"
+
+#: bnb/constants.py
+msgid "Colis non reçu"
+msgstr "Kifurushi hakikufika"
+
+#: bnb/constants.py
+msgid "Article non conforme"
+msgstr "Bidhaa si kama ilivyoelezwa"
+
+#: bnb/constants.py
+msgid "Article endommagé"
+msgstr "Bidhaa imeharibika"
+
+#: bnb/constants.py
+msgid "Autre"
+msgstr "Nyingine"
+
+#: bnb/constants.py
+msgid "Moto"
+msgstr "Pikipiki"
+
+#: bnb/constants.py
+msgid "Vélo"
+msgstr "Baiskeli"
+
+#: bnb/constants.py
+msgid "Voiture"
+msgstr "Gari"
+
+#: bnb/constants.py
+msgid "À pied"
+msgstr "Kwa miguu"
+
+#: bnb/constants.py
+msgid "article"
+msgstr "bidhaa"
+
+#: bnb/constants.py
+msgid "articles"
+msgstr "bidhaa"
+
+#: bnb/constants.py
+msgid "jour"
+msgstr "siku"
+
+#: bnb/constants.py
+msgid "jours"
+msgstr "siku"
+
+#: bnb/constants.py
+msgid "commune"
+msgstr "wilaya"
+
+#: bnb/constants.py
+msgid "communes"
+msgstr "wilaya"
+
+#: bnb/constants.py
+msgid "avis"
+msgstr "maoni"
+
+#: bnb/constants.py
+msgid "commande livrée"
+msgstr "agizo lililofikishwa"
+
+#: bnb/constants.py
+msgid "commandes livrées"
+msgstr "maagizo yaliyofikishwa"
+
+#: bnb/constants.py
+msgid "établissement vérifié"
+msgstr "duka lililothibitishwa"
+
+#: bnb/constants.py
+msgid "établissements vérifiés"
+msgstr "maduka yaliyothibitishwa"
+
+#: bnb/constants.py
+msgid "livraison"
+msgstr "usafirishaji"
+
+#: bnb/constants.py
+msgid "livraisons"
+msgstr "usafirishaji"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Mes gains"
+msgstr "Mapato yangu"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "À recevoir de BNB"
+msgstr "Unadai BNB"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Versé chaque lundi sur votre Mobile Money"
+msgstr "Hulipwa kila Jumatatu kwenye Mobile Money yako"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Opérateur"
+msgstr "Mtandao"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Numéro Mobile Money de vos gains"
+msgstr "Namba ya Mobile Money ya mapato yako"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Enregistrer"
+msgstr "Hifadhi"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Espèces à remettre aux boutiques"
+msgstr "Pesa taslimu za kukabidhi maduka"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Remise en retard : plus de commandes payées en espèces tant que la boutique n’a pas confirmé."
+msgstr "Umechelewa kukabidhi: hakuna tena maagizo ya pesa taslimu hadi duka lithibitishe."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Vous livrez pour %(owner_label)s : votre boutique vous rémunère directement."
+msgstr "Unasafirisha kwa ajili ya %(owner_label)s: duka lako linakulipa moja kwa moja."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Plafond : %(cap)s. Au-delà, plus de commandes payées en espèces."
+msgstr "Kikomo: %(cap)s. Ukizidi, hakuna tena maagizo ya pesa taslimu."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "30 derniers jours : %(n)s livraison%(n2)s"
+msgstr "Siku 30 zilizopita: usafirishaji %(n)s"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "· note %(stars)s/5 (%(rated)s avis)"
+msgstr "· alama %(stars)s/5 (maoni %(rated)s)"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "· %(minutes)s min en moyenne"
+msgstr "· dakika %(minutes)s kwa wastani"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Position GPS du téléphone"
+msgstr "Mahali kwa GPS ya simu"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "GPS indisponible : activez la localisation du téléphone, sinon le client ne voit pas votre position"
+msgstr "GPS haipatikani: washa eneo kwenye simu, la sivyo mteja hataona ulipo"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Passez en ligne pour partager votre position."
+msgstr "Ingia mtandaoni ili kushiriki mahali ulipo."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "En attente d’une mission"
+msgstr "Unasubiri kazi"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vous êtes hors ligne"
+msgstr "Uko nje ya mtandao"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Restez en ligne : BNB vous propose les livraisons dont le client est le plus proche de vous."
+msgstr "Baki mtandaoni: BNB inakupa usafirishaji ambao mteja yuko karibu nawe zaidi."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Passez en ligne pour recevoir des missions."
+msgstr "Ingia mtandaoni ili kupokea kazi."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Nouvelle mission"
+msgstr "Kazi mpya"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "À encaisser :"
+msgstr "Ya kukusanya:"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "en espèces"
+msgstr "pesa taslimu"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Déjà payé par Mobile Money ·"
+msgstr "Tayari imelipwa kwa Mobile Money ·"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Boutique"
+msgstr "Duka"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Client"
+msgstr "Mteja"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Client à"
+msgstr "Mteja yuko"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "de vous ·"
+msgstr "kutoka kwako ·"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Répondez vite : sans réponse, la mission passe au livreur suivant au bout de 3 minutes."
+msgstr "Jibu haraka: bila jibu, kazi inapewa msafirishaji anayefuata baada ya dakika 3."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Refuser"
+msgstr "Kataa"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Accepter"
+msgstr "Kubali"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Délai inconnu tant que le GPS ne donne pas votre position."
+msgstr "Muda haujulikani hadi GPS itoe mahali ulipo."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Itinéraire vers la boutique"
+msgstr "Njia ya kwenda dukani"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Appeler la boutique"
+msgstr "Piga simu dukani"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Itinéraire vers le client"
+msgstr "Njia ya kwenda kwa mteja"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "La boutique n’a pas encore confirmé la commande : attendez sa confirmation avant de prendre le colis."
+msgstr "Duka bado halijathibitisha agizo: subiri uthibitisho kabla ya kuchukua kifurushi."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Je prends la main pour livraison"
+msgstr "Nachukua kifurushi kwa usafirishaji"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Appeler le client"
+msgstr "Mpigie mteja"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Le client a confirmé la réception."
+msgstr "Mteja amethibitisha kupokea."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Code de remise donné par le client"
+msgstr "Nambari ya kukabidhi aliyotoa mteja"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Photo du colis remis (facultatif)"
+msgstr "Picha ya kifurushi kilichokabidhiwa (si lazima)"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Valider la livraison"
+msgstr "Thibitisha usafirishaji"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Le client a reçu ce code par SMS quand vous avez pris le colis. Votre position GPS est enregistrée comme preuve de remise."
+msgstr "Mteja alipokea nambari hii kwa SMS ulipochukua kifurushi. Mahali pako kwa GPS kinahifadhiwa kama uthibitisho wa kukabidhi."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "· précision ± %(acc)s m"
+msgstr "· usahihi ± m %(acc)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "dont livraison %(delivery_fee)s"
+msgstr "pamoja na usafirishaji %(delivery_fee)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "%(commune)s · Tél. %(phone)s"
+msgstr "%(commune)s · Simu %(phone)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "%(km)s km"
+msgstr "km %(km)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vers la boutique : %(eta)s"
+msgstr "Hadi dukani: %(eta)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vers le client : %(eta)s"
+msgstr "Hadi kwa mteja: %(eta)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "J’ai encaissé %(amount_due)s en espèces"
+msgstr "Nimekusanya %(amount_due)s pesa taslimu"
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Elle se télécharge depuis le serveur BNB et s’installe en une minute."
+msgstr "Inapakuliwa kutoka seva ya BNB na kusakinishwa kwa dakika moja."
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Cette version de l’application ne sait pas se mettre à jour seule : ouvrez cette page dans Chrome pour télécharger la nouvelle, désinstallez l’ancienne puis installez-la."
+msgstr "Toleo hili la programu haliwezi kujisasisha: fungua ukurasa huu kwenye Chrome kupakua jipya, ondoa la zamani kisha usakinishe jipya."
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Mettre à jour"
+msgstr "Sasisha"
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Nouvelle version %(name)s de l’application"
+msgstr "Toleo jipya %(name)s la programu"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "LivBNB Tracker"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Boutique nde Biso"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "L’application des livreurs BNB, reliée à la plateforme."
+msgstr "Programu ya wasafirishaji wa BNB, iliyounganishwa na jukwaa."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Paiement et livraison demandée"
+msgstr "Malipo na usafirishaji umeombwa"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "BNB propose la mission au livreur en ligne le plus proche du client."
+msgstr "BNB inampa kazi msafirishaji aliye mtandaoni karibu zaidi na mteja."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le livreur accepte"
+msgstr "Msafirishaji anakubali"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Il se rend à la boutique, puis touche « Je prends la main pour livraison »."
+msgstr "Anaenda dukani, kisha anabonyeza « Nachukua kifurushi kwa usafirishaji »."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Suivi en direct"
+msgstr "Ufuatiliaji wa moja kwa moja"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client voit la vraie position GPS du livreur et reçoit son code de remise par SMS."
+msgstr "Mteja anaona mahali halisi pa GPS ya msafirishaji na anapokea nambari ya kukabidhi kwa SMS."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Remise avec code"
+msgstr "Kukabidhi kwa nambari"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client donne son code au livreur, qui valide avec sa position (et une photo) : BNB confirme la transaction."
+msgstr "Mteja anampa msafirishaji nambari yake, naye anathibitisha kwa mahali pake (na picha): BNB inathibitisha muamala."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client suit votre vraie position GPS pendant la mission : gardez la localisation du téléphone activée (application LivBNB, ou autorisation du navigateur)."
+msgstr "Mteja anafuata mahali pako halisi kwa GPS wakati wa kazi: acha eneo la simu likiwa limewashwa (programu ya LivBNB, au ruhusa ya kivinjari)."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Application des livreurs Boutique nde Biso"
+msgstr "Programu ya wasafirishaji wa Boutique nde Biso"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre numéro de téléphone"
+msgstr "Namba yako ya simu"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Code LivBNB"
+msgstr "Nambari ya LivBNB"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Se connecter"
+msgstr "Ingia"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre code vous a été envoyé par SMS quand votre compte livreur a été créé. Code perdu : demandez-en un nouveau à BNB ou à votre boutique."
+msgstr "Nambari yako ilitumwa kwa SMS akaunti yako ya msafirishaji ilipofunguliwa. Umepoteza nambari: omba mpya kwa BNB au kwa duka lako."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Télécharger l’application Android"
+msgstr "Pakua programu ya Android"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "(APK)"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Installer l’application sur ce téléphone"
+msgstr "Sakinisha programu kwenye simu hii"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Application Android LivBNB&nbsp;"
+msgstr "Programu ya Android ya LivBNB&nbsp;"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Changer de serveur"
+msgstr "Badilisha seva"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "En ligne"
+msgstr "Mtandaoni"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Hors ligne"
+msgstr "Nje ya mtandao"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre téléphone peut couper LivBNB écran éteint et vous faire perdre des missions."
+msgstr "Simu yako inaweza kuzima LivBNB skrini ikiwa imezimwa na kukufanya ukose kazi."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Autoriser LivBNB sans restriction de batterie"
+msgstr "Ruhusu LivBNB bila kizuizi cha betri"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Mes livraisons validées"
+msgstr "Usafirishaji wangu uliothibitishwa"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Aucune livraison validée pour l’instant."
+msgstr "Bado hakuna usafirishaji uliothibitishwa."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Mission"
+msgstr "Kazi"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Gains"
+msgstr "Mapato"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Historique"
+msgstr "Historia"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Quitter"
+msgstr "Toka"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Vendu par"
+msgstr "Inauzwa na"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Vérifiée par BNB"
+msgstr "Imethibitishwa na BNB"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Pas encore d’avis"
+msgstr "Bado hakuna maoni"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Adresse"
+msgstr "Anwani"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Horaires"
+msgstr "Saa za kufungua"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Téléphone"
+msgstr "Simu"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Sur BNB depuis"
+msgstr "Kwenye BNB tangu"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Articles en ligne"
+msgstr "Bidhaa mtandaoni"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Paiements acceptés"
+msgstr "Malipo yanayokubaliwa"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Livraison"
+msgstr "Usafirishaji"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "LivBNB dans"
+msgstr "LivBNB katika"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "LivBNB dans tout Kinshasa, suivie en direct"
+msgstr "LivBNB kote Kinshasa, ufuatiliaji wa moja kwa moja"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Retrait en boutique"
+msgstr "Kuchukua dukani"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Oui : commandez en ligne, payez et retirez sur place"
+msgstr "Ndiyo: agiza mtandaoni, lipa na uchukue dukani"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Non : livraison seulement"
+msgstr "Hapana: usafirishaji tu"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Retours"
+msgstr "Kurudisha"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "après l’achat, article non porté et avec son ticket"
+msgstr "baada ya kununua, bidhaa haijavaliwa na ikiwa na risiti"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Pas de retour, sauf article défectueux"
+msgstr "Hakuna kurudisha, isipokuwa bidhaa yenye kasoro"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Prix"
+msgstr "Bei"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Prix nets, sans TVA"
+msgstr "Bei halisi, bila VAT"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Appeler"
+msgstr "Piga simu"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "WhatsApp"
+msgstr ""
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Poser une question"
+msgstr "Uliza swali"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Voir la boutique ·"
+msgstr "Tazama duka ·"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Emplacement indiqué par la boutique."
+msgstr "Mahali palipoonyeshwa na duka."
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Emplacement approximatif : centre de la commune."
+msgstr "Mahali takriban: katikati ya wilaya."
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "%(avg)s sur 5 ·"
+msgstr "%(avg)s kati ya 5 ·"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "%(commune)s, Kinshasa"
+msgstr "%(commune)s, Kinshasa"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Livraison dans tout Kinshasa · Mobile Money sécurisé par pawaPay"
+msgstr "Usafirishaji kote Kinshasa · Mobile Money salama kwa pawaPay"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Liens utiles"
+msgstr "Viungo muhimu"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Mon compte"
+msgstr "Akaunti yangu"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Suivre une commande"
+msgstr "Fuatilia agizo"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vendre sur BNB"
+msgstr "Uza kwenye BNB"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Espace boutique"
+msgstr "Eneo la duka"
+
+#: bnb/templates/bnb/market/base.html
+msgid "LivBNB"
+msgstr ""
+
+#: bnb/templates/bnb/market/base.html
+msgid "Accueil Boutique nde Biso"
+msgstr "Mwanzo wa Boutique nde Biso"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Le marché des boutiques de Kinshasa"
+msgstr "Soko la maduka ya Kinshasa"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rayon"
+msgstr "Idara"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Tous les rayons"
+msgstr "Idara zote"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Robe wax, ciment, frigo, téléphone…"
+msgstr "Gauni la wax, saruji, friji, simu…"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rechercher un article"
+msgstr "Tafuta bidhaa"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rechercher"
+msgstr "Tafuta"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Ouvrir le panier"
+msgstr "Fungua kikapu"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Panier"
+msgstr "Kikapu"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rayons et catégories"
+msgstr "Idara na makundi"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Tout le Market"
+msgstr "Soko lote"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Le marché des boutiques de Kinshasa. Paiements Mobile Money par pawaPay : BNB garde l’argent jusqu’à la livraison, puis le verse à la boutique."
+msgstr "Soko la maduka ya Kinshasa. Malipo ya Mobile Money kwa pawaPay: BNB inahifadhi pesa hadi usafirishaji, kisha inalipa duka."
+
+#: bnb/templates/bnb/market/base.html
+msgid "Acheter"
+msgstr "Nunua"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Mon compte client"
+msgstr "Akaunti yangu ya mteja"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vos données personnelles"
+msgstr "Data zako binafsi"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Conditions de vente"
+msgstr "Masharti ya mauzo"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vendre"
+msgstr "Uza"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Créer ma boutique"
+msgstr "Fungua duka langu"
+
+#: bnb/templates/bnb/market/base.html
+msgid "LivBNB Tracker (livreurs)"
+msgstr "LivBNB Tracker (wasafirishaji)"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Conditions des vendeurs"
+msgstr "Masharti ya wauzaji"
+
+#: bnb/templates/bnb/market/base.html
+msgid "BNB"
+msgstr ""
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Panier · Boutique nde Biso"
+msgstr "Kikapu · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Votre panier"
+msgstr "Kikapu chako"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Quantité"
+msgstr "Idadi"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Retirer"
+msgstr "Ondoa"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Total"
+msgstr "Jumla"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Une commande par boutique. Payé en Mobile Money, l’argent est gardé par BNB jusqu’à la livraison."
+msgstr "Agizo moja kwa kila duka. Ukilipa kwa Mobile Money, pesa inahifadhiwa na BNB hadi usafirishaji."
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Commander"
+msgstr "Agiza"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Continuer mes achats"
+msgstr "Endelea kununua"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Votre panier est vide."
+msgstr "Kikapu chako ni tupu."
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Voir les articles"
+msgstr "Tazama bidhaa"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Stock disponible : %(qty)s"
+msgstr "Akiba iliyopo: %(qty)s"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Sous-total %(name)s"
+msgstr "Jumla ndogo %(name)s"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Market · Boutique nde Biso"
+msgstr ""
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Filtres"
+msgstr "Vichujio"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Catégorie"
+msgstr "Kundi"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Toutes"
+msgstr "Zote"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Marque"
+msgstr "Chapa"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "État"
+msgstr "Hali"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Neuf ou d’occasion"
+msgstr "Mpya au iliyotumika"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Version ou capacité"
+msgstr "Toleo au uwezo"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Taille ou format"
+msgstr "Saizi au muundo"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Commune de la boutique"
+msgstr "Wilaya ya duka"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Tout Kinshasa"
+msgstr "Kinshasa yote"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix maximum ($)"
+msgstr "Bei ya juu kabisa ($)"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Trier"
+msgstr "Panga"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Les plus récents"
+msgstr "Mpya zaidi"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix croissant"
+msgstr "Bei ya chini kwanza"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix décroissant"
+msgstr "Bei ya juu kwanza"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Appliquer"
+msgstr "Tumia"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Effacer"
+msgstr "Futa"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Tous les articles"
+msgstr "Bidhaa zote"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Pages"
+msgstr "Kurasa"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page précédente"
+msgstr "Ukurasa uliopita"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page suivante"
+msgstr "Ukurasa unaofuata"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Aucun article ne correspond. Essayez une autre recherche ou effacez les filtres."
+msgstr "Hakuna bidhaa inayolingana. Jaribu utafutaji mwingine au futa vichujio."
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page %(number)s sur %(num_pages)s"
+msgstr "Ukurasa %(number)s kati ya %(num_pages)s"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Commande · Boutique nde Biso"
+msgstr "Agizo · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Votre commande"
+msgstr "Agizo lako"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Choisissez une adresse enregistrée ou écrivez-en une nouvelle."
+msgstr "Chagua anwani iliyohifadhiwa au andika mpya."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Adresse enregistrée"
+msgstr "Anwani iliyohifadhiwa"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Connectez-vous à votre compte client"
+msgstr "Ingia kwenye akaunti yako ya mteja"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "pour retrouver vos adresses et l’historique de vos commandes. Ce n’est pas obligatoire."
+msgstr "ili kupata anwani zako na historia ya maagizo. Si lazima."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Votre nom"
+msgstr "Jina lako"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Commune"
+msgstr "Wilaya"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Adresse de livraison"
+msgstr "Anwani ya kufikishia"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Avenue, numéro, repère"
+msgstr "Barabara, namba, alama"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Indiquer ma position exacte au livreur"
+msgstr "Mwonyeshe msafirishaji mahali halisi nilipo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "(facultatif)"
+msgstr "(si lazima)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Sans position, le livreur est guidé vers votre commune et vous appelle. Avec votre position, il arrive à votre porte."
+msgstr "Bila mahali, msafirishaji anaelekezwa wilayani kwako na anakupigia. Ukionyesha mahali, anafika mlangoni kwako."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Utiliser ma position"
+msgstr "Tumia mahali nilipo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Ne pas partager"
+msgstr "Usishiriki"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Position enregistrée."
+msgstr "Mahali pamehifadhiwa."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Touchez « Utiliser ma position » ou placez le repère sur la carte."
+msgstr "Gusa « Tumia mahali nilipo » au weka alama kwenye ramani."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Paiement"
+msgstr "Malipo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Vous validez le paiement sur votre téléphone (code PIN). BNB garde l’argent jusqu’à la livraison ; sans livraison, vous êtes remboursé."
+msgstr "Unathibitisha malipo kwenye simu yako (PIN). BNB inahifadhi pesa hadi usafirishaji; usipofikishiwa, unarudishiwa pesa."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "En espèces, au livreur"
+msgstr "Pesa taslimu, kwa msafirishaji"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Vous passez prendre la commande en boutique"
+msgstr "Unakuja kuchukua agizo dukani"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Code promo (facultatif)"
+msgstr "Nambari ya punguzo (si lazima)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "SOLDES20"
+msgstr ""
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Enregistrer cette adresse dans mon compte"
+msgstr "Hifadhi anwani hii kwenye akaunti yangu"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Opérateur Mobile Money"
+msgstr "Mtandao wa Mobile Money"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Numéro qui paie (si différent)"
+msgstr "Namba inayolipa (kama ni tofauti)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "km par la route)"
+msgstr "km kwa barabara)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "+ livraison"
+msgstr "+ usafirishaji"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "J’accepte les"
+msgstr "Nakubali"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "conditions générales de vente"
+msgstr "masharti ya jumla ya mauzo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "et la"
+msgstr "na"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "politique de confidentialité"
+msgstr "sera ya faragha"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Confirmer la commande"
+msgstr "Thibitisha agizo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Les prix et le stock sont vérifiés par BNB au moment de la commande."
+msgstr "Bei na akiba zinakaguliwa na BNB wakati wa kuagiza."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Connecté à votre compte client (%(phone_display)s)."
+msgstr "Umeingia kwenye akaunti yako ya mteja (%(phone_display)s)."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Livraison depuis %(name)s (≈"
+msgstr "Usafirishaji kutoka %(name)s (≈"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "articles %(total)s"
+msgstr "bidhaa %(total)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mon compte · Boutique nde Biso"
+msgstr "Akaunti yangu · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Connecté avec le"
+msgstr "Umeingia kwa"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Se déconnecter"
+msgstr "Toka"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Suivre, donner mon avis"
+msgstr "Fuatilia, toa maoni"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Racheter"
+msgstr "Nunua tena"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucune commande avec ce numéro pour le moment."
+msgstr "Bado hakuna agizo kwa namba hii."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Voir le Market"
+msgstr "Tazama Soko"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Touchez « Ajouter aux favoris » sur un article pour le retrouver ici."
+msgstr "Gusa « Ongeza kwenye vipendwa » kwenye bidhaa ili kuipata hapa."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Points de fidélité"
+msgstr "Pointi za uaminifu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Pas encore de points. Donnez votre numéro en caisse dans les boutiques qui ont la fidélité."
+msgstr "Bado hakuna pointi. Toa namba yako kwenye kaunta katika maduka yenye mpango wa uaminifu."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Avoirs"
+msgstr "Vocha"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucun avoir."
+msgstr "Hakuna vocha."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Achats à crédit"
+msgstr "Manunuzi kwa mkopo"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Soldé"
+msgstr "Imelipwa yote"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Appareil"
+msgstr "Kifaa"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "N° de série"
+msgstr "Namba ya mfululizo"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Garanti jusqu’au"
+msgstr "Dhamana hadi"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Les garanties de vos appareils électroniques apparaissent ici après l’achat."
+msgstr "Dhamana za vifaa vyako vya elektroniki zinaonekana hapa baada ya kununua."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mes adresses"
+msgstr "Anwani zangu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Supprimer"
+msgstr "Futa"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucune adresse enregistrée."
+msgstr "Hakuna anwani iliyohifadhiwa."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Ajouter une adresse"
+msgstr "Ongeza anwani"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Nom"
+msgstr "Jina"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Ajouter"
+msgstr "Ongeza"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Profil"
+msgstr "Wasifu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "E-mail (facultatif)"
+msgstr "Barua pepe (si lazima)"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "J’accepte de recevoir les offres des boutiques par SMS ou WhatsApp"
+msgstr "Nakubali kupokea matoleo ya maduka kwa SMS au WhatsApp"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Sans cette case, vous ne recevez que les messages liés à vos commandes."
+msgstr "Bila kisanduku hiki, unapokea tu ujumbe kuhusu maagizo yako."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mes données"
+msgstr "Data zangu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Téléchargez tout ce que BNB sait de vous (compte, adresses, commandes, garanties, fidélité, crédits, avis)."
+msgstr "Pakua kila kitu BNB inachojua kukuhusu (akaunti, anwani, maagizo, dhamana, uaminifu, mikopo, maoni)."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Télécharger mes données"
+msgstr "Pakua data zangu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Supprimer mon compte"
+msgstr "Futa akaunti yangu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Vos adresses, favoris et préférences sont effacés. Vos commandes restent chez les boutiques pour leur comptabilité, sans lien avec un compte."
+msgstr "Anwani, vipendwa na mapendeleo yako yanafutwa. Maagizo yako yanabaki kwa maduka kwa ajili ya hesabu zao, bila kuunganishwa na akaunti."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Écrivez SUPPRIMER"
+msgstr "Andika SUPPRIMER"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Écrivez SUPPRIMER pour confirmer"
+msgstr "Andika SUPPRIMER kuthibitisha"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Comment BNB protège vos données"
+msgstr "Jinsi BNB inavyolinda data zako"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Bonjour %(name)s"
+msgstr "Habari %(name)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "%(points)s points"
+msgstr "pointi %(points)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "%(name)s · jusqu’au %(expires)s"
+msgstr "%(name)s · hadi %(expires)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "À payer avant le %(due)s"
+msgstr "Lipa kabla ya %(due)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Terminée le %(end)s"
+msgstr "Iliisha tarehe %(end)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Choix fait le %(marketing_at)s."
+msgstr "Uchaguzi ulifanywa tarehe %(marketing_at)s."
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Code de connexion · Boutique nde Biso"
+msgstr "Nambari ya kuingia · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Retour au Market"
+msgstr "Rudi Sokoni"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Besoin d’aide ?"
+msgstr "Unahitaji msaada?"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Compte client"
+msgstr "Akaunti ya mteja"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Saisissez"
+msgstr "Weka"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "le code"
+msgstr "nambari"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Code à 6 chiffres"
+msgstr "Nambari ya tarakimu 6"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Me connecter"
+msgstr "Niingize"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Changer de numéro ou recevoir un nouveau code"
+msgstr "Badilisha namba au pokea nambari mpya"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Envoyé au %(phone)s. Il expire dans 10 minutes."
+msgstr "Imetumwa kwa %(phone)s. Inaisha baada ya dakika 10."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Retrouvez"
+msgstr "Pata"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "vos achats"
+msgstr "manunuzi yako"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Commandes, adresses, favoris, points de fidélité et garanties, sur tous vos téléphones. Pas de mot de passe : un code arrive par SMS ou WhatsApp."
+msgstr "Maagizo, anwani, vipendwa, pointi za uaminifu na dhamana, kwenye simu zako zote. Hakuna nenosiri: nambari inakuja kwa SMS au WhatsApp."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Recevoir mon code"
+msgstr "Pokea nambari yangu"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Commander reste possible sans compte."
+msgstr "Bado unaweza kuagiza bila akaunti."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Les comptes clients ouvrent dès que l’envoi de SMS ou WhatsApp est branché. En attendant, suivez vos commandes avec votre numéro :"
+msgstr "Akaunti za wateja zinafunguliwa mara tu utumaji wa SMS au WhatsApp unapounganishwa. Kwa sasa, fuatilia maagizo yako kwa namba yako:"
+
+#: bnb/templates/bnb/market/home.html
+msgid "à Kinshasa"
+msgstr "mjini Kinshasa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Achetez en confiance dans les boutiques de Kin."
+msgstr "Nunua kwa uhakika katika maduka ya Kin."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Mode, quincaillerie et électro :"
+msgstr "Mitindo, vifaa vya ujenzi na elektroniki:"
+
+#: bnb/templates/bnb/market/home.html
+msgid "chez des commerçants contrôlés par BNB. Payé en Mobile Money par pawaPay, votre argent est gardé par BNB jusqu’à la livraison."
+msgstr "kutoka kwa wafanyabiashara waliokaguliwa na BNB. Ukilipa kwa Mobile Money kupitia pawaPay, pesa yako inahifadhiwa na BNB hadi usafirishaji."
+
+#: bnb/templates/bnb/market/home.html
+msgid "articles en ligne"
+msgstr "bidhaa mtandaoni"
+
+#: bnb/templates/bnb/market/home.html
+msgid "établissements"
+msgstr "maduka"
+
+#: bnb/templates/bnb/market/home.html
+msgid "À la une"
+msgstr "Zinazovuma"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Vos garanties sur BNB"
+msgstr "Dhamana zako kwenye BNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Boutiques vérifiées"
+msgstr "Maduka yaliyothibitishwa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Trois contrôles BNB avant la mise en ligne"
+msgstr "Ukaguzi mara tatu wa BNB kabla ya kuwekwa mtandaoni"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Paiement protégé"
+msgstr "Malipo yaliyolindwa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Mobile Money par pawaPay, gardé jusqu’à la livraison"
+msgstr "Mobile Money kwa pawaPay, inahifadhiwa hadi usafirishaji"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Remboursement garanti"
+msgstr "Kurudishiwa pesa kumehakikishwa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Réclamation fondée : BNB vous rembourse sur votre Mobile Money"
+msgstr "Malalamiko ya haki: BNB inakurudishia pesa kwenye Mobile Money yako"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Livreurs LivBNB"
+msgstr "Wasafirishaji wa LivBNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Suivez votre livreur jusqu’à votre porte"
+msgstr "Fuatilia msafirishaji wako hadi mlangoni"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Acheter par rayon"
+msgstr "Nunua kwa idara"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market."
+msgstr "Kila duka linakaguliwa na BNB kabla ya kuonekana Sokoni."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Établissements"
+msgstr "Maduka"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Établissement vérifié par BNB"
+msgstr "Duka limethibitishwa na BNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Sponsorisé"
+msgstr "Linadhaminiwa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Boutiques et articles mis en avant par BNB."
+msgstr "Maduka na bidhaa zinazotangazwa na BNB."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Nouveautés"
+msgstr "Mpya"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Voir tous les articles"
+msgstr "Tazama bidhaa zote"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Tout le rayon %(name)s"
+msgstr "Idara yote ya %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Market"
+msgstr ""
+
+#: bnb/templates/bnb/market/product.html
+msgid "dès"
+msgstr "kuanzia"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Prix de gros :"
+msgstr "Bei ya jumla:"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Format"
+msgstr "Muundo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Version et couleur"
+msgstr "Toleo na rangi"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Taille et couleur"
+msgstr "Saizi na rangi"
+
+#: bnb/templates/bnb/market/product.html
+msgid "rupture"
+msgstr "imeisha"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Ajouter au panier"
+msgstr "Weka kwenye kikapu"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Dans vos favoris"
+msgstr "Kwenye vipendwa vyako"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Ajouter aux favoris"
+msgstr "Ongeza kwenye vipendwa"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Détails de l’article"
+msgstr "Maelezo ya bidhaa"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Référence"
+msgstr "Rejea"
+
+#: bnb/templates/bnb/market/product.html
+msgid "· tissu wax"
+msgstr "· kitambaa cha wax"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Marque et modèle"
+msgstr "Chapa na modeli"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Formats"
+msgstr "Miundo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Versions"
+msgstr "Matoleo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Tailles"
+msgstr "Saizi"
+
+#: bnb/templates/bnb/market/product.html
+msgid "disponibles"
+msgstr "zinapatikana"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Couleurs disponibles"
+msgstr "Rangi zinazopatikana"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Disponibilité"
+msgstr "Upatikanaji"
+
+#: bnb/templates/bnb/market/product.html
+msgid "pièce"
+msgstr "kipande"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Rupture de stock : demandez le prochain arrivage à la boutique"
+msgstr "Imeisha: uliza duka lini mzigo ujao unafika"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie"
+msgstr "Dhamana"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", numéro de série noté à la vente"
+msgstr ", namba ya mfululizo imeandikwa wakati wa kuuza"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Pas de garantie annoncée"
+msgstr "Hakuna dhamana iliyotangazwa"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article encombrant : livreur LivBNB en voiture"
+msgstr "Bidhaa kubwa: msafirishaji wa LivBNB kwa gari"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livreur LivBNB, suivi en direct"
+msgstr "Msafirishaji wa LivBNB, ufuatiliaji wa moja kwa moja"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", ou retrait en boutique"
+msgstr ", au kuchukua dukani"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Retour"
+msgstr "Kurudisha"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Sous"
+msgstr "Ndani ya"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", avec le ticket"
+msgstr ", pamoja na risiti"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article défectueux seulement"
+msgstr "Bidhaa yenye kasoro tu"
+
+#: bnb/templates/bnb/market/product.html
+msgid "En ligne depuis le"
+msgstr "Mtandaoni tangu"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Caractéristiques"
+msgstr "Sifa"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Le numéro de série de votre appareil est noté à la vente. En cas de panne, la boutique le répare ou l’échange ; gardez votre numéro de commande."
+msgstr "Namba ya mfululizo ya kifaa chako inaandikwa wakati wa kuuza. Kikiharibika, duka linakitengeneza au kukibadilisha; hifadhi namba ya agizo lako."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Paiement gardé jusqu’à la livraison"
+msgstr "Malipo yanahifadhiwa hadi usafirishaji"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livraison LivBNB en voiture"
+msgstr "Usafirishaji wa LivBNB kwa gari"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article encombrant : la livraison est confiée à un livreur en voiture, suivi en direct jusqu’à votre porte."
+msgstr "Bidhaa kubwa: usafirishaji unafanywa na msafirishaji mwenye gari, unafuatiliwa moja kwa moja hadi mlangoni kwako."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livraison LivBNB"
+msgstr "Usafirishaji wa LivBNB"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Un livreur proche de vous, suivi en direct jusqu’à votre porte."
+msgstr "Msafirishaji aliye karibu nawe, unamfuatilia moja kwa moja hadi mlangoni kwako."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Avis des clients"
+msgstr "Maoni ya wateja"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Pas encore d’avis sur cet article. Seuls les clients livrés peuvent en donner un, depuis le suivi de leur commande."
+msgstr "Bado hakuna maoni kuhusu bidhaa hii. Wateja waliofikishiwa tu ndio wanaweza kutoa maoni, kutoka ufuatiliaji wa agizo lao."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Une question sur cet article ?"
+msgstr "Una swali kuhusu bidhaa hii?"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Votre question"
+msgstr "Swali lako"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Existe-t-il en bleu ? Livrez-vous à Kintambo ?"
+msgstr "Inapatikana kwa rangi ya bluu? Mnafikisha Kintambo?"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Envoyer la question"
+msgstr "Tuma swali"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Signaler cet article à BNB"
+msgstr "Ripoti bidhaa hii kwa BNB"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Motif"
+msgstr "Sababu"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Précisions (facultatif)"
+msgstr "Maelezo zaidi (si lazima)"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Envoyer le signalement"
+msgstr "Tuma ripoti"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(avg)s sur 5 · %(nrev)s avis vérifié%(nrev2)s"
+msgstr "%(avg)s kati ya 5 · maoni %(nrev)s yaliyothibitishwa"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie %(warranty_months)s mois"
+msgstr "Dhamana ya miezi %(warranty_months)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "· par %(unit)s"
+msgstr "· kwa %(unit)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Promotion : %(label)s"
+msgstr "Ofa: %(label)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "dès %(gros_min)s %(unit)s"
+msgstr "kuanzia %(gros_min)s %(unit)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(qty)s en stock"
+msgstr "%(qty)s zipo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "En stock · %(stock)s"
+msgstr "Zipo · %(stock)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(warranty_months)s mois chez %(name)s"
+msgstr "Miezi %(warranty_months)s kwa %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie %(warranty_months)s mois chez %(name)s"
+msgstr "Dhamana ya miezi %(warranty_months)s kwa %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Avec Mobile Money, BNB garde votre argent jusqu’à la livraison et vous rembourse si elle n’a pas lieu. Sans livraison sous %(escrow_days)s jours, il vous est rendu."
+msgstr "Ukilipa kwa Mobile Money, BNB inahifadhi pesa yako hadi usafirishaji na inakurudishia usipofikishiwa. Bila usafirishaji ndani ya siku %(escrow_days)s, unarudishiwa."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Achat vérifié · %(created)s"
+msgstr "Ununuzi uliothibitishwa · %(created)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Réponse de %(name)s :"
+msgstr "Jibu la %(name)s:"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(name)s vous répond par SMS ou WhatsApp. Retrouvez la réponse dans « Suivre une commande »."
+msgstr "%(name)s anakujibu kwa SMS au WhatsApp. Pata jibu kwenye « Fuatilia agizo »."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Autres articles chez %(name)s"
+msgstr "Bidhaa nyingine kwa %(name)s"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Articles"
+msgstr "Bidhaa"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Cette boutique n’a pas encore d’article en ligne."
+msgstr "Duka hili bado halina bidhaa mtandaoni."
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Derniers avis"
+msgstr "Maoni ya karibuni"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Réponse de la boutique :"
+msgstr "Jibu la duka:"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "%(name)s · Boutique nde Biso"
+msgstr "%(name)s · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Validez le paiement sur votre téléphone"
+msgstr "Thibitisha malipo kwenye simu yako"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Une demande de paiement est arrivée sur ce téléphone : tapez votre code PIN Mobile Money pour l’accepter. Si rien n’arrive, composez le menu de votre opérateur et ouvrez « Paiements en attente »."
+msgstr "Ombi la malipo limefika kwenye simu hii: weka PIN yako ya Mobile Money kulikubali. Lisipofika, piga menyu ya mtandao wako na ufungue « Malipo yanayosubiri »."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Le paiement n’a pas abouti"
+msgstr "Malipo hayakufaulu"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Merci, votre commande est envoyée."
+msgstr "Asante, agizo lako limetumwa."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Paiement reçu : un livreur LivBNB proche de vous est en train d’être désigné."
+msgstr "Malipo yamepokelewa: msafirishaji wa LivBNB aliye karibu nawe anachaguliwa."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "La boutique confirme votre commande, puis un livreur LivBNB vous l’apporte."
+msgstr "Duka linathibitisha agizo lako, kisha msafirishaji wa LivBNB anakuletea."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Revenir au panier"
+msgstr "Rudi kwenye kikapu"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Suivre ma commande"
+msgstr "Fuatilia agizo langu"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "à payer avec %(provider_name)s au %(phone_masked)s."
+msgstr "kulipa kwa %(provider_name)s kwa namba %(phone_masked)s."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "%(failure)s. Votre commande est annulée et rien n’a été prélevé. Vous pouvez la refaire."
+msgstr "%(failure)s. Agizo lako limefutwa na hakuna kilichokatwa. Unaweza kuagiza tena."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Suivre une commande · Boutique nde Biso"
+msgstr "Fuatilia agizo · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Nous avons envoyé un code à 6 chiffres au"
+msgstr "Tumetuma nambari ya tarakimu 6 kwa"
+
+#: bnb/templates/bnb/market/track.html
+msgid "par SMS ou WhatsApp."
+msgstr "kwa SMS au WhatsApp."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Code reçu"
+msgstr "Nambari iliyopokelewa"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Voir mes commandes"
+msgstr "Tazama maagizo yangu"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Renvoyer un code"
+msgstr "Tuma nambari mpya"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Changer de numéro"
+msgstr "Badilisha namba"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Paiement en attente"
+msgstr "Malipo yanasubiri"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Remboursée"
+msgstr "Imerudishwa"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Réclamation non retenue."
+msgstr "Malalamiko hayakukubaliwa."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Votre note"
+msgstr "Alama yako"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Commentaire (facultatif)"
+msgstr "Maoni (si lazima)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Ponctualité, politesse, état du colis…"
+msgstr "Kufika kwa wakati, adabu, hali ya kifurushi…"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Envoyer ma note"
+msgstr "Tuma alama yangu"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Votre avis (facultatif)"
+msgstr "Maoni yako (si lazima)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Qualité, livraison, accueil…"
+msgstr "Ubora, usafirishaji, mapokezi…"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Publier mon avis"
+msgstr "Chapisha maoni yangu"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Signaler un problème avec cette commande"
+msgstr "Ripoti tatizo la agizo hili"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Le support BNB examine votre réclamation"
+msgstr "Huduma ya BNB inachunguza malalamiko yako"
+
+#: bnb/templates/bnb/market/track.html
+msgid ". Si elle est fondée, BNB vous rembourse sur votre Mobile Money."
+msgstr ". Yakiwa ya haki, BNB inakurudishia pesa kwenye Mobile Money yako."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Expliquez en quelques mots"
+msgstr "Eleza kwa maneno machache"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Envoyer la réclamation"
+msgstr "Tuma malalamiko"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Aucune commande trouvée pour ce numéro."
+msgstr "Hakuna agizo lililopatikana kwa namba hii."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Vos questions aux boutiques"
+msgstr "Maswali yako kwa maduka"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Vos points de fidélité"
+msgstr "Pointi zako za uaminifu"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Donnez votre numéro à la caisse pour gagner et utiliser vos points."
+msgstr "Toa namba yako kwenye kaunta ili kupata na kutumia pointi zako."
+
+#: bnb/templates/bnb/market/track.html
+msgid "(dont livraison %(delivery_fee)s)"
+msgstr "(pamoja na usafirishaji %(delivery_fee)s)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "jusqu’au %(end)s"
+msgstr "hadi %(end)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "terminée le %(end)s"
+msgstr "iliisha tarehe %(end)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "En cas de panne, rapportez l’appareil chez %(name)s avec le numéro de commande."
+msgstr "Kikiharibika, rudisha kifaa kwa %(name)s pamoja na namba ya agizo."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Réclamation : %(reason)s"
+msgstr "Malalamiko: %(reason)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "En cours d’examen par le support BNB depuis le %(created)s."
+msgstr "Inachunguzwa na huduma ya BNB tangu %(created)s."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Remboursé : %(refund)s par Mobile Money."
+msgstr "Umerudishiwa: %(refund)s kwa Mobile Money."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Noter le livreur %(name)s"
+msgstr "Mpe alama msafirishaji %(name)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Donner mon avis sur %(name)s"
+msgstr "Toa maoni kuhusu %(name)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "(possible jusqu’à %(dispute_days)s jours après la livraison)"
+msgstr "(inawezekana hadi siku %(dispute_days)s baada ya usafirishaji)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "%(disc)s de réduction en caisse"
+msgstr "punguzo la %(disc)s kwenye kaunta"
+
+#: bnb/templates/bnb/market/track.html
+msgid "encore %(left)s points avant %(ly_val)s"
+msgstr "bado pointi %(left)s kabla ya %(ly_val)s"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Rupture de stock"
+msgstr "Imeisha"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Bientôt de retour"
+msgstr "Itarudi hivi karibuni"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Gros :"
+msgstr "Jumla:"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "par %(unit)s"
+msgstr "kwa %(unit)s"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "dès %(gros_min)s"
+msgstr "kuanzia %(gros_min)s"
+
+#: bnb/templates/bnb/partials/langue.html
+msgid "Langue"
+msgstr "Lugha"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· position GPS du livreur en direct"
+msgstr "· mahali pa GPS ya msafirishaji moja kwa moja"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· position du livreur pas encore disponible"
+msgstr "· mahali pa msafirishaji bado hapajapatikana"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Votre"
+msgstr "Nambari yako ya"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "code de remise"
+msgstr "kukabidhi"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "vous a été envoyé par SMS : donnez-le au livreur seulement quand vous avez le colis en main."
+msgstr "imetumwa kwako kwa SMS: mpe msafirishaji tu ukiwa na kifurushi mkononi."
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "J’ai reçu ma commande"
+msgstr "Nimepokea agizo langu"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Renvoyer le code"
+msgstr "Tuma nambari tena"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Vers vous : %(eta)s"
+msgstr "Hadi kwako: %(eta)s"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· dernière position GPS à %(seen)s"
+msgstr "· mahali pa mwisho pa GPS saa %(seen)s"
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Article"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Variante"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Envoyé"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Reçu"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "· écart de"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "signalé"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Corrigez une quantité si le colis est incomplet : l’écart est noté et le reste n’entre pas en stock."
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Réceptionner"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Annuler le transfert"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Reçu le %(received_at)s"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "par %(received_by)s"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Tant qu’il n’est pas réceptionné, l’annulation remet le stock dans %(name)s."
+msgstr ""
+
+#: bnb/notify.py
+msgid "commande {num} reçue par {shop} ({total}). Suivez-la ici :"
+msgstr "agizo {num} limepokelewa na {shop} ({total}). Lifuatilie hapa:"
+
+#: bnb/notify.py
+msgid "{shop} a confirmé votre commande {num}."
+msgstr "{shop} imethibitisha agizo lako {num}."
+
+#: bnb/notify.py
+msgid "Un livreur LivBNB va être désigné."
+msgstr "Msafirishaji wa LivBNB anachaguliwa."
+
+#: bnb/notify.py
+msgid "votre commande {num} chez {shop} est annulée."
+msgstr "agizo lako {num} kwa {shop} limefutwa."
+
+#: bnb/notify.py
+msgid "Votre paiement Mobile Money vous est remboursé par pawaPay."
+msgstr "Malipo yako ya Mobile Money yanarudishwa na pawaPay."
+
+#: bnb/notify.py
+msgid "votre livreur {name} ({phone}) a votre colis {num} et arrive. Suivez-le en direct :"
+msgstr "msafirishaji wako {name} ({phone}) ana kifurushi chako {num} na anakuja. Mfuatilie moja kwa moja:"
+
+#: bnb/notify.py
+msgid "commande {num} livrée. Merci ! Donnez votre avis sur {shop} :"
+msgstr "agizo {num} limefikishwa. Asante! Toa maoni kuhusu {shop}:"
+
+#: bnb/notify.py
+msgid "le paiement de votre commande {num} n’a pas abouti ({why}). La commande est annulée ; vous pouvez la refaire."
+msgstr "malipo ya agizo lako {num} hayakufaulu ({why}). Agizo limefutwa; unaweza kuagiza tena."
+
+#: bnb/notify.py
+msgid "{amount} remboursés sur votre Mobile Money pour la commande {num}."
+msgstr "{amount} zimerudishwa kwenye Mobile Money yako kwa agizo {num}."
+
+#: bnb/delivery.py
+msgid "Vous ne pouvez noter que le livreur de votre propre commande livrée."
+msgstr "Unaweza tu kumpa alama msafirishaji wa agizo lako lililofikishwa."
+
+#: bnb/delivery.py
+msgid "Vous avez déjà noté ce livreur."
+msgstr "Tayari umempa alama msafirishaji huyu."
+
+#: bnb/delivery.py
+msgid "Choisissez une note de 1 à 5 étoiles."
+msgstr "Chagua alama kutoka nyota 1 hadi 5."
+
+#: bnb/delivery.py
+msgid "BNB : code de remise de votre commande {num} : {code}. Donnez-le au livreur seulement quand vous avez le colis en main."
+msgstr "BNB: nambari ya kukabidhi ya agizo lako {num}: {code}. Mpe msafirishaji tu ukiwa na kifurushi mkononi."
+
+#: bnb/delivery.py
+msgid "Trop de codes faux : le client doit demander un nouveau code dans « Suivre une commande », ou appelez le support."
+msgstr "Nambari zisizo sahihi nyingi mno: mteja aombe nambari mpya kwenye « Fuatilia agizo », au mpigie huduma kwa wateja."
+
+#: bnb/delivery.py
+msgid "Code de remise incorrect : demandez au client le code reçu par SMS."
+msgstr "Nambari ya kukabidhi si sahihi: muulize mteja nambari aliyopokea kwa SMS."
+
+#: bnb/geo.py
+msgid "moins d’une minute"
+msgstr "chini ya dakika moja"
+
+#: bnb/geo.py
+msgid "≈ {n} min"
+msgstr "≈ dakika {n}"
+
+#: bnb/geo.py
+msgid "Le livreur"
+msgstr "Msafirishaji"
+
+#: bnb/geo.py
+msgid "Vous êtes à la boutique {shop} : attendez la confirmation de la commande"
+msgstr "Uko dukani {shop}: subiri agizo lithibitishwe"
+
+#: bnb/geo.py
+msgid "Vous êtes à la boutique {shop} : prenez le colis"
+msgstr "Uko dukani {shop}: chukua kifurushi"
+
+#: bnb/geo.py
+msgid "Direction la boutique {shop}"
+msgstr "Unaelekea dukani {shop}"
+
+#: bnb/geo.py
+msgid "Vous êtes arrivé : demandez le code de remise au client"
+msgstr "Umefika: muombe mteja nambari ya kukabidhi"
+
+#: bnb/geo.py
+msgid "En route vers le client à {commune}"
+msgstr "Njiani kwenda kwa mteja huko {commune}"
+
+#: bnb/geo.py
+msgid "Le client a confirmé la réception : validez la livraison avec son code"
+msgstr "Mteja amethibitisha kupokea: thibitisha usafirishaji kwa nambari yake"
+
+#: bnb/geo.py
+msgid "Livraison validée : BNB a confirmé la transaction"
+msgstr "Usafirishaji umethibitishwa: BNB imethibitisha muamala"
+
+#: bnb/geo.py
+msgid "Recherche d’un livreur proche de vous…"
+msgstr "Tunatafuta msafirishaji aliye karibu nawe…"
+
+#: bnb/geo.py
+msgid "{name} est à la boutique {shop}"
+msgstr "{name} yuko dukani {shop}"
+
+#: bnb/geo.py
+msgid "{name} se rend à la boutique {shop}"
+msgstr "{name} anaelekea dukani {shop}"
+
+#: bnb/geo.py
+msgid "{name} est arrivé à destination"
+msgstr "{name} amefika"
+
+#: bnb/geo.py
+msgid "{name} est en route vers vous"
+msgstr "{name} yuko njiani kuja kwako"
+
+#: bnb/geo.py
+msgid "Vous avez confirmé la réception. Le livreur valide la livraison."
+msgstr "Umethibitisha kupokea. Msafirishaji anathibitisha usafirishaji."
+
+#: bnb/geo.py
+msgid "Aucun livreur en voiture disponible pour le moment (article encombrant)"
+msgstr "Hakuna msafirishaji mwenye gari kwa sasa (bidhaa kubwa)"
+
+#: bnb/geo.py
+msgid "Aucun livreur disponible pour le moment"
+msgstr "Hakuna msafirishaji kwa sasa"
+
+#: bnb/services.py
+msgid "Indiquez votre nom et un numéro de téléphone valide."
+msgstr "Andika jina lako na namba sahihi ya simu."
+
+#: bnb/services.py
+msgid "Choisissez votre commune."
+msgstr "Chagua wilaya yako."
+
+#: bnb/services.py
+msgid "Choisissez un moyen de paiement."
+msgstr "Chagua njia ya kulipa."
+
+#: bnb/services.py
+msgid "Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse."
+msgstr "Andika anwani ya kufikishia: msafirishaji wa LivBNB atakuja kwenye anwani hii."
+
+#: bnb/services.py
+msgid "Le paiement Mobile Money n’est pas encore ouvert : choisissez le paiement à la livraison ou en boutique."
+msgstr "Malipo ya Mobile Money bado hayajafunguliwa: chagua kulipa wakati wa kupokea au dukani."
+
+#: bnb/services.py
+msgid "Choisissez votre opérateur Mobile Money."
+msgstr "Chagua mtandao wako wa Mobile Money."
+
+#: bnb/services.py
+msgid "Un article de votre panier n’est plus disponible."
+msgstr "Bidhaa moja kwenye kikapu chako haipatikani tena."
+
+#: bnb/services.py
+msgid "{name} n’accepte plus de commandes pour le moment."
+msgstr "{name} haipokei maagizo kwa sasa."
+
+#: bnb/services.py
+msgid "{name} n’accepte pas ce moyen de paiement."
+msgstr "{name} haikubali njia hii ya kulipa."
+
+#: bnb/services.py
+msgid "{name} ne livre pas à {commune}."
+msgstr "{name} haifikishi {commune}."
+
+#: bnb/services.py
+msgid "{name} accepte seulement Mobile Money pour le moment."
+msgstr "{name} inakubali Mobile Money tu kwa sasa."
+
+#: bnb/services.py
+msgid "Stock insuffisant : {name} ({label})."
+msgstr "Akiba haitoshi: {name} ({label})."
+
+#: bnb/services.py
+msgid "Code promo « {upper} » inconnu pour les boutiques de ce panier."
+msgstr "Nambari ya punguzo « {upper} » haijulikani kwa maduka ya kikapu hiki."
+
+#: bnb/services.py
+msgid "Le livreur n’a pas encore pris votre colis."
+msgstr "Msafirishaji bado hajachukua kifurushi chako."
+
+#: bnb/services.py
+msgid "Cette mission n’est pas en cours de livraison."
+msgstr "Kazi hii haiko katika usafirishaji."
+
+#: bnb/services.py
+msgid "Confirmez que vous avez encaissé {amount_due_} en espèces."
+msgstr "Thibitisha kwamba umekusanya {amount_due_} pesa taslimu."
+
+#: bnb/views/market.py
+msgid "Trop de messages envoyés : réessayez dans une heure."
+msgstr "Ujumbe mwingi mno umetumwa: jaribu tena baada ya saa moja."
+
+#: bnb/views/market.py
+msgid "Trop de signalements envoyés : réessayez dans une heure."
+msgstr "Ripoti nyingi mno zimetumwa: jaribu tena baada ya saa moja."
+
+#: bnb/views/market.py
+msgid "Merci : l’équipe de modération BNB va vérifier cet article."
+msgstr "Asante: timu ya udhibiti ya BNB itakagua bidhaa hii."
+
+#: bnb/views/market.py
+msgid "Cet article n’est plus disponible."
+msgstr "Bidhaa hii haipatikani tena."
+
+#: bnb/views/market.py
+msgid "Cette taille est en rupture de stock."
+msgstr "Saizi hii imeisha."
+
+#: bnb/views/market.py
+msgid "Acceptez les conditions générales de vente pour commander."
+msgstr "Kubali masharti ya jumla ya mauzo ili kuagiza."
+
+#: bnb/views/market.py
+msgid "Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code."
+msgstr "Nambari si sahihi au imeisha muda. Angalia ujumbe wa mwisho uliopokea, au omba nambari mpya."
+
+#: bnb/views/market.py
+msgid "Numéro de téléphone invalide."
+msgstr "Namba ya simu si sahihi."
+
+#: bnb/views/market.py
+msgid "Trop de codes demandés : réessayez dans une heure."
+msgstr "Nambari nyingi mno zimeombwa: jaribu tena baada ya saa moja."
+
+#: bnb/views/market.py
+msgid "Le code n’a pas pu être envoyé par SMS ou WhatsApp. Réessayez dans un instant."
+msgstr "Nambari haikuweza kutumwa kwa SMS au WhatsApp. Jaribu tena baada ya muda mfupi."
+
+#: bnb/views/market.py
+msgid "Trop d’envois : réessayez dans une heure."
+msgstr "Matumizi mengi mno: jaribu tena baada ya saa moja."
+
+#: bnb/views/market.py
+msgid "Réclamation envoyée : le support BNB l’examine et vous répond par SMS ou WhatsApp."
+msgstr "Malalamiko yametumwa: huduma ya BNB inayachunguza na itakujibu kwa SMS au WhatsApp."
+
+#: bnb/views/market.py
+msgid "Trop de demandes envoyées : réessayez dans une heure."
+msgstr "Maombi mengi mno yametumwa: jaribu tena baada ya saa moja."
+
+#: bnb/views/market.py
+msgid "Le livreur n’a pas votre colis en ce moment."
+msgstr "Msafirishaji hana kifurushi chako kwa sasa."
+
+#: bnb/views/market.py
+msgid "Nouveau code de remise envoyé par SMS. L’ancien ne marche plus."
+msgstr "Nambari mpya ya kukabidhi imetumwa kwa SMS. Ya zamani haifanyi kazi tena."
+
+#: bnb/views/market.py
+msgid "Le SMS n’a pas pu partir : réessayez dans un instant."
+msgstr "SMS haikuweza kutumwa: jaribu tena baada ya muda mfupi."
+
+#: bnb/views/market.py
+msgid "Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction."
+msgstr "Asante! Msafirishaji atathibitisha usafirishaji, kisha BNB itathibitisha muamala."
+
+#: bnb/views/market.py
+msgid "Les deux mots de passe ne correspondent pas."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Acceptez les conditions des vendeurs pour créer la boutique."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Code de vérification du téléphone incorrect ou expiré : touchez « Recevoir le code »."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Trop d’inscriptions depuis cette connexion : réessayez dans une heure."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Trop d’essais : réessayez dans 10 minutes."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Identifiant ou mot de passe incorrect."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Ce compte n’a pas accès à la Console BNB."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Vous êtes déconnecté."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Mot de passe actuel incorrect."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Le nouveau mot de passe doit contenir au moins 8 caractères."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Les deux nouveaux mots de passe ne correspondent pas."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Mot de passe changé."
+msgstr ""
+
+#: bnb/views/livbnb.py
+msgid "Numéro ou code incorrect, ou compte suspendu."
+msgstr "Namba au nambari si sahihi, au akaunti imesimamishwa."
+
+#: bnb/views/livbnb.py
+msgid "Numéro Mobile Money de vos gains enregistré."
+msgstr "Namba ya Mobile Money ya mapato yako imehifadhiwa."
+
+#: bnb/views/livbnb.py
+msgid "Mission refusée : elle passe au livreur suivant."
+msgstr "Kazi imekataliwa: inapewa msafirishaji anayefuata."
+
+#: bnb/views/livbnb.py
+msgid "Vous avez pris la main : le client suit votre trajet en direct."
+msgstr "Umechukua jukumu: mteja anafuata safari yako moja kwa moja."
+
+#: bnb/views/livbnb.py
+msgid "Livraison validée : BNB a confirmé la transaction."
+msgstr "Usafirishaji umethibitishwa: BNB imethibitisha muamala."
+
+#: bnb/views/compte.py
+msgid "Les comptes clients s’ouvrent dès que l’envoi de SMS ou WhatsApp est branché."
+msgstr "Akaunti za wateja zinafunguliwa mara tu utumaji wa SMS au WhatsApp unapounganishwa."
+
+#: bnb/views/compte.py
+msgid "Indiquez un numéro de téléphone valide."
+msgstr "Andika namba sahihi ya simu."
+
+#: bnb/views/compte.py
+msgid "Profil enregistré."
+msgstr "Wasifu umehifadhiwa."
+
+#: bnb/views/compte.py
+msgid "Adresse ajoutée."
+msgstr "Anwani imeongezwa."
+
+#: bnb/views/compte.py
+msgid "Votre compte est supprimé. Vos commandes restent chez les boutiques pour leur comptabilité."
+msgstr "Akaunti yako imefutwa. Maagizo yako yanabaki kwa maduka kwa ajili ya hesabu zao."
+
+#: bnb/views/compte.py
+msgid "Vous êtes déconnecté de votre compte client."
+msgstr "Umetoka kwenye akaunti yako ya mteja."
+
+#: bnb/views/compte.py
+msgid "Connectez-vous à votre compte pour garder vos articles favoris."
+msgstr "Ingia kwenye akaunti yako ili kuhifadhi bidhaa unazopenda."

@@ -1,12 +1,12 @@
-{% extends 'bnb/base.html' %}{% load bnb %}
-{% block title %}Code de connexion · Boutique nde Biso{% endblock %}
+{% extends 'bnb/base.html' %}{% load bnb i18n %}
+{% block title %}{% translate "Code de connexion · Boutique nde Biso" %}{% endblock %}
 {% block bodyclass %}dmv{% endblock %}
 {% block body %}
-<div class="dmpage cwpage lgpage"><header class="cwtop"><a class="dmlogo" href="{% url 'bnb:market' %}" aria-label="Retour au Market">{% logo %}<span>Boutique nde Biso</span></a><span></span><span class="dmhelp"><span>Besoin d’aide ?</span><a class="num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></span></header>
-<section class="lgwrap"><div class="cwcard lgcard"><p class="cweye">Compte client</p>
-<h1>Saisissez <em>le code</em></h1>
-<p class="cwlede">Envoyé au {{ phone }}. Il expire dans 10 minutes.</p>
-<form method="post" class="lgform">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><label class="dmf">Code à 6 chiffres<input name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus maxlength="6"></label>
-<button class="dmcta">Me connecter{% icon 'chev' %}</button></form>
-<p class="lgalt small"><a class="link" href="{% url 'bnb:compte' %}">Changer de numéro ou recevoir un nouveau code</a></p></div></section></div>
+<div class="dmpage cwpage lgpage"><header class="cwtop"><a class="dmlogo" href="{% url 'bnb:market' %}" aria-label="{% translate 'Retour au Market' %}">{% logo %}<span>{% translate "Boutique nde Biso" %}</span></a><span></span><span class="dmhelp"><span>{% translate "Besoin d’aide ?" %}</span><a class="num" href="tel:+{{ cfg.support_phone|cut:' '|cut:'+' }}">{{ cfg.support_phone }}</a></span></header>
+<section class="lgwrap"><div class="cwcard lgcard"><p class="cweye">{% translate "Compte client" %}</p>
+<h1>{% translate "Saisissez" %} <em>{% translate "le code" %}</em></h1>
+<p class="cwlede">{% blocktranslate trimmed with phone=phone %}Envoyé au {{ phone }}. Il expire dans 10 minutes.{% endblocktranslate %}</p>
+<form method="post" class="lgform">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><label class="dmf">{% translate "Code à 6 chiffres" %}<input name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus maxlength="6"></label>
+<button class="dmcta">{% translate "Me connecter" %}{% icon 'chev' %}</button></form>
+<p class="lgalt small"><a class="link" href="{% url 'bnb:compte' %}">{% translate "Changer de numéro ou recevoir un nouveau code" %}</a></p></div></section></div>
 {% endblock %}

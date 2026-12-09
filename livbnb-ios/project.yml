@@ -1,0 +1,46 @@
+# Application iPhone LivBNB (livreurs). Projet Xcode produit par XcodeGen : « xcodegen generate » sur un Mac,
+# puis ouvrir LivBNB.xcodeproj. La CI (.github/workflows/livbnb-ios.yml) construit l'application pour le simulateur ;
+# la version App Store se signe avec le compte Apple Developer de BNB (voir README.md).
+name: LivBNB
+options:
+  bundleIdPrefix: cd.bisondeboutique
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: fr
+settings:
+  base:
+    MARKETING_VERSION: "3.1.0"
+    CURRENT_PROJECT_VERSION: "5"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    INFOPLIST_KEY_CFBundleDisplayName: LivBNB
+targets:
+  LivBNB:
+    type: application
+    platform: iOS
+    sources:
+      - path: LivBNB
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cd.bisondeboutique.livbnb
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LIVBNB_SERVER: ""
+    info:
+      path: LivBNB/Info.plist
+      properties:
+        CFBundleDisplayName: LivBNB
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr, ln, sw, en]
+        LivBNBServer: $(LIVBNB_SERVER)
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [location]
+        LSApplicationQueriesSchemes: [comgooglemaps]
+        NSLocationWhenInUseUsageDescription: "LivBNB partage votre position avec le client et BNB pendant vos livraisons."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "LivBNB continue de partager votre position écran éteint quand vous êtes en ligne, pour recevoir les missions proches et guider le client."
+        NSCameraUsageDescription: "LivBNB prend la photo du colis remis au client (preuve de livraison)."
+        NSPhotoLibraryUsageDescription: "LivBNB peut joindre une photo du colis remis au client."
+        ITSAppUsesNonExemptEncryption: false

@@ -1,0 +1,12 @@
+"setup_intro" = "Application ya ba livreur ya Boutique nde Biso. Koma adresse ya serveur BNB (https://), ndenge moko na ya site.";
+"setup_ok" = "Tala mpe kobá";
+"setup_checking" = "Tozali kotala serveur…";
+"setup_failed" = "Serveur BNB ezali koyanola te na adresse oyo (%@). Tala adresse mpe connexion.";
+"setup_not_bnb" = "adresse oyo eyanolaka lokola serveur BNB te";
+"setup_https" = "Koma adresse ya serveur BNB na https:// (connexion ebatelami esengeli).";
+"setup_version" = "Version %@";
+"mission_title" = "Mission ya sika LivBNB";
+"mission_text" = "%@ · %@ → %@ (%.1f km). Yanola na kati ya miniti 3.";
+"offline" = "Serveur BNB ekomami te. Tala connexion Internet.";
+"retry" = "Meka lisusu";
+"cancel" = "Tika";

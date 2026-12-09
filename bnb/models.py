@@ -547,6 +547,7 @@ class Order(models.Model):
     pay_ref = models.CharField('Référence du paiement', max_length=60, blank=True)
     pay_state = models.CharField(max_length=10, choices=C.PAY_STATES, blank=True, default='')
     terms_version = models.CharField('Conditions de vente acceptées (version)', max_length=10, blank=True)
+    lang = models.CharField('Langue du client (SMS)', max_length=5, default='fr', blank=True)
     payment = models.ForeignKey('Payment', null=True, blank=True, on_delete=models.SET_NULL, related_name='orders')
     status = models.CharField(max_length=10, choices=C.ORDER_STATUS, default='nouvelle')
     total = money_field()

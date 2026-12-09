@@ -7,6 +7,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .. import access
@@ -187,7 +188,7 @@ def product_ask(request, pid):
     """Question d'un visiteur à la boutique sur un article."""
     p = get_object_or_404(Product.objects.select_related('shop'), pk=pid, published=True, blocked=False)
     if access.throttle(request, 'ask', limit=6):
-        messages.error(request, 'Trop de messages envoyés : réessayez dans une heure.')
+        messages.error(request, _('Trop de messages envoyés : réessayez dans une heure.'))
     else:
         try:
             m = K.ask(p.shop, p, request.POST.get('name', ''), request.POST.get('phone', ''), request.POST.get('text', ''))
@@ -202,11 +203,11 @@ def product_ask(request, pid):
 def product_report(request, pid):
     p = get_object_or_404(Product, pk=pid)
     if access.throttle(request, 'report', limit=5):
-        messages.error(request, 'Trop de signalements envoyés : réessayez dans une heure.')
+        messages.error(request, _('Trop de signalements envoyés : réessayez dans une heure.'))
     else:
         try:
             K.report_create(p, request.POST.get('reason', ''), request.POST.get('text', ''), request.POST.get('phone', ''))
-            messages.success(request, 'Merci : l’équipe de modération BNB va vérifier cet article.')
+            messages.success(request, _('Merci : l’équipe de modération BNB va vérifier cet article.'))
         except S.BnbError as e:
             messages.error(request, str(e))
     return redirect(reverse('bnb:product', args=[p.id]))
@@ -270,9 +271,9 @@ def cart(request):
         v = Variant.objects.filter(pk=vid).select_related('product__shop').first()
         if act == 'add' and v:
             if not (v.product.published and not v.product.blocked and v.product.shop.visible()):
-                messages.error(request, 'Cet article n’est plus disponible.')
+                messages.error(request, _('Cet article n’est plus disponible.'))
             elif v.qty <= 0:
-                messages.error(request, 'Cette taille est en rupture de stock.')
+                messages.error(request, _('Cette taille est en rupture de stock.'))
             else:
                 c[vid] = min(v.qty, int(c.get(vid, 0)) + max(1, q))
                 messages.success(request, f'{v.product.name} ({v.label}) ajouté au panier.')
@@ -311,8 +312,10 @@ def checkout(request):
         lines = [(int(k), int(q)) for k, q in _cart(request).items() if k.isdigit()]
         try:
             if P.get('cgv') != '1':
-                raise S.BnbError('Acceptez les conditions générales de vente pour commander.')
+                raise S.BnbError(_('Acceptez les conditions générales de vente pour commander.'))
             co['terms'] = C.TERMS_VERSION
+            from django.utils.translation import get_language
+            co['lang'] = (get_language() or 'fr')[:2]
             orders = S.place_orders(lines, co, P.get('pay', ''), P.get('op', ''), promo_code=P.get('promo', ''))
         except S.BnbError as e:
             messages.error(request, str(e))
@@ -440,17 +443,17 @@ def track(request):
         if d:
             d['tries'] = d.get('tries', 0) + 1
             cache.set(key, d, 600)
-        messages.error(request, 'Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code.')
+        messages.error(request, _('Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code.'))
         return render(request, 'bnb/market/track.html', {'phone': phone, 'ask_code': True, 'f': {}})
     phone = request.GET.get('tel') or request.session.get('track', '')
     if request.GET.get('tel'):
         # le suivi exige toujours le code reçu sur ce numéro : personne ne voit les commandes (nom, adresse) d'un autre
         if not _verified(request, phone):
             if len(phone9(phone)) < 9:
-                messages.error(request, 'Numéro de téléphone invalide.')
+                messages.error(request, _('Numéro de téléphone invalide.'))
                 return render(request, 'bnb/market/track.html', {'phone': '', 'orders': [], 'f': {}})
             if access.throttle(request, 'otp', limit=5):
-                messages.error(request, 'Trop de codes demandés : réessayez dans une heure.')
+                messages.error(request, _('Trop de codes demandés : réessayez dans une heure.'))
             else:
                 code = f'{secrets.randbelow(1000000):06d}'
                 n = notify.send(phone, f'BNB : votre code de suivi est {code}. Il expire dans 10 minutes. Ne le donnez à personne.', 'code',
@@ -458,7 +461,7 @@ def track(request):
                 if n and n.status == 'envoye':
                     cache.set(f'otp:{phone9(phone)}', {'code': code, 'tries': 0}, 600)
                 else:
-                    messages.error(request, 'Le code n’a pas pu être envoyé par SMS ou WhatsApp. Réessayez dans un instant.')
+                    messages.error(request, _('Le code n’a pas pu être envoyé par SMS ou WhatsApp. Réessayez dans un instant.'))
             return render(request, 'bnb/market/track.html', {'phone': phone, 'ask_code': True, 'f': {}})
     orders = _track_orders(phone)
     for o in orders:
@@ -481,7 +484,7 @@ def track_review(request, oid):
     o = get_object_or_404(Order.objects.select_related('shop'), pk=oid)
     phone = request.session.get('track', '')
     if access.throttle(request, 'review', limit=10):
-        messages.error(request, 'Trop d’envois : réessayez dans une heure.')
+        messages.error(request, _('Trop d’envois : réessayez dans une heure.'))
     else:
         try:
             K.review_create(o, phone, request.POST.get('stars'), request.POST.get('text', ''))
@@ -496,12 +499,12 @@ def track_dispute(request, oid):
     o = get_object_or_404(Order.objects.select_related('shop'), pk=oid)
     phone = request.session.get('track', '')
     if access.throttle(request, 'dispute', limit=5):
-        messages.error(request, 'Trop d’envois : réessayez dans une heure.')
+        messages.error(request, _('Trop d’envois : réessayez dans une heure.'))
     else:
         try:
             dsp = K.dispute_open(o, phone, request.POST.get('reason', ''), request.POST.get('text', ''))
             notify.event('dispute_open', dispute=dsp)
-            messages.success(request, 'Réclamation envoyée : le support BNB l’examine et vous répond par SMS ou WhatsApp.')
+            messages.success(request, _('Réclamation envoyée : le support BNB l’examine et vous répond par SMS ou WhatsApp.'))
         except S.BnbError as e:
             messages.error(request, str(e))
     return redirect('bnb:track')
@@ -511,7 +514,7 @@ def demo(request):
     """« Vendre sur BNB » : demande de démonstration par un commerçant."""
     if request.method == 'POST':
         if access.throttle(request, 'demo', limit=4):
-            messages.error(request, 'Trop de demandes envoyées : réessayez dans une heure.')
+            messages.error(request, _('Trop de demandes envoyées : réessayez dans une heure.'))
         else:
             try:
                 d = K.demo_create(request.POST)
@@ -556,15 +559,15 @@ def track_code(request, oid):
     if phone9(o.customer_phone) != phone9(phone) or not _verified(request, phone):
         raise Http404
     if o.liv not in ('enroute', 'recue'):
-        messages.error(request, 'Le livreur n’a pas votre colis en ce moment.')
+        messages.error(request, _('Le livreur n’a pas votre colis en ce moment.'))
     elif access.throttle(request, 'code-remise', limit=3):
-        messages.error(request, 'Trop de codes demandés : réessayez dans une heure.')
+        messages.error(request, _('Trop de codes demandés : réessayez dans une heure.'))
     else:
         n = delivery.send_handover_code(o)
         if n and n.status == 'envoye':
-            messages.success(request, 'Nouveau code de remise envoyé par SMS. L’ancien ne marche plus.')
+            messages.success(request, _('Nouveau code de remise envoyé par SMS. L’ancien ne marche plus.'))
         else:
-            messages.error(request, 'Le SMS n’a pas pu partir : réessayez dans un instant.')
+            messages.error(request, _('Le SMS n’a pas pu partir : réessayez dans un instant.'))
     return redirect('bnb:track')
 
 
@@ -576,7 +579,7 @@ def track_received(request, oid):
         raise Http404
     try:
         S.client_confirm(o)
-        messages.success(request, 'Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction.')
+        messages.success(request, _('Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction.'))
     except S.BnbError as e:
         messages.error(request, str(e))
     return redirect('bnb:track')
@@ -626,13 +629,13 @@ def register(request):
         data = {k: P.get(k, '').strip() for k in ('name', 'owner', 'phone', 'commune', 'type', 'sector', 'plan', 'desc', 'color')}
         data['pays'] = P.getlist('pays')
         if P.get('password') != P.get('password2'):
-            messages.error(request, 'Les deux mots de passe ne correspondent pas.')
+            messages.error(request, _('Les deux mots de passe ne correspondent pas.'))
         elif P.get('cgu') != '1':
-            messages.error(request, 'Acceptez les conditions des vendeurs pour créer la boutique.')
+            messages.error(request, _('Acceptez les conditions des vendeurs pour créer la boutique.'))
         elif not _phone_code_ok(data['phone'], P.get('phone_code', '')):
-            messages.error(request, 'Code de vérification du téléphone incorrect ou expiré : touchez « Recevoir le code ».')
+            messages.error(request, _('Code de vérification du téléphone incorrect ou expiré : touchez « Recevoir le code ».'))
         elif access.throttle(request, 'inscription', 12, 3600):
-            messages.error(request, 'Trop d’inscriptions depuis cette connexion : réessayez dans une heure.')
+            messages.error(request, _('Trop d’inscriptions depuis cette connexion : réessayez dans une heure.'))
         else:
             data.update(terms=C.TERMS_VERSION, phone_verified=True)  # conditions acceptées, téléphone vérifié par SMS
             try:
@@ -684,14 +687,14 @@ def login_view(request):
     if request.method == 'POST':
         key = login_key(request.POST.get('login', ''))
         if access.too_many(request, key):
-            messages.error(request, 'Trop d’essais : réessayez dans 10 minutes.')
+            messages.error(request, _('Trop d’essais : réessayez dans 10 minutes.'))
         else:
             user = authenticate(request, username=key, password=request.POST.get('password', ''))
             if not user:
                 access.failed(request, key)
-                messages.error(request, 'Identifiant ou mot de passe incorrect.')
+                messages.error(request, _('Identifiant ou mot de passe incorrect.'))
             elif space == 'console' and user.kind != 'admin':
-                messages.error(request, 'Ce compte n’a pas accès à la Console BNB.')
+                messages.error(request, _('Ce compte n’a pas accès à la Console BNB.'))
             else:
                 from . import securite
                 access.cleared(request, key)
@@ -704,7 +707,7 @@ def login_view(request):
 @require_POST
 def logout_view(request):
     logout(request)
-    messages.success(request, 'Vous êtes déconnecté.')
+    messages.success(request, _('Vous êtes déconnecté.'))
     return redirect('bnb:market')
 
 
@@ -714,16 +717,16 @@ def password_view(request):
         P = request.POST
         u = request.user
         if not u.check_password(P.get('old', '')):
-            messages.error(request, 'Mot de passe actuel incorrect.')
+            messages.error(request, _('Mot de passe actuel incorrect.'))
         elif len(P.get('new', '')) < 8:
-            messages.error(request, 'Le nouveau mot de passe doit contenir au moins 8 caractères.')
+            messages.error(request, _('Le nouveau mot de passe doit contenir au moins 8 caractères.'))
         elif P.get('new') != P.get('new2'):
-            messages.error(request, 'Les deux nouveaux mots de passe ne correspondent pas.')
+            messages.error(request, _('Les deux nouveaux mots de passe ne correspondent pas.'))
         else:
             u.set_password(P['new'])
             u.save()
             update_session_auth_hash(request, u)
-            messages.success(request, 'Mot de passe changé.')
+            messages.success(request, _('Mot de passe changé.'))
             return redirect('bnb:console' if u.kind == 'admin' else 'bnb:shop')
     return render(request, 'bnb/market/password.html', {})
 

@@ -1,0 +1,12 @@
+"setup_intro" = "Programu ya wasafirishaji wa Boutique nde Biso. Weka anwani ya seva ya BNB (https://), sawa na ile ya tovuti.";
+"setup_ok" = "Hakiki na endelea";
+"setup_checking" = "Inahakiki seva…";
+"setup_failed" = "Seva ya BNB haijibu kwenye anwani hii (%@). Hakiki anwani na mtandao.";
+"setup_not_bnb" = "anwani hii haijibu kama seva ya BNB";
+"setup_https" = "Weka anwani ya seva ya BNB kwa https:// (muunganisho salama ni lazima).";
+"setup_version" = "Toleo %@";
+"mission_title" = "Kazi mpya ya LivBNB";
+"mission_text" = "%@ · %@ → %@ (km %.1f). Jibu ndani ya dakika 3.";
+"offline" = "Seva ya BNB haipatikani. Hakiki muunganisho wa intaneti.";
+"retry" = "Jaribu tena";
+"cancel" = "Ghairi";

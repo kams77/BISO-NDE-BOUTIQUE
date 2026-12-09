@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .. import access
@@ -33,11 +34,11 @@ def page(request):
             key = f'agent:{p9}'
             a = next((x for x in Agent.objects.filter(phone__endswith=p9[-4:]) if phone9(x.phone) == p9), None) if len(p9) == 9 else None
             if access.too_many(request, key) or access.too_many(request, 'agent:*'):
-                messages.error(request, 'Trop d’essais : réessayez dans 10 minutes.')
+                messages.error(request, _('Trop d’essais : réessayez dans 10 minutes.'))
             elif not a or a.status == 'suspendu' or not a.check_code(request.POST.get('code', '')):
                 access.failed(request, key)
                 access.failed(request, 'agent:*')
-                messages.error(request, 'Numéro ou code incorrect, ou compte suspendu.')
+                messages.error(request, _('Numéro ou code incorrect, ou compte suspendu.'))
             else:
                 access.cleared(request, key)
                 request.session.cycle_key()
@@ -54,7 +55,7 @@ def page(request):
             if act == 'paynum':
                 from .. import delivery
                 delivery.set_pay_number(agent, request.POST.get('phone', ''), request.POST.get('op', ''))
-                messages.success(request, 'Numéro Mobile Money de vos gains enregistré.')
+                messages.success(request, _('Numéro Mobile Money de vos gains enregistré.'))
                 return redirect('/livbnb/?t=gains')
             if act == 'online':
                 S.agent_set_online(agent, not agent.online)
@@ -66,15 +67,15 @@ def page(request):
                     messages.success(request, f'Mission acceptée : rendez-vous à la boutique {o.shop.name}.')
                 elif act == 'refuse':
                     S.agent_refuse(agent, o)
-                    messages.success(request, 'Mission refusée : elle passe au livreur suivant.')
+                    messages.success(request, _('Mission refusée : elle passe au livreur suivant.'))
                 elif act == 'take':
                     S.agent_take(agent, o)
-                    messages.success(request, 'Vous avez pris la main : le client suit votre trajet en direct.')
+                    messages.success(request, _('Vous avez pris la main : le client suit votre trajet en direct.'))
                 elif act == 'validate':
                     P = request.POST
                     S.agent_validate(agent, o, P.get('cash') == '1', P.get('code', ''), P.get('lat'), P.get('lng'), P.get('acc'),
                                      request.FILES.get('photo'))
-                    messages.success(request, 'Livraison validée : BNB a confirmé la transaction.')
+                    messages.success(request, _('Livraison validée : BNB a confirmé la transaction.'))
         except S.BnbError as e:
             messages.error(request, str(e))
         return redirect('bnb:livbnb' + ('' if request.GET.get('t') != 'hist' else ''))

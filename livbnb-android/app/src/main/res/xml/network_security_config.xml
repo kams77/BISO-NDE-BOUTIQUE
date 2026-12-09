@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Le HTTP simple est autorisé pour les tests sur le Wi-Fi local (serveur XAMPP).
-     Une fois BNB hébergé en HTTPS, passez cleartextTrafficPermitted à false. -->
+<!-- Version finale : HTTPS obligatoire, certificats du système uniquement (aucun trafic en clair). -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

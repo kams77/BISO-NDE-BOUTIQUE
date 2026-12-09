@@ -1,0 +1,2366 @@
+# Boutique nde Biso — Lingála (produit par tools/i18n/build.py depuis tools/i18n/ln.json)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ln\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: bnb/constants.py
+msgid "Mode"
+msgstr "Bilamba (mode)"
+
+#: bnb/constants.py
+msgid "Quincaillerie"
+msgstr "Bisaleli ya botongi"
+
+#: bnb/constants.py
+msgid "Électro"
+msgstr "Électro"
+
+#: bnb/constants.py
+msgid "femme, homme, enfant, wax"
+msgstr "basi, mibali, bana, wax"
+
+#: bnb/constants.py
+msgid "matériaux, outillage, plomberie"
+msgstr "biloko ya botongi, bisaleli, robinet"
+
+#: bnb/constants.py
+msgid "électroménager, téléphones, TV, solaire"
+msgstr "biloko ya ndako, telefone, TV, solaire"
+
+#: bnb/constants.py
+msgid "Femme"
+msgstr "Basi"
+
+#: bnb/constants.py
+msgid "Homme"
+msgstr "Mibali"
+
+#: bnb/constants.py
+msgid "Enfant"
+msgstr "Bana"
+
+#: bnb/constants.py
+msgid "Chaussures"
+msgstr "Sapato"
+
+#: bnb/constants.py
+msgid "Accessoires"
+msgstr "Biloko ya kobakisa"
+
+#: bnb/constants.py
+msgid "Pagne et wax"
+msgstr "Bilamba ya liputa mpe wax"
+
+#: bnb/constants.py
+msgid "Matériaux"
+msgstr "Biloko ya botongi"
+
+#: bnb/constants.py
+msgid "Outillage"
+msgstr "Bisaleli"
+
+#: bnb/constants.py
+msgid "Plomberie"
+msgstr "Robinet mpe ba tiyo"
+
+#: bnb/constants.py
+msgid "Électricité"
+msgstr "Kurá (électricité)"
+
+#: bnb/constants.py
+msgid "Peinture"
+msgstr "Langi"
+
+#: bnb/constants.py
+msgid "Visserie"
+msgstr "Ba vis mpe ba boulon"
+
+#: bnb/constants.py
+msgid "Sécurité"
+msgstr "Bokengi"
+
+#: bnb/constants.py
+msgid "Électroménager"
+msgstr "Biloko ya ndako (électroménager)"
+
+#: bnb/constants.py
+msgid "Petit ménager"
+msgstr "Biloko mike ya ndako"
+
+#: bnb/constants.py
+msgid "TV et audio"
+msgstr "TV mpe radio"
+
+#: bnb/constants.py
+msgid "Téléphones"
+msgstr "Ba telefone"
+
+#: bnb/constants.py
+msgid "Informatique"
+msgstr "Ba ordinateur"
+
+#: bnb/constants.py
+msgid "Énergie"
+msgstr "Kurá (énergie)"
+
+#: bnb/constants.py
+msgid "Accessoires tech"
+msgstr "Biloko ya technologie"
+
+#: bnb/constants.py
+msgid "Neuf"
+msgstr "Ya sika"
+
+#: bnb/constants.py
+msgid "Reconditionné"
+msgstr "Babongisi yango"
+
+#: bnb/constants.py
+msgid "Occasion"
+msgstr "Esalelami"
+
+#: bnb/constants.py
+msgid "Mobile Money (pawaPay)"
+msgstr "Mobile Money (pawaPay)"
+
+#: bnb/constants.py
+msgid "Paiement à la livraison"
+msgstr "Kofuta na livraison"
+
+#: bnb/constants.py
+msgid "Retrait et paiement en boutique"
+msgstr "Kozwa mpe kofuta na boutique"
+
+#: bnb/constants.py
+msgid "Nouvelle"
+msgstr "Ya sika"
+
+#: bnb/constants.py
+msgid "Confirmée"
+msgstr "Endimami"
+
+#: bnb/constants.py
+msgid "Expédiée"
+msgstr "Etindami"
+
+#: bnb/constants.py
+msgid "Livrée"
+msgstr "Ekomi"
+
+#: bnb/constants.py
+msgid "Annulée"
+msgstr "Elongolami"
+
+#: bnb/constants.py
+msgid "Colis non reçu"
+msgstr "Colis ekomi te"
+
+#: bnb/constants.py
+msgid "Article non conforme"
+msgstr "Eloko ekokani te na oyo balobaki"
+
+#: bnb/constants.py
+msgid "Article endommagé"
+msgstr "Eloko ebebi"
+
+#: bnb/constants.py
+msgid "Autre"
+msgstr "Mosusu"
+
+#: bnb/constants.py
+msgid "Moto"
+msgstr "Moto"
+
+#: bnb/constants.py
+msgid "Vélo"
+msgstr "Vélo"
+
+#: bnb/constants.py
+msgid "Voiture"
+msgstr "Motuka"
+
+#: bnb/constants.py
+msgid "À pied"
+msgstr "Na makolo"
+
+#: bnb/constants.py
+msgid "article"
+msgstr "eloko"
+
+#: bnb/constants.py
+msgid "articles"
+msgstr "biloko"
+
+#: bnb/constants.py
+msgid "jour"
+msgstr "mokolo"
+
+#: bnb/constants.py
+msgid "jours"
+msgstr "mikolo"
+
+#: bnb/constants.py
+msgid "commune"
+msgstr "commune"
+
+#: bnb/constants.py
+msgid "communes"
+msgstr "ba commune"
+
+#: bnb/constants.py
+msgid "avis"
+msgstr "makanisi"
+
+#: bnb/constants.py
+msgid "commande livrée"
+msgstr "commande ekomi"
+
+#: bnb/constants.py
+msgid "commandes livrées"
+msgstr "ba commande ekomi"
+
+#: bnb/constants.py
+msgid "établissement vérifié"
+msgstr "boutique endimami"
+
+#: bnb/constants.py
+msgid "établissements vérifiés"
+msgstr "ba boutique endimami"
+
+#: bnb/constants.py
+msgid "livraison"
+msgstr "livraison"
+
+#: bnb/constants.py
+msgid "livraisons"
+msgstr "ba livraison"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Mes gains"
+msgstr "Mbongo na ngai"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "À recevoir de BNB"
+msgstr "BNB ekofuta yo"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Versé chaque lundi sur votre Mobile Money"
+msgstr "Efutamaka mokolo nyonso ya Lundi na Mobile Money na yo"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Opérateur"
+msgstr "Opérateur"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Numéro Mobile Money de vos gains"
+msgstr "Numéro Mobile Money mpo na mbongo na yo"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Enregistrer"
+msgstr "Bomba"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Espèces à remettre aux boutiques"
+msgstr "Mbongo ya liboso (cash) ya kopesa ba boutique"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Remise en retard : plus de commandes payées en espèces tant que la boutique n’a pas confirmé."
+msgstr "Ozali na retard : ba commande ya cash te tii boutique endima."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Vous livrez pour %(owner_label)s : votre boutique vous rémunère directement."
+msgstr "Ozali kosala livraison mpo na %(owner_label)s : boutique na yo nde ekofuta yo."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "Plafond : %(cap)s. Au-delà, plus de commandes payées en espèces."
+msgstr "Ndelo : %(cap)s. Soki oleki, ba commande ya cash lisusu te."
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "30 derniers jours : %(n)s livraison%(n2)s"
+msgstr "Mikolo 30 eleki : ba livraison %(n)s"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "· note %(stars)s/5 (%(rated)s avis)"
+msgstr "· note %(stars)s/5 (makanisi %(rated)s)"
+
+#: bnb/templates/bnb/livbnb/_gains.html
+msgid "· %(minutes)s min en moyenne"
+msgstr "· miniti %(minutes)s na moyenne"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Position GPS du téléphone"
+msgstr "Esika ozali na GPS ya telefone"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "GPS indisponible : activez la localisation du téléphone, sinon le client ne voit pas votre position"
+msgstr "GPS ezali te : pelisa localisation ya telefone, soki te client akomona esika ozali te"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Passez en ligne pour partager votre position."
+msgstr "Kota en ligne mpo na kolakisa esika ozali."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "En attente d’une mission"
+msgstr "Ozali kozela mission"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vous êtes hors ligne"
+msgstr "Ozali hors ligne"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Restez en ligne : BNB vous propose les livraisons dont le client est le plus proche de vous."
+msgstr "Fanda en ligne : BNB ekopesa yo ba livraison oyo client azali penepene na yo."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Passez en ligne pour recevoir des missions."
+msgstr "Kota en ligne mpo na kozwa ba mission."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Nouvelle mission"
+msgstr "Mission ya sika"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "À encaisser :"
+msgstr "Ya kozwa :"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "en espèces"
+msgstr "na cash"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Déjà payé par Mobile Money ·"
+msgstr "Bafuti kala na Mobile Money ·"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Boutique"
+msgstr "Boutique"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Client"
+msgstr "Client"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Client à"
+msgstr "Client azali na"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "de vous ·"
+msgstr "na yo ·"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Répondez vite : sans réponse, la mission passe au livreur suivant au bout de 3 minutes."
+msgstr "Yanola noki : soki oyanoli te, mission ekokende epai ya livreur mosusu nsima ya miniti 3."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Refuser"
+msgstr "Boya"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Accepter"
+msgstr "Ndima"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Délai inconnu tant que le GPS ne donne pas votre position."
+msgstr "Ntango eyebani te tii GPS elakisa esika ozali."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Itinéraire vers la boutique"
+msgstr "Nzela ya kokende na boutique"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Appeler la boutique"
+msgstr "Benga boutique"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Itinéraire vers le client"
+msgstr "Nzela ya kokende epai ya client"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "La boutique n’a pas encore confirmé la commande : attendez sa confirmation avant de prendre le colis."
+msgstr "Boutique endimi naino commande te : zela ndingisa na yango liboso ya kozwa colis."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Je prends la main pour livraison"
+msgstr "Nazwi colis mpo na livraison"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Appeler le client"
+msgstr "Benga client"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Le client a confirmé la réception."
+msgstr "Client andimi ete azwi."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Code de remise donné par le client"
+msgstr "Code ya kopesa oyo client apesi"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Photo du colis remis (facultatif)"
+msgstr "Foto ya colis opesi (soki olingi)"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Valider la livraison"
+msgstr "Ndimisa livraison"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Le client a reçu ce code par SMS quand vous avez pris le colis. Votre position GPS est enregistrée comme preuve de remise."
+msgstr "Client azwaki code oyo na SMS ntango ozwaki colis. Esika ozali na GPS ebombami lokola elembeteli ya livraison."
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "· précision ± %(acc)s m"
+msgstr "· précision ± %(acc)s m"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "dont livraison %(delivery_fee)s"
+msgstr "na kati livraison %(delivery_fee)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "%(commune)s · Tél. %(phone)s"
+msgstr "%(commune)s · Tél. %(phone)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "%(km)s km"
+msgstr "%(km)s km"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vers la boutique : %(eta)s"
+msgstr "Tii na boutique : %(eta)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "Vers le client : %(eta)s"
+msgstr "Tii epai ya client : %(eta)s"
+
+#: bnb/templates/bnb/livbnb/_mission.html
+msgid "J’ai encaissé %(amount_due)s en espèces"
+msgstr "Nazwi %(amount_due)s na cash"
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Elle se télécharge depuis le serveur BNB et s’installe en une minute."
+msgstr "Ekokita na serveur ya BNB mpe ekotiama na miniti moko."
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Cette version de l’application ne sait pas se mettre à jour seule : ouvrez cette page dans Chrome pour télécharger la nouvelle, désinstallez l’ancienne puis installez-la."
+msgstr "Version oyo ya application eyebi komibongisa yango moko te : fungola page oyo na Chrome mpo na kokitisa ya sika, longola ya kala mpe tia ya sika."
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Mettre à jour"
+msgstr "Bongisa"
+
+#: bnb/templates/bnb/livbnb/_update.html
+msgid "Nouvelle version %(name)s de l’application"
+msgstr "Version ya sika %(name)s ya application"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "LivBNB Tracker"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Boutique nde Biso"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "L’application des livreurs BNB, reliée à la plateforme."
+msgstr "Application ya ba livreur ya BNB, ekangami na plateforme."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Paiement et livraison demandée"
+msgstr "Kofuta mpe livraison esengami"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "BNB propose la mission au livreur en ligne le plus proche du client."
+msgstr "BNB epesaka mission na livreur en ligne oyo azali penepene na client."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le livreur accepte"
+msgstr "Livreur andimi"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Il se rend à la boutique, puis touche « Je prends la main pour livraison »."
+msgstr "Akei na boutique, sima abeti « Nazwi colis mpo na livraison »."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Suivi en direct"
+msgstr "Kolanda na direct"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client voit la vraie position GPS du livreur et reçoit son code de remise par SMS."
+msgstr "Client amonaka esika livreur azali na GPS mpe azwaka code ya kopesa na SMS."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Remise avec code"
+msgstr "Kopesa na code"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client donne son code au livreur, qui valide avec sa position (et une photo) : BNB confirme la transaction."
+msgstr "Client apesaka code na ye na livreur, oyo andimisaka na esika azali (mpe foto) : BNB endimisaka transaction."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Le client suit votre vraie position GPS pendant la mission : gardez la localisation du téléphone activée (application LivBNB, ou autorisation du navigateur)."
+msgstr "Client azali kolanda esika ozali na GPS ntango ya mission : tika localisation ya telefone efungwama (application LivBNB to ndingisa ya navigateur)."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Application des livreurs Boutique nde Biso"
+msgstr "Application ya ba livreur ya Boutique nde Biso"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre numéro de téléphone"
+msgstr "Numéro ya telefone na yo"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Code LivBNB"
+msgstr "Code LivBNB"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Se connecter"
+msgstr "Kota"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre code vous a été envoyé par SMS quand votre compte livreur a été créé. Code perdu : demandez-en un nouveau à BNB ou à votre boutique."
+msgstr "Batindelaki yo code na yo na SMS ntango bafungolaki compte na yo ya livreur. Obungisi code : senga ya sika epai ya BNB to boutique na yo."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Télécharger l’application Android"
+msgstr "Kitisa application Android"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "(APK)"
+msgstr ""
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Installer l’application sur ce téléphone"
+msgstr "Tia application na telefone oyo"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Application Android LivBNB&nbsp;"
+msgstr "Application Android LivBNB&nbsp;"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Changer de serveur"
+msgstr "Bongola serveur"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "En ligne"
+msgstr "En ligne"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Hors ligne"
+msgstr "Hors ligne"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Votre téléphone peut couper LivBNB écran éteint et vous faire perdre des missions."
+msgstr "Telefone na yo ekoki kokanga LivBNB ntango écran ekufi mpe okoki kozanga ba mission."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Autoriser LivBNB sans restriction de batterie"
+msgstr "Pesa LivBNB nzela esalaka na batterie ndelo te"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Mes livraisons validées"
+msgstr "Ba livraison na ngai endimami"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Aucune livraison validée pour l’instant."
+msgstr "Livraison moko te endimami naino."
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Mission"
+msgstr "Mission"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Gains"
+msgstr "Mbongo"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Historique"
+msgstr "Lisolo"
+
+#: bnb/templates/bnb/livbnb/page.html
+msgid "Quitter"
+msgstr "Bima"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Vendu par"
+msgstr "Eteki na"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Vérifiée par BNB"
+msgstr "Etalami na BNB"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Pas encore d’avis"
+msgstr "Makanisi naino te"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Adresse"
+msgstr "Adresse"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Horaires"
+msgstr "Ngonga ya kofungola"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Téléphone"
+msgstr "Telefone"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Sur BNB depuis"
+msgstr "Na BNB banda"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Articles en ligne"
+msgstr "Biloko na ligne"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Paiements acceptés"
+msgstr "Bafutaka na"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Livraison"
+msgstr "Livraison"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "LivBNB dans"
+msgstr "LivBNB na"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "LivBNB dans tout Kinshasa, suivie en direct"
+msgstr "LivBNB na Kinshasa mobimba, olandaka na direct"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Retrait en boutique"
+msgstr "Kozwa na boutique"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Oui : commandez en ligne, payez et retirez sur place"
+msgstr "Iyo : sala commande na ligne, futa mpe zwa na boutique"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Non : livraison seulement"
+msgstr "Te : livraison kaka"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Retours"
+msgstr "Kozongisa"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "après l’achat, article non porté et avec son ticket"
+msgstr "nsima ya kosomba, eloko elatami te mpe na ticket na yango"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Pas de retour, sauf article défectueux"
+msgstr "Kozongisa te, longola soki eloko ezali na défaut"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Prix"
+msgstr "Ntalo"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Prix nets, sans TVA"
+msgstr "Ntalo ya solo, TVA te"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Appeler"
+msgstr "Benga"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "WhatsApp"
+msgstr ""
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Poser une question"
+msgstr "Tuna motuna"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Voir la boutique ·"
+msgstr "Tala boutique ·"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Emplacement indiqué par la boutique."
+msgstr "Esika boutique elakisi."
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "Emplacement approximatif : centre de la commune."
+msgstr "Esika ya pene : katikati ya commune."
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "%(avg)s sur 5 ·"
+msgstr "%(avg)s na 5 ·"
+
+#: bnb/templates/bnb/market/_shop_card.html
+msgid "%(commune)s, Kinshasa"
+msgstr "%(commune)s, Kinshasa"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Livraison dans tout Kinshasa · Mobile Money sécurisé par pawaPay"
+msgstr "Livraison na Kinshasa mobimba · Mobile Money ebatelami na pawaPay"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Liens utiles"
+msgstr "Ba lien ya tina"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Mon compte"
+msgstr "Compte na ngai"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Suivre une commande"
+msgstr "Landa commande"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vendre sur BNB"
+msgstr "Teka na BNB"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Espace boutique"
+msgstr "Esika ya boutique"
+
+#: bnb/templates/bnb/market/base.html
+msgid "LivBNB"
+msgstr ""
+
+#: bnb/templates/bnb/market/base.html
+msgid "Accueil Boutique nde Biso"
+msgstr "Ebandeli ya Boutique nde Biso"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Le marché des boutiques de Kinshasa"
+msgstr "Zando ya ba boutique ya Kinshasa"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rayon"
+msgstr "Rayon"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Tous les rayons"
+msgstr "Ba rayon nyonso"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Robe wax, ciment, frigo, téléphone…"
+msgstr "Robe ya wax, sima, frigo, telefone…"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rechercher un article"
+msgstr "Luka eloko"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rechercher"
+msgstr "Luka"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Ouvrir le panier"
+msgstr "Fungola panier"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Panier"
+msgstr "Panier"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Rayons et catégories"
+msgstr "Ba rayon mpe ba catégorie"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Tout le Market"
+msgstr "Zando mobimba"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Le marché des boutiques de Kinshasa. Paiements Mobile Money par pawaPay : BNB garde l’argent jusqu’à la livraison, puis le verse à la boutique."
+msgstr "Zando ya ba boutique ya Kinshasa. Kofuta na Mobile Money na nzela ya pawaPay : BNB ebatelaka mbongo tii livraison, sima efutaka boutique."
+
+#: bnb/templates/bnb/market/base.html
+msgid "Acheter"
+msgstr "Somba"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Mon compte client"
+msgstr "Compte na ngai ya client"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vos données personnelles"
+msgstr "Ba données na yo"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Conditions de vente"
+msgstr "Mibeko ya koteka"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Vendre"
+msgstr "Teka"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Créer ma boutique"
+msgstr "Fungola boutique na ngai"
+
+#: bnb/templates/bnb/market/base.html
+msgid "LivBNB Tracker (livreurs)"
+msgstr "LivBNB Tracker (ba livreur)"
+
+#: bnb/templates/bnb/market/base.html
+msgid "Conditions des vendeurs"
+msgstr "Mibeko ya bateki"
+
+#: bnb/templates/bnb/market/base.html
+msgid "BNB"
+msgstr ""
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Panier · Boutique nde Biso"
+msgstr "Panier · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Votre panier"
+msgstr "Panier na yo"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Quantité"
+msgstr "Motango"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Retirer"
+msgstr "Longola"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Total"
+msgstr "Nyonso"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Une commande par boutique. Payé en Mobile Money, l’argent est gardé par BNB jusqu’à la livraison."
+msgstr "Commande moko mpo na boutique moko. Soki ofuti na Mobile Money, BNB ebatelaka mbongo tii livraison."
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Commander"
+msgstr "Sala commande"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Continuer mes achats"
+msgstr "Kobá kosomba"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Votre panier est vide."
+msgstr "Panier na yo ezali pamba."
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Voir les articles"
+msgstr "Tala biloko"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Stock disponible : %(qty)s"
+msgstr "Stock ezali : %(qty)s"
+
+#: bnb/templates/bnb/market/cart.html
+msgid "Sous-total %(name)s"
+msgstr "Sous-total %(name)s"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Market · Boutique nde Biso"
+msgstr ""
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Filtres"
+msgstr "Ba filtre"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Catégorie"
+msgstr "Catégorie"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Toutes"
+msgstr "Nyonso"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Marque"
+msgstr "Marque"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "État"
+msgstr "Lolenge"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Neuf ou d’occasion"
+msgstr "Ya sika to esalelami"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Version ou capacité"
+msgstr "Version to capacité"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Taille ou format"
+msgstr "Taille to format"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Commune de la boutique"
+msgstr "Commune ya boutique"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Tout Kinshasa"
+msgstr "Kinshasa mobimba"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix maximum ($)"
+msgstr "Ntalo ya likolo ($)"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Trier"
+msgstr "Tandisa"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Les plus récents"
+msgstr "Ya sika koleka"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix croissant"
+msgstr "Ntalo ya se liboso"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Prix décroissant"
+msgstr "Ntalo ya likolo liboso"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Appliquer"
+msgstr "Salela"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Effacer"
+msgstr "Longola"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Tous les articles"
+msgstr "Biloko nyonso"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Pages"
+msgstr "Ba page"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page précédente"
+msgstr "Page ya liboso"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page suivante"
+msgstr "Page oyo elandi"
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Aucun article ne correspond. Essayez une autre recherche ou effacez les filtres."
+msgstr "Eloko moko te ekokani. Meka boluki mosusu to longola ba filtre."
+
+#: bnb/templates/bnb/market/catalogue.html
+msgid "Page %(number)s sur %(num_pages)s"
+msgstr "Page %(number)s na %(num_pages)s"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Commande · Boutique nde Biso"
+msgstr "Commande · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Votre commande"
+msgstr "Commande na yo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Choisissez une adresse enregistrée ou écrivez-en une nouvelle."
+msgstr "Pona adresse obombaki to koma ya sika."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Adresse enregistrée"
+msgstr "Adresse ebombami"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Connectez-vous à votre compte client"
+msgstr "Kota na compte na yo ya client"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "pour retrouver vos adresses et l’historique de vos commandes. Ce n’est pas obligatoire."
+msgstr "mpo na kozwa ba adresse na yo mpe lisolo ya ba commande. Ezali na makambo te."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Votre nom"
+msgstr "Kombo na yo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Commune"
+msgstr "Commune"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Adresse de livraison"
+msgstr "Adresse ya livraison"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Avenue, numéro, repère"
+msgstr "Balabala, numéro, elembo"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Indiquer ma position exacte au livreur"
+msgstr "Lakisa livreur esika ozali penza"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "(facultatif)"
+msgstr "(soki olingi)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Sans position, le livreur est guidé vers votre commune et vous appelle. Avec votre position, il arrive à votre porte."
+msgstr "Soki olakisi esika te, livreur akolandela commune na yo mpe akobenga yo. Soki olakisi, akoya tii na porte na yo."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Utiliser ma position"
+msgstr "Salela esika nazali"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Ne pas partager"
+msgstr "Kolakisa te"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Position enregistrée."
+msgstr "Esika ebombami."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Touchez « Utiliser ma position » ou placez le repère sur la carte."
+msgstr "Beta « Salela esika nazali » to tia elembo na carte."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Paiement"
+msgstr "Kofuta"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Vous validez le paiement sur votre téléphone (code PIN). BNB garde l’argent jusqu’à la livraison ; sans livraison, vous êtes remboursé."
+msgstr "Ondimisaka kofuta na telefone na yo (code PIN). BNB ebatelaka mbongo tii livraison ; soki livraison esalemi te, bazongiselaka yo."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "En espèces, au livreur"
+msgstr "Na cash, epai ya livreur"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Vous passez prendre la commande en boutique"
+msgstr "Okoya kozwa commande na boutique"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Code promo (facultatif)"
+msgstr "Code promo (soki olingi)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "SOLDES20"
+msgstr ""
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Enregistrer cette adresse dans mon compte"
+msgstr "Bomba adresse oyo na compte na ngai"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Opérateur Mobile Money"
+msgstr "Opérateur Mobile Money"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Numéro qui paie (si différent)"
+msgstr "Numéro oyo ekofuta (soki ekeseni)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "km par la route)"
+msgstr "km na nzela)"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "+ livraison"
+msgstr "+ livraison"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "J’accepte les"
+msgstr "Nandimi"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "conditions générales de vente"
+msgstr "mibeko ya koteka"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "et la"
+msgstr "mpe"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "politique de confidentialité"
+msgstr "politique ya sekele"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Confirmer la commande"
+msgstr "Ndimisa commande"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Les prix et le stock sont vérifiés par BNB au moment de la commande."
+msgstr "BNB etalaka ntalo mpe stock ntango ya commande."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Connecté à votre compte client (%(phone_display)s)."
+msgstr "Okoti na compte na yo ya client (%(phone_display)s)."
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "Livraison depuis %(name)s (≈"
+msgstr "Livraison kobanda %(name)s (≈"
+
+#: bnb/templates/bnb/market/checkout.html
+msgid "articles %(total)s"
+msgstr "biloko %(total)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mon compte · Boutique nde Biso"
+msgstr "Compte na ngai · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Connecté avec le"
+msgstr "Okoti na"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Se déconnecter"
+msgstr "Bima"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Suivre, donner mon avis"
+msgstr "Landa, pesa likanisi"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Racheter"
+msgstr "Somba lisusu"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucune commande avec ce numéro pour le moment."
+msgstr "Commande moko te na numéro oyo naino."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Voir le Market"
+msgstr "Tala Zando"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Touchez « Ajouter aux favoris » sur un article pour le retrouver ici."
+msgstr "Beta « Bakisa na ba favori » na eloko mpo na kozwa yango awa."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Points de fidélité"
+msgstr "Ba point ya fidélité"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Pas encore de points. Donnez votre numéro en caisse dans les boutiques qui ont la fidélité."
+msgstr "Ba point naino te. Pesa numéro na yo na caisse na ba boutique oyo ezali na fidélité."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Avoirs"
+msgstr "Ba avoir"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucun avoir."
+msgstr "Avoir moko te."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Achats à crédit"
+msgstr "Kosomba na niongo"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Soldé"
+msgstr "Efutami nyonso"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Appareil"
+msgstr "Appareil"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "N° de série"
+msgstr "N° ya série"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Garanti jusqu’au"
+msgstr "Garantie tii"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Les garanties de vos appareils électroniques apparaissent ici après l’achat."
+msgstr "Ba garantie ya ba appareil na yo ekomonana awa nsima ya kosomba."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mes adresses"
+msgstr "Ba adresse na ngai"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Supprimer"
+msgstr "Longola"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Aucune adresse enregistrée."
+msgstr "Adresse moko te ebombami."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Ajouter une adresse"
+msgstr "Bakisa adresse"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Nom"
+msgstr "Kombo"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Ajouter"
+msgstr "Bakisa"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Profil"
+msgstr "Profil"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "E-mail (facultatif)"
+msgstr "E-mail (soki olingi)"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "J’accepte de recevoir les offres des boutiques par SMS ou WhatsApp"
+msgstr "Nandimi kozwa ba offre ya ba boutique na SMS to WhatsApp"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Sans cette case, vous ne recevez que les messages liés à vos commandes."
+msgstr "Soki okangi te, okozwa kaka ba message ya ba commande na yo."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Mes données"
+msgstr "Ba données na ngai"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Téléchargez tout ce que BNB sait de vous (compte, adresses, commandes, garanties, fidélité, crédits, avis)."
+msgstr "Kitisa nyonso oyo BNB eyebi na yo (compte, ba adresse, ba commande, ba garantie, fidélité, niongo, makanisi)."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Télécharger mes données"
+msgstr "Kitisa ba données na ngai"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Supprimer mon compte"
+msgstr "Longola compte na ngai"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Vos adresses, favoris et préférences sont effacés. Vos commandes restent chez les boutiques pour leur comptabilité, sans lien avec un compte."
+msgstr "Ba adresse, ba favori mpe ba choix na yo ekolongwa. Ba commande na yo etikalaka na ba boutique mpo na comptabilité, kozanga compte."
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Écrivez SUPPRIMER"
+msgstr "Koma SUPPRIMER"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Écrivez SUPPRIMER pour confirmer"
+msgstr "Koma SUPPRIMER mpo na kondimisa"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Comment BNB protège vos données"
+msgstr "Ndenge BNB ebatelaka ba données na yo"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Bonjour %(name)s"
+msgstr "Mbote %(name)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "%(points)s points"
+msgstr "Ba point %(points)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "%(name)s · jusqu’au %(expires)s"
+msgstr "%(name)s · tii %(expires)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "À payer avant le %(due)s"
+msgstr "Ya kofuta liboso ya %(due)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Terminée le %(end)s"
+msgstr "Esilaki na %(end)s"
+
+#: bnb/templates/bnb/market/compte.html
+msgid "Choix fait le %(marketing_at)s."
+msgstr "Choix esalemaki na %(marketing_at)s."
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Code de connexion · Boutique nde Biso"
+msgstr "Code ya kokota · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Retour au Market"
+msgstr "Zonga na Zando"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Besoin d’aide ?"
+msgstr "Osengi lisalisi ?"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Compte client"
+msgstr "Compte ya client"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Saisissez"
+msgstr "Koma"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "le code"
+msgstr "code"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Code à 6 chiffres"
+msgstr "Code ya chiffres 6"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Me connecter"
+msgstr "Kotisa ngai"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Changer de numéro ou recevoir un nouveau code"
+msgstr "Bongola numéro to zwa code ya sika"
+
+#: bnb/templates/bnb/market/compte_code.html
+msgid "Envoyé au %(phone)s. Il expire dans 10 minutes."
+msgstr "Etindami na %(phone)s. Ekosila nsima ya miniti 10."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Retrouvez"
+msgstr "Zwa lisusu"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "vos achats"
+msgstr "ba bosombi na yo"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Commandes, adresses, favoris, points de fidélité et garanties, sur tous vos téléphones. Pas de mot de passe : un code arrive par SMS ou WhatsApp."
+msgstr "Ba commande, ba adresse, ba favori, ba point ya fidélité mpe ba garantie, na ba telefone na yo nyonso. Mot de passe te : code eyaka na SMS to WhatsApp."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Recevoir mon code"
+msgstr "Zwa code na ngai"
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Commander reste possible sans compte."
+msgstr "Okoki kosala commande ata compte ezali te."
+
+#: bnb/templates/bnb/market/compte_login.html
+msgid "Les comptes clients ouvrent dès que l’envoi de SMS ou WhatsApp est branché. En attendant, suivez vos commandes avec votre numéro :"
+msgstr "Ba compte ya client ekofungwama soki kotinda SMS to WhatsApp ebandi. Sikoyo, landa ba commande na yo na numéro na yo :"
+
+#: bnb/templates/bnb/market/home.html
+msgid "à Kinshasa"
+msgstr "na Kinshasa"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Achetez en confiance dans les boutiques de Kin."
+msgstr "Somba na kimia na ba boutique ya Kin."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Mode, quincaillerie et électro :"
+msgstr "Bilamba, bisaleli ya botongi mpe électro :"
+
+#: bnb/templates/bnb/market/home.html
+msgid "chez des commerçants contrôlés par BNB. Payé en Mobile Money par pawaPay, votre argent est gardé par BNB jusqu’à la livraison."
+msgstr "epai ya ba mosombisi oyo BNB etali. Soki ofuti na Mobile Money na pawaPay, BNB ebatelaka mbongo na yo tii livraison."
+
+#: bnb/templates/bnb/market/home.html
+msgid "articles en ligne"
+msgstr "biloko na ligne"
+
+#: bnb/templates/bnb/market/home.html
+msgid "établissements"
+msgstr "ba boutique"
+
+#: bnb/templates/bnb/market/home.html
+msgid "À la une"
+msgstr "Na liboso"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Vos garanties sur BNB"
+msgstr "Ba garantie na yo na BNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Boutiques vérifiées"
+msgstr "Ba boutique etalami"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Trois contrôles BNB avant la mise en ligne"
+msgstr "BNB etalaka mbala misato liboso ya kotia na ligne"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Paiement protégé"
+msgstr "Kofuta ebatelami"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Mobile Money par pawaPay, gardé jusqu’à la livraison"
+msgstr "Mobile Money na pawaPay, ebatelami tii livraison"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Remboursement garanti"
+msgstr "Kozongisa mbongo ezali solo"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Réclamation fondée : BNB vous rembourse sur votre Mobile Money"
+msgstr "Likambo ya solo : BNB ezongiselaka yo mbongo na Mobile Money na yo"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Livreurs LivBNB"
+msgstr "Ba livreur LivBNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Suivez votre livreur jusqu’à votre porte"
+msgstr "Landa livreur na yo tii na porte na yo"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Acheter par rayon"
+msgstr "Somba na rayon"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market."
+msgstr "BNB etalaka boutique nyonso liboso ya komonana na Zando."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Établissements"
+msgstr "Ba boutique"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Établissement vérifié par BNB"
+msgstr "Boutique etalami na BNB"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Sponsorisé"
+msgstr "Sponsorisé"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Boutiques et articles mis en avant par BNB."
+msgstr "Ba boutique mpe biloko oyo BNB etie na liboso."
+
+#: bnb/templates/bnb/market/home.html
+msgid "Nouveautés"
+msgstr "Ya sika"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Voir tous les articles"
+msgstr "Tala biloko nyonso"
+
+#: bnb/templates/bnb/market/home.html
+msgid "Tout le rayon %(name)s"
+msgstr "Rayon mobimba %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Market"
+msgstr ""
+
+#: bnb/templates/bnb/market/product.html
+msgid "dès"
+msgstr "kobanda"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Prix de gros :"
+msgstr "Ntalo ya gros :"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Format"
+msgstr "Format"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Version et couleur"
+msgstr "Version mpe langi"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Taille et couleur"
+msgstr "Taille mpe langi"
+
+#: bnb/templates/bnb/market/product.html
+msgid "rupture"
+msgstr "esili"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Ajouter au panier"
+msgstr "Tia na panier"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Dans vos favoris"
+msgstr "Na ba favori na yo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Ajouter aux favoris"
+msgstr "Bakisa na ba favori"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Détails de l’article"
+msgstr "Makambo ya eloko"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Référence"
+msgstr "Référence"
+
+#: bnb/templates/bnb/market/product.html
+msgid "· tissu wax"
+msgstr "· elamba ya wax"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Marque et modèle"
+msgstr "Marque mpe modèle"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Formats"
+msgstr "Ba format"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Versions"
+msgstr "Ba version"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Tailles"
+msgstr "Ba taille"
+
+#: bnb/templates/bnb/market/product.html
+msgid "disponibles"
+msgstr "ezali"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Couleurs disponibles"
+msgstr "Ba langi ezali"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Disponibilité"
+msgstr "Ezali"
+
+#: bnb/templates/bnb/market/product.html
+msgid "pièce"
+msgstr "eteni"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Rupture de stock : demandez le prochain arrivage à la boutique"
+msgstr "Esili : tuna boutique ntango nini ekoya lisusu"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie"
+msgstr "Garantie"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", numéro de série noté à la vente"
+msgstr ", numéro ya série ekomami ntango ya koteka"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Pas de garantie annoncée"
+msgstr "Garantie te"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article encombrant : livreur LivBNB en voiture"
+msgstr "Eloko monene : livreur LivBNB na motuka"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livreur LivBNB, suivi en direct"
+msgstr "Livreur LivBNB, olandaka na direct"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", ou retrait en boutique"
+msgstr ", to kozwa na boutique"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Retour"
+msgstr "Kozongisa"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Sous"
+msgstr "Na kati ya"
+
+#: bnb/templates/bnb/market/product.html
+msgid ", avec le ticket"
+msgstr ", na ticket"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article défectueux seulement"
+msgstr "Kaka eloko ezali na défaut"
+
+#: bnb/templates/bnb/market/product.html
+msgid "En ligne depuis le"
+msgstr "Na ligne banda"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Caractéristiques"
+msgstr "Makambo ya tekiniki"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Le numéro de série de votre appareil est noté à la vente. En cas de panne, la boutique le répare ou l’échange ; gardez votre numéro de commande."
+msgstr "Numéro ya série ya appareil na yo ekomamaka ntango ya koteka. Soki ebebi, boutique ebongisaka yango to ebongolaka yango ; bomba numéro ya commande na yo."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Paiement gardé jusqu’à la livraison"
+msgstr "Mbongo ebatelami tii livraison"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livraison LivBNB en voiture"
+msgstr "Livraison LivBNB na motuka"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Article encombrant : la livraison est confiée à un livreur en voiture, suivi en direct jusqu’à votre porte."
+msgstr "Eloko monene : livraison epesami na livreur na motuka, olandaka ye na direct tii na porte na yo."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Livraison LivBNB"
+msgstr "Livraison LivBNB"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Un livreur proche de vous, suivi en direct jusqu’à votre porte."
+msgstr "Livreur oyo azali penepene na yo, olandaka ye na direct tii na porte na yo."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Avis des clients"
+msgstr "Makanisi ya ba client"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Pas encore d’avis sur cet article. Seuls les clients livrés peuvent en donner un, depuis le suivi de leur commande."
+msgstr "Likanisi naino te na eloko oyo. Kaka ba client oyo bazwi commande nde bakoki kopesa likanisi, na suivi ya commande na bango."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Une question sur cet article ?"
+msgstr "Motuna na eloko oyo ?"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Votre question"
+msgstr "Motuna na yo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Existe-t-il en bleu ? Livrez-vous à Kintambo ?"
+msgstr "Ezali na langi bleu ? Bosalaka livraison na Kintambo ?"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Envoyer la question"
+msgstr "Tinda motuna"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Signaler cet article à BNB"
+msgstr "Yebisa BNB likambo na eloko oyo"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Motif"
+msgstr "Ntina"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Précisions (facultatif)"
+msgstr "Ba détails (soki olingi)"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Envoyer le signalement"
+msgstr "Tinda"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(avg)s sur 5 · %(nrev)s avis vérifié%(nrev2)s"
+msgstr "%(avg)s na 5 · makanisi %(nrev)s etalami"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie %(warranty_months)s mois"
+msgstr "Garantie ya sanza %(warranty_months)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "· par %(unit)s"
+msgstr "· na %(unit)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Promotion : %(label)s"
+msgstr "Promotion : %(label)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "dès %(gros_min)s %(unit)s"
+msgstr "kobanda %(gros_min)s %(unit)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(qty)s en stock"
+msgstr "%(qty)s ezali na stock"
+
+#: bnb/templates/bnb/market/product.html
+msgid "En stock · %(stock)s"
+msgstr "Ezali na stock · %(stock)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(warranty_months)s mois chez %(name)s"
+msgstr "Sanza %(warranty_months)s epai ya %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Garantie %(warranty_months)s mois chez %(name)s"
+msgstr "Garantie ya sanza %(warranty_months)s epai ya %(name)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Avec Mobile Money, BNB garde votre argent jusqu’à la livraison et vous rembourse si elle n’a pas lieu. Sans livraison sous %(escrow_days)s jours, il vous est rendu."
+msgstr "Na Mobile Money, BNB ebatelaka mbongo na yo tii livraison mpe ezongiselaka yo soki esalemi te. Soki livraison esalemi te na mikolo %(escrow_days)s, bazongiselaka yo."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Achat vérifié · %(created)s"
+msgstr "Bosombi etalami · %(created)s"
+
+#: bnb/templates/bnb/market/product.html
+msgid "Réponse de %(name)s :"
+msgstr "Eyano ya %(name)s :"
+
+#: bnb/templates/bnb/market/product.html
+msgid "%(name)s vous répond par SMS ou WhatsApp. Retrouvez la réponse dans « Suivre une commande »."
+msgstr "%(name)s akoyanola yo na SMS to WhatsApp. Zwa eyano na « Landa commande »."
+
+#: bnb/templates/bnb/market/product.html
+msgid "Autres articles chez %(name)s"
+msgstr "Biloko mosusu epai ya %(name)s"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Articles"
+msgstr "Biloko"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Cette boutique n’a pas encore d’article en ligne."
+msgstr "Boutique oyo ezali naino na eloko na ligne te."
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Derniers avis"
+msgstr "Makanisi ya suka"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "Réponse de la boutique :"
+msgstr "Eyano ya boutique :"
+
+#: bnb/templates/bnb/market/shop.html
+msgid "%(name)s · Boutique nde Biso"
+msgstr "%(name)s · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Validez le paiement sur votre téléphone"
+msgstr "Ndimisa kofuta na telefone na yo"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Une demande de paiement est arrivée sur ce téléphone : tapez votre code PIN Mobile Money pour l’accepter. Si rien n’arrive, composez le menu de votre opérateur et ouvrez « Paiements en attente »."
+msgstr "Bosenga ya kofuta ekomi na telefone oyo : koma code PIN ya Mobile Money mpo na kondima. Soki eloko ekomi te, benga menu ya opérateur na yo mpe fungola « Ba paiement oyo ezali kozela »."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Le paiement n’a pas abouti"
+msgstr "Kofuta elongi te"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Merci, votre commande est envoyée."
+msgstr "Matondi, commande na yo etindami."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Paiement reçu : un livreur LivBNB proche de vous est en train d’être désigné."
+msgstr "Mbongo ekomi : tozali kopona livreur LivBNB oyo azali penepene na yo."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "La boutique confirme votre commande, puis un livreur LivBNB vous l’apporte."
+msgstr "Boutique ekondimisa commande na yo, sima livreur LivBNB akomemela yo yango."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Revenir au panier"
+msgstr "Zonga na panier"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "Suivre ma commande"
+msgstr "Landa commande na ngai"
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "à payer avec %(provider_name)s au %(phone_masked)s."
+msgstr "ya kofuta na %(provider_name)s na %(phone_masked)s."
+
+#: bnb/templates/bnb/market/thanks.html
+msgid "%(failure)s. Votre commande est annulée et rien n’a été prélevé. Vous pouvez la refaire."
+msgstr "%(failure)s. Commande na yo elongolami mpe eloko moko te elongwe. Okoki kosala yango lisusu."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Suivre une commande · Boutique nde Biso"
+msgstr "Landa commande · Boutique nde Biso"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Nous avons envoyé un code à 6 chiffres au"
+msgstr "Totindeli yo code ya chiffres 6 na"
+
+#: bnb/templates/bnb/market/track.html
+msgid "par SMS ou WhatsApp."
+msgstr "na SMS to WhatsApp."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Code reçu"
+msgstr "Code ozwi"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Voir mes commandes"
+msgstr "Tala ba commande na ngai"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Renvoyer un code"
+msgstr "Tinda code mosusu"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Changer de numéro"
+msgstr "Bongola numéro"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Paiement en attente"
+msgstr "Kofuta ezali kozela"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Remboursée"
+msgstr "Bazongisi mbongo"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Réclamation non retenue."
+msgstr "Likambo endimami te."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Votre note"
+msgstr "Note na yo"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Commentaire (facultatif)"
+msgstr "Likanisi (soki olingi)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Ponctualité, politesse, état du colis…"
+msgstr "Koya na ntango, limemya, lolenge ya colis…"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Envoyer ma note"
+msgstr "Tinda note na ngai"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Votre avis (facultatif)"
+msgstr "Likanisi na yo (soki olingi)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Qualité, livraison, accueil…"
+msgstr "Kitoko ya eloko, livraison, boyambi…"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Publier mon avis"
+msgstr "Tia likanisi na ngai"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Signaler un problème avec cette commande"
+msgstr "Yebisa likambo na commande oyo"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Le support BNB examine votre réclamation"
+msgstr "Lisalisi ya BNB ezali kotala likambo na yo"
+
+#: bnb/templates/bnb/market/track.html
+msgid ". Si elle est fondée, BNB vous rembourse sur votre Mobile Money."
+msgstr ". Soki ezali solo, BNB ekozongisela yo mbongo na Mobile Money na yo."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Expliquez en quelques mots"
+msgstr "Limbola na maloba moke"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Envoyer la réclamation"
+msgstr "Tinda likambo"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Aucune commande trouvée pour ce numéro."
+msgstr "Commande moko te emonani na numéro oyo."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Vos questions aux boutiques"
+msgstr "Mituna na yo epai ya ba boutique"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Vos points de fidélité"
+msgstr "Ba point na yo ya fidélité"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Donnez votre numéro à la caisse pour gagner et utiliser vos points."
+msgstr "Pesa numéro na yo na caisse mpo na kozwa mpe kosalela ba point na yo."
+
+#: bnb/templates/bnb/market/track.html
+msgid "(dont livraison %(delivery_fee)s)"
+msgstr "(na kati livraison %(delivery_fee)s)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "jusqu’au %(end)s"
+msgstr "tii %(end)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "terminée le %(end)s"
+msgstr "esilaki na %(end)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "En cas de panne, rapportez l’appareil chez %(name)s avec le numéro de commande."
+msgstr "Soki ebebi, zongisa appareil epai ya %(name)s na numéro ya commande."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Réclamation : %(reason)s"
+msgstr "Likambo : %(reason)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "En cours d’examen par le support BNB depuis le %(created)s."
+msgstr "Lisalisi ya BNB ezali kotala yango banda %(created)s."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Remboursé : %(refund)s par Mobile Money."
+msgstr "Bazongisi : %(refund)s na Mobile Money."
+
+#: bnb/templates/bnb/market/track.html
+msgid "Noter le livreur %(name)s"
+msgstr "Pesa note na livreur %(name)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "Donner mon avis sur %(name)s"
+msgstr "Pesa likanisi na %(name)s"
+
+#: bnb/templates/bnb/market/track.html
+msgid "(possible jusqu’à %(dispute_days)s jours après la livraison)"
+msgstr "(ekoki tii mikolo %(dispute_days)s nsima ya livraison)"
+
+#: bnb/templates/bnb/market/track.html
+msgid "%(disc)s de réduction en caisse"
+msgstr "%(disc)s ya réduction na caisse"
+
+#: bnb/templates/bnb/market/track.html
+msgid "encore %(left)s points avant %(ly_val)s"
+msgstr "etikali ba point %(left)s liboso ya %(ly_val)s"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Rupture de stock"
+msgstr "Esili"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Bientôt de retour"
+msgstr "Ekozonga noki"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "Gros :"
+msgstr "Gros :"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "par %(unit)s"
+msgstr "na %(unit)s"
+
+#: bnb/templates/bnb/partials/card.html
+msgid "dès %(gros_min)s"
+msgstr "kobanda %(gros_min)s"
+
+#: bnb/templates/bnb/partials/langue.html
+msgid "Langue"
+msgstr "Lokota"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· position GPS du livreur en direct"
+msgstr "· esika ya livreur na GPS na direct"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· position du livreur pas encore disponible"
+msgstr "· esika ya livreur emonani naino te"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Votre"
+msgstr "Code na yo ya"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "code de remise"
+msgstr "kopesa colis"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "vous a été envoyé par SMS : donnez-le au livreur seulement quand vous avez le colis en main."
+msgstr "etindami na SMS : pesa yango na livreur kaka soki ozwi colis na maboko na yo."
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "J’ai reçu ma commande"
+msgstr "Nazwi commande na ngai"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Renvoyer le code"
+msgstr "Tinda code lisusu"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "Vers vous : %(eta)s"
+msgstr "Tii epai na yo : %(eta)s"
+
+#: bnb/templates/bnb/partials/track_liv.html
+msgid "· dernière position GPS à %(seen)s"
+msgstr "· esika ya suka ya GPS na %(seen)s"
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Article"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Variante"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Envoyé"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Reçu"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "· écart de"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "signalé"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Corrigez une quantité si le colis est incomplet : l’écart est noté et le reste n’entre pas en stock."
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Réceptionner"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Annuler le transfert"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Reçu le %(received_at)s"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "par %(received_by)s"
+msgstr ""
+
+#: bnb/templates/bnb/partials/trcard.html
+msgid "Tant qu’il n’est pas réceptionné, l’annulation remet le stock dans %(name)s."
+msgstr ""
+
+#: bnb/notify.py
+msgid "commande {num} reçue par {shop} ({total}). Suivez-la ici :"
+msgstr "commande {num} ekomi epai ya {shop} ({total}). Landa yango awa :"
+
+#: bnb/notify.py
+msgid "{shop} a confirmé votre commande {num}."
+msgstr "{shop} endimi commande na yo {num}."
+
+#: bnb/notify.py
+msgid "Un livreur LivBNB va être désigné."
+msgstr "Tozali kopona livreur LivBNB."
+
+#: bnb/notify.py
+msgid "votre commande {num} chez {shop} est annulée."
+msgstr "commande na yo {num} epai ya {shop} elongolami."
+
+#: bnb/notify.py
+msgid "Votre paiement Mobile Money vous est remboursé par pawaPay."
+msgstr "pawaPay ekozongisela yo mbongo ya Mobile Money."
+
+#: bnb/notify.py
+msgid "votre livreur {name} ({phone}) a votre colis {num} et arrive. Suivez-le en direct :"
+msgstr "livreur na yo {name} ({phone}) azwi colis na yo {num} mpe azali koya. Landa ye na direct :"
+
+#: bnb/notify.py
+msgid "commande {num} livrée. Merci ! Donnez votre avis sur {shop} :"
+msgstr "commande {num} ekomi. Matondi ! Pesa likanisi na {shop} :"
+
+#: bnb/notify.py
+msgid "le paiement de votre commande {num} n’a pas abouti ({why}). La commande est annulée ; vous pouvez la refaire."
+msgstr "kofuta commande na yo {num} elongi te ({why}). Commande elongolami ; okoki kosala yango lisusu."
+
+#: bnb/notify.py
+msgid "{amount} remboursés sur votre Mobile Money pour la commande {num}."
+msgstr "{amount} bazongiseli yo na Mobile Money mpo na commande {num}."
+
+#: bnb/delivery.py
+msgid "Vous ne pouvez noter que le livreur de votre propre commande livrée."
+msgstr "Okoki kopesa note kaka na livreur ya commande na yo oyo ekomi."
+
+#: bnb/delivery.py
+msgid "Vous avez déjà noté ce livreur."
+msgstr "Osili kopesa note na livreur oyo."
+
+#: bnb/delivery.py
+msgid "Choisissez une note de 1 à 5 étoiles."
+msgstr "Pona note kobanda monzoto 1 tii 5."
+
+#: bnb/delivery.py
+msgid "BNB : code de remise de votre commande {num} : {code}. Donnez-le au livreur seulement quand vous avez le colis en main."
+msgstr "BNB : code ya kopesa colis ya commande na yo {num} : {code}. Pesa yango na livreur kaka soki ozwi colis na maboko na yo."
+
+#: bnb/delivery.py
+msgid "Trop de codes faux : le client doit demander un nouveau code dans « Suivre une commande », ou appelez le support."
+msgstr "Ba code ya lokuta ebele : client asenga code ya sika na « Landa commande », to benga lisalisi."
+
+#: bnb/delivery.py
+msgid "Code de remise incorrect : demandez au client le code reçu par SMS."
+msgstr "Code ya kopesa colis ezali malamu te : senga client code azwaki na SMS."
+
+#: bnb/geo.py
+msgid "moins d’une minute"
+msgstr "na nse ya miniti moko"
+
+#: bnb/geo.py
+msgid "≈ {n} min"
+msgstr "≈ miniti {n}"
+
+#: bnb/geo.py
+msgid "Le livreur"
+msgstr "Livreur"
+
+#: bnb/geo.py
+msgid "Vous êtes à la boutique {shop} : attendez la confirmation de la commande"
+msgstr "Ozali na boutique {shop} : zela bandimisa commande"
+
+#: bnb/geo.py
+msgid "Vous êtes à la boutique {shop} : prenez le colis"
+msgstr "Ozali na boutique {shop} : zwa colis"
+
+#: bnb/geo.py
+msgid "Direction la boutique {shop}"
+msgstr "Okei na boutique {shop}"
+
+#: bnb/geo.py
+msgid "Vous êtes arrivé : demandez le code de remise au client"
+msgstr "Okomi : senga client code ya kopesa colis"
+
+#: bnb/geo.py
+msgid "En route vers le client à {commune}"
+msgstr "Na nzela ya kokende epai ya client na {commune}"
+
+#: bnb/geo.py
+msgid "Le client a confirmé la réception : validez la livraison avec son code"
+msgstr "Client andimi ete azwi : ndimisa livraison na code na ye"
+
+#: bnb/geo.py
+msgid "Livraison validée : BNB a confirmé la transaction"
+msgstr "Livraison endimami : BNB endimisi transaction"
+
+#: bnb/geo.py
+msgid "Recherche d’un livreur proche de vous…"
+msgstr "Tozali koluka livreur penepene na yo…"
+
+#: bnb/geo.py
+msgid "{name} est à la boutique {shop}"
+msgstr "{name} azali na boutique {shop}"
+
+#: bnb/geo.py
+msgid "{name} se rend à la boutique {shop}"
+msgstr "{name} azali kokende na boutique {shop}"
+
+#: bnb/geo.py
+msgid "{name} est arrivé à destination"
+msgstr "{name} akomi"
+
+#: bnb/geo.py
+msgid "{name} est en route vers vous"
+msgstr "{name} azali na nzela ya koya epai na yo"
+
+#: bnb/geo.py
+msgid "Vous avez confirmé la réception. Le livreur valide la livraison."
+msgstr "Ondimi ete ozwi. Livreur azali kondimisa livraison."
+
+#: bnb/geo.py
+msgid "Aucun livreur en voiture disponible pour le moment (article encombrant)"
+msgstr "Livreur na motuka azali te sikoyo (eloko monene)"
+
+#: bnb/geo.py
+msgid "Aucun livreur disponible pour le moment"
+msgstr "Livreur azali te sikoyo"
+
+#: bnb/services.py
+msgid "Indiquez votre nom et un numéro de téléphone valide."
+msgstr "Koma kombo na yo mpe numéro ya telefone ya malamu."
+
+#: bnb/services.py
+msgid "Choisissez votre commune."
+msgstr "Pona commune na yo."
+
+#: bnb/services.py
+msgid "Choisissez un moyen de paiement."
+msgstr "Pona lolenge ya kofuta."
+
+#: bnb/services.py
+msgid "Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse."
+msgstr "Koma adresse ya livraison : livreur LivBNB akoya na adresse oyo."
+
+#: bnb/services.py
+msgid "Le paiement Mobile Money n’est pas encore ouvert : choisissez le paiement à la livraison ou en boutique."
+msgstr "Kofuta na Mobile Money efungwami naino te : pona kofuta na livraison to na boutique."
+
+#: bnb/services.py
+msgid "Choisissez votre opérateur Mobile Money."
+msgstr "Pona opérateur na yo ya Mobile Money."
+
+#: bnb/services.py
+msgid "Un article de votre panier n’est plus disponible."
+msgstr "Eloko moko ya panier na yo ezali lisusu te."
+
+#: bnb/services.py
+msgid "{name} n’accepte plus de commandes pour le moment."
+msgstr "{name} ezali kozwa ba commande te sikoyo."
+
+#: bnb/services.py
+msgid "{name} n’accepte pas ce moyen de paiement."
+msgstr "{name} endimaka lolenge oyo ya kofuta te."
+
+#: bnb/services.py
+msgid "{name} ne livre pas à {commune}."
+msgstr "{name} esalaka livraison na {commune} te."
+
+#: bnb/services.py
+msgid "{name} accepte seulement Mobile Money pour le moment."
+msgstr "{name} endimaka kaka Mobile Money sikoyo."
+
+#: bnb/services.py
+msgid "Stock insuffisant : {name} ({label})."
+msgstr "Stock ekoki te : {name} ({label})."
+
+#: bnb/services.py
+msgid "Code promo « {upper} » inconnu pour les boutiques de ce panier."
+msgstr "Code promo « {upper} » eyebani te na ba boutique ya panier oyo."
+
+#: bnb/services.py
+msgid "Le livreur n’a pas encore pris votre colis."
+msgstr "Livreur azwi naino colis na yo te."
+
+#: bnb/services.py
+msgid "Cette mission n’est pas en cours de livraison."
+msgstr "Mission oyo ezali na livraison te."
+
+#: bnb/services.py
+msgid "Confirmez que vous avez encaissé {amount_due_} en espèces."
+msgstr "Ndimisa ete ozwi {amount_due_} na cash."
+
+#: bnb/views/market.py
+msgid "Trop de messages envoyés : réessayez dans une heure."
+msgstr "Otindi ba message ebele : meka lisusu nsima ya ngonga moko."
+
+#: bnb/views/market.py
+msgid "Trop de signalements envoyés : réessayez dans une heure."
+msgstr "Otindi ba signalement ebele : meka lisusu nsima ya ngonga moko."
+
+#: bnb/views/market.py
+msgid "Merci : l’équipe de modération BNB va vérifier cet article."
+msgstr "Matondi : équipe ya BNB ekotala eloko oyo."
+
+#: bnb/views/market.py
+msgid "Cet article n’est plus disponible."
+msgstr "Eloko oyo ezali lisusu te."
+
+#: bnb/views/market.py
+msgid "Cette taille est en rupture de stock."
+msgstr "Taille oyo esili na stock."
+
+#: bnb/views/market.py
+msgid "Acceptez les conditions générales de vente pour commander."
+msgstr "Ndima mibeko ya koteka mpo na kosala commande."
+
+#: bnb/views/market.py
+msgid "Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code."
+msgstr "Code ezali malamu te to esili ntango. Tala message ya suka ozwaki, to senga code ya sika."
+
+#: bnb/views/market.py
+msgid "Numéro de téléphone invalide."
+msgstr "Numéro ya telefone ezali malamu te."
+
+#: bnb/views/market.py
+msgid "Trop de codes demandés : réessayez dans une heure."
+msgstr "Osengi ba code ebele : meka lisusu nsima ya ngonga moko."
+
+#: bnb/views/market.py
+msgid "Le code n’a pas pu être envoyé par SMS ou WhatsApp. Réessayez dans un instant."
+msgstr "Code ekoki kotindama na SMS to WhatsApp te. Meka lisusu mwa moke."
+
+#: bnb/views/market.py
+msgid "Trop d’envois : réessayez dans une heure."
+msgstr "Otindi ebele : meka lisusu nsima ya ngonga moko."
+
+#: bnb/views/market.py
+msgid "Réclamation envoyée : le support BNB l’examine et vous répond par SMS ou WhatsApp."
+msgstr "Likambo etindami : lisalisi ya BNB ezali kotala yango mpe ekoyanola yo na SMS to WhatsApp."
+
+#: bnb/views/market.py
+msgid "Trop de demandes envoyées : réessayez dans une heure."
+msgstr "Osengi ebele : meka lisusu nsima ya ngonga moko."
+
+#: bnb/views/market.py
+msgid "Le livreur n’a pas votre colis en ce moment."
+msgstr "Livreur azali na colis na yo te sikoyo."
+
+#: bnb/views/market.py
+msgid "Nouveau code de remise envoyé par SMS. L’ancien ne marche plus."
+msgstr "Code ya sika ya kopesa colis etindami na SMS. Ya kala esalaka lisusu te."
+
+#: bnb/views/market.py
+msgid "Le SMS n’a pas pu partir : réessayez dans un instant."
+msgstr "SMS ekoki kokende te : meka lisusu mwa moke."
+
+#: bnb/views/market.py
+msgid "Merci ! Le livreur va valider la livraison, puis BNB confirmera la transaction."
+msgstr "Matondi ! Livreur akondimisa livraison, sima BNB ekondimisa transaction."
+
+#: bnb/views/market.py
+msgid "Les deux mots de passe ne correspondent pas."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Acceptez les conditions des vendeurs pour créer la boutique."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Code de vérification du téléphone incorrect ou expiré : touchez « Recevoir le code »."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Trop d’inscriptions depuis cette connexion : réessayez dans une heure."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Trop d’essais : réessayez dans 10 minutes."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Identifiant ou mot de passe incorrect."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Ce compte n’a pas accès à la Console BNB."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Vous êtes déconnecté."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Mot de passe actuel incorrect."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Le nouveau mot de passe doit contenir au moins 8 caractères."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Les deux nouveaux mots de passe ne correspondent pas."
+msgstr ""
+
+#: bnb/views/market.py
+msgid "Mot de passe changé."
+msgstr ""
+
+#: bnb/views/livbnb.py
+msgid "Numéro ou code incorrect, ou compte suspendu."
+msgstr "Numéro to code ezali malamu te, to compte etelemisami."
+
+#: bnb/views/livbnb.py
+msgid "Numéro Mobile Money de vos gains enregistré."
+msgstr "Numéro Mobile Money mpo na mbongo na yo ebombami."
+
+#: bnb/views/livbnb.py
+msgid "Mission refusée : elle passe au livreur suivant."
+msgstr "Oboyi mission : ekokende epai ya livreur mosusu."
+
+#: bnb/views/livbnb.py
+msgid "Vous avez pris la main : le client suit votre trajet en direct."
+msgstr "Ozwi colis : client azali kolanda nzela na yo na direct."
+
+#: bnb/views/livbnb.py
+msgid "Livraison validée : BNB a confirmé la transaction."
+msgstr "Livraison endimami : BNB endimisi transaction."
+
+#: bnb/views/compte.py
+msgid "Les comptes clients s’ouvrent dès que l’envoi de SMS ou WhatsApp est branché."
+msgstr "Ba compte ya client ekofungwama soki kotinda SMS to WhatsApp ebandi."
+
+#: bnb/views/compte.py
+msgid "Indiquez un numéro de téléphone valide."
+msgstr "Koma numéro ya telefone ya malamu."
+
+#: bnb/views/compte.py
+msgid "Profil enregistré."
+msgstr "Profil ebombami."
+
+#: bnb/views/compte.py
+msgid "Adresse ajoutée."
+msgstr "Adresse ebakisami."
+
+#: bnb/views/compte.py
+msgid "Votre compte est supprimé. Vos commandes restent chez les boutiques pour leur comptabilité."
+msgstr "Compte na yo elongolami. Ba commande na yo etikali na ba boutique mpo na comptabilité na bango."
+
+#: bnb/views/compte.py
+msgid "Vous êtes déconnecté de votre compte client."
+msgstr "Obimi na compte na yo ya client."
+
+#: bnb/views/compte.py
+msgid "Connectez-vous à votre compte pour garder vos articles favoris."
+msgstr "Kota na compte na yo mpo na kobomba biloko olingaka."

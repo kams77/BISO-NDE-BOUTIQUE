@@ -58,31 +58,37 @@ jobs:
             echo "::warning::Pas de clé de signature dans les secrets du dépôt : APK final non signé et version de test seulement (voir livbnb-android/README.md, « Signature »)."
           fi
 
-      - name: Construire (version finale et version de test)
+      - name: Construire (APK direct, version de test, AAB Google Play)
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease assembleDebug
+          ./gradlew --no-daemon assembleDirectRelease assembleDirectDebug bundlePlayRelease lintDirectRelease
 
       - name: Vérifier et rassembler les APK
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           mkdir -p ../out
-          cp app/build/outputs/apk/debug/app-debug.apk ../out/livbnb-test.apk
-          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk ../out/livbnb.apk
+          cp app/build/outputs/apk/direct/debug/app-direct-debug.apk ../out/livbnb-test.apk
+          if [ -f app/build/outputs/apk/direct/release/app-direct-release.apk ]; then
+            cp app/build/outputs/apk/direct/release/app-direct-release.apk ../out/livbnb.apk
             "$BT/apksigner" verify --print-certs ../out/livbnb.apk | head -5
           else
-            cp app/build/outputs/apk/release/app-release-unsigned.apk ../out/livbnb-non-signe.apk
+            cp app/build/outputs/apk/direct/release/app-direct-release-unsigned.apk ../out/livbnb-non-signe.apk
           fi
+          # Google Play : fichier AAB (signé avec la clé d'envoi si elle est fournie ; Play App Signing re-signe)
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab ../out/livbnb-play.aab
           for f in ../out/*.apk; do
             "$BT/aapt2" dump badging "$f" | head -1
           done
+          # la version Play ne demande pas le droit d'installer des applications (règle Google Play)
+          unzip -p ../out/livbnb-play.aab base/manifest/AndroidManifest.xml | strings | grep -q REQUEST_INSTALL_PACKAGES && { echo "::error::AAB Play avec REQUEST_INSTALL_PACKAGES"; exit 1; } || true
           ls -la ../out
 
       - uses: actions/upload-artifact@v4
         with:
           name: livbnb-apk
-          path: out/*.apk
+          path: |
+            out/*.apk
+            out/*.aab
           retention-days: 90
 
       - name: Joindre l'APK signé à la release

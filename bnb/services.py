@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import F, Q, Sum
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from . import constants as C
 from . import geo, notify
@@ -209,19 +210,19 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
     name, phone = customer.get('name', '').strip(), customer.get('phone', '').strip()
     commune, addr = customer.get('commune', ''), customer.get('addr', '').strip()
     if not name or len(digits(phone)) < 9:
-        raise BnbError('Indiquez votre nom et un numéro de téléphone valide.')
+        raise BnbError(_('Indiquez votre nom et un numéro de téléphone valide.'))
     if commune not in C.COMMUNES:
-        raise BnbError('Choisissez votre commune.')
+        raise BnbError(_('Choisissez votre commune.'))
     if pay not in dict(C.PAY_CHOICES):
-        raise BnbError('Choisissez un moyen de paiement.')
+        raise BnbError(_('Choisissez un moyen de paiement.'))
     if pay != 'retrait' and not addr:
-        raise BnbError('Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse.')
+        raise BnbError(_('Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse.'))
     payer = ''
     if pay == 'mobile':
         if not pawapay.configured():
-            raise BnbError('Le paiement Mobile Money n’est pas encore ouvert : choisissez le paiement à la livraison ou en boutique.')
+            raise BnbError(_('Le paiement Mobile Money n’est pas encore ouvert : choisissez le paiement à la livraison ou en boutique.'))
         if operator not in pawapay.PROVIDERS:
-            raise BnbError('Choisissez votre opérateur Mobile Money.')
+            raise BnbError(_('Choisissez votre opérateur Mobile Money.'))
         payer = pawapay.msisdn(customer.get('pay_phone') or phone)
     want = {}
     for vid, q in lines:
@@ -229,7 +230,7 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
         if q > 0:
             want[int(vid)] = want.get(int(vid), 0) + q
     if not want:
-        raise BnbError('Votre panier est vide.')
+        raise BnbError(_('Votre panier est vide.'))
     orders, code_used = [], False
     promo_code = (promo_code or '').strip()
     with transaction.atomic():
@@ -238,22 +239,22 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
         for vid, q in want.items():
             v = vs.get(vid)
             if not v or not v.product.published or v.product.blocked:
-                raise BnbError('Un article de votre panier n’est plus disponible.')
+                raise BnbError(_('Un article de votre panier n’est plus disponible.'))
             groups.setdefault(v.product.shop_id, []).append((v, q))
         for k, (sid, items) in enumerate(groups.items(), 1):
             shop = items[0][0].product.shop
             if not shop.visible():
-                raise BnbError(f'{shop.name} n’accepte plus de commandes pour le moment.')
+                raise BnbError(_('{name} n’accepte plus de commandes pour le moment.').format(name=shop.name))
             if not shop.accepts(pay):
-                raise BnbError(f'{shop.name} n’accepte pas ce moyen de paiement.')
+                raise BnbError(_('{name} n’accepte pas ce moyen de paiement.').format(name=shop.name))
             if pay != 'retrait' and not shop.delivers_to(commune):
-                raise BnbError(f'{shop.name} ne livre pas à {commune}.')
+                raise BnbError(_('{name} ne livre pas à {commune}.').format(commune=commune, name=shop.name))
             if pay != 'mobile' and shop.balance() < 0:
-                raise BnbError(f'{shop.name} accepte seulement Mobile Money pour le moment.')
+                raise BnbError(_('{name} accepte seulement Mobile Money pour le moment.').format(name=shop.name))
             o = Order(num=_order_num(k if len(groups) > 1 else None), shop=shop, customer_name=name[:160], customer_phone=phone[:40],
                       customer_commune=commune, customer_addr=addr[:240] if pay != 'retrait' else '', pay=pay,
                       operator=operator if pay == 'mobile' else '', rate=shop.account.plan.commission,
-                      terms_version=str(customer.get('terms', ''))[:10])
+                      terms_version=str(customer.get('terms', ''))[:10], lang=str(customer.get('lang') or 'fr')[:5])
             pos = geo.valid_kin(customer.get('lat'), customer.get('lng')) if pay != 'retrait' and customer.get('lat') and customer.get('lng') else None
             if pos:
                 o.dest_lat, o.dest_lng = pos
@@ -262,7 +263,7 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
             rows, auto = [], []
             for v, q in items:
                 if q > v.qty:
-                    raise BnbError(f'Stock insuffisant : {v.product.name} ({v.label}).')
+                    raise BnbError(_('Stock insuffisant : {name} ({label}).').format(label=v.label, name=v.product.name))
                 u, lp, plabel, pr = promos.line_price(v.product, v, q, 'market')
                 total += u * q
                 rows.append((v, q, u, lp, plabel))
@@ -296,7 +297,7 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
                 promos.record(pcode, pdisc)
             orders.append(o)
         if promo_code and not code_used:
-            raise BnbError(f'Code promo « {promo_code.upper()} » inconnu pour les boutiques de ce panier.')
+            raise BnbError(_('Code promo « {upper} » inconnu pour les boutiques de ce panier.').format(upper=promo_code.upper()))
     if pay == 'mobile':
         total_all = sum((o.amount_due for o in orders), Decimal('0'))
         label = f'BNB {orders[0].num.replace("BNB-", "")}' if len(orders) == 1 else f'BNB {len(orders)} commandes'
@@ -484,7 +485,7 @@ def agent_take(agent, o):
 
 def client_confirm(o):
     if o.liv != 'enroute':
-        raise BnbError('Le livreur n’a pas encore pris votre colis.')
+        raise BnbError(_('Le livreur n’a pas encore pris votre colis.'))
     o.liv, o.rcv_at = 'recue', now()
     o.log('Réception confirmée par le client')
     o.save()
@@ -494,9 +495,9 @@ def agent_validate(agent, o, cash_ok=False, code='', lat=None, lng=None, acc=Non
     """Remise du colis : code donné par le client (reçu par SMS), position GPS du livreur et photo facultative."""
     from . import delivery
     if o.liv not in ('enroute', 'recue') or o.agent_id != agent.id:
-        raise BnbError('Cette mission n’est pas en cours de livraison.')
+        raise BnbError(_('Cette mission n’est pas en cours de livraison.'))
     if o.pay == 'livraison' and not cash_ok:
-        raise BnbError(f'Confirmez que vous avez encaissé {fmt_money(o.amount_due)} en espèces.')
+        raise BnbError(_('Confirmez que vous avez encaissé {amount_due_} en espèces.').format(amount_due_=fmt_money(o.amount_due)))
     delivery.check_handover_code(o, code)
     delivery.save_proof(o, lat, lng, acc, photo)
     o.liv, o.validated_at = 'validee', now()

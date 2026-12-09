@@ -34,15 +34,15 @@ jobs:
         run: |
           chmod +x gradlew
           mkdir -p ../e2e
-          ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release-unsigned.apk ../e2e/livbnb-final-non-signe.apk
+          ./gradlew --no-daemon assembleDirectRelease
+          cp app/build/outputs/apk/direct/release/app-direct-release-unsigned.apk ../e2e/livbnb-final-non-signe.apk
           # essai : serveur de l'émulateur intégré, WebView pilotable par DevTools ; même code minifié (R8) que la version finale
-          LIVBNB_SERVER=http://10.0.2.2:8000/ LIVBNB_WEB_DEBUG=1 ./gradlew --no-daemon assembleRelease
+          LIVBNB_SERVER=http://10.0.2.2:8000/ LIVBNB_WEB_DEBUG=1 ./gradlew --no-daemon assembleDirectRelease
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore "$RUNNER_TEMP/essai.jks" -storepass essai1234 -keypass essai1234 -alias essai \
             -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Essai LivBNB" >/dev/null
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/essai.jks" --ks-pass pass:essai1234 --out ../e2e/livbnb-e2e.apk \
-            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/apk/direct/release/app-direct-release-unsigned.apk
           "$BT/aapt2" dump badging ../e2e/livbnb-final-non-signe.apk | head -3
           "$BT/zipalign" -c -v 4 ../e2e/livbnb-final-non-signe.apk | tail -1
           ls -la ../e2e

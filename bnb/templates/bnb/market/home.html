@@ -1,26 +1,26 @@
-{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% extends 'bnb/market/base.html' %}{% load bnb i18n %}
 {% block main %}
 <section class="mk-hero"><div class="mk-in"><div class="mk-stage"><i class="mk-wax" aria-hidden="true"></i>
-<div class="mk-stxt"><p class="mk-kick">{% icon 'shield' %}{% plural shops|length 'établissement vérifié' 'établissements vérifiés' %} à Kinshasa</p>
-<h1>Achetez en confiance dans les boutiques de Kin.</h1>
-<p class="lede">Mode, quincaillerie et électro : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money par pawaPay, votre argent est gardé par BNB jusqu’à la livraison.</p>
-<div class="mk-ctas"><a class="mk-btn pri" href="{% url 'bnb:catalogue' %}">Voir les articles</a><a class="mk-btn ghost" href="{% url 'bnb:track' %}">{% icon 'truck' %}Suivre une commande</a></div>
-<div class="hstats"><span><b>{{ n_products }}</b>articles en ligne</span><span><b>{{ shops|length }}</b>établissements</span><span><b>{{ n_communes }}</b>communes</span></div></div>
-<div class="mk-pick" role="group" aria-label="À la une">{% for p in pick %}<a class="mk-pk" href="{% url 'bnb:product' p.id %}" aria-label="Voir {{ p.name }}">{% art p 'h' %}<span><b>{{ p.name }}</b><span><em class="num">{{ p.min_price|money }}</em>{{ p.shop.name }}</span></span></a>{% endfor %}</div></div></div></section>
-<section class="trust" aria-label="Vos garanties sur BNB"><div class="trust-in">
-<div class="tru">{% icon 'shield' %}<span><b>Boutiques vérifiées</b><span>Trois contrôles BNB avant la mise en ligne</span></span></div>
-<div class="tru">{% icon 'wallet' %}<span><b>Paiement protégé</b><span>Mobile Money par pawaPay, gardé jusqu’à la livraison</span></span></div>
-<div class="tru">{% icon 'check' %}<span><b>Remboursement garanti</b><span>Réclamation fondée : BNB vous rembourse sur votre Mobile Money</span></span></div>
-<div class="tru">{% icon 'truck' %}<span><b>Livreurs LivBNB</b><span>Suivez votre livreur jusqu’à votre porte</span></span></div></div></section>
-<section class="mk-sec"><div class="mk-in"><div class="mk-sh"><h2>Acheter par rayon</h2></div>
-{% for r in rows %}<div class="mk-row"><div class="mk-rl"><h3>{{ r.name }}</h3><p>{% plural r.n 'article' %} · {{ r.sub }}</p><a class="link" href="{% url 'bnb:catalogue' %}?seg={{ r.seg }}">Tout le rayon {{ r.name|lower }}</a></div>
-<div class="mk-tiles">{% for t in r.tiles %}<a class="mk-tile" href="{% url 'bnb:catalogue' %}?seg={{ r.seg }}&amp;cat={{ t.k }}">{% art t.art t.k %}<span><b>{{ t.label }}</b><small>{% plural t.n 'article' %}</small></span></a>{% endfor %}</div></div>{% endfor %}
+<div class="mk-stxt"><p class="mk-kick">{% icon 'shield' %}{% plural shops|length 'établissement vérifié' 'établissements vérifiés' %} {% translate "à Kinshasa" %}</p>
+<h1>{% translate "Achetez en confiance dans les boutiques de Kin." %}</h1>
+<p class="lede">{% translate "Mode, quincaillerie et électro :" %} {% plural n_products 'article' %} {% translate "chez des commerçants contrôlés par BNB. Payé en Mobile Money par pawaPay, votre argent est gardé par BNB jusqu’à la livraison." %}</p>
+<div class="mk-ctas"><a class="mk-btn pri" href="{% url 'bnb:catalogue' %}">{% translate "Voir les articles" %}</a><a class="mk-btn ghost" href="{% url 'bnb:track' %}">{% icon 'truck' %}{% translate "Suivre une commande" %}</a></div>
+<div class="hstats"><span><b>{{ n_products }}</b>{% translate "articles en ligne" %}</span><span><b>{{ shops|length }}</b>{% translate "établissements" %}</span><span><b>{{ n_communes }}</b>{% translate "communes" %}</span></div></div>
+<div class="mk-pick" role="group" aria-label="{% translate 'À la une' %}">{% for p in pick %}<a class="mk-pk" href="{% url 'bnb:product' p.id %}" aria-label="Voir {{ p.name }}">{% art p 'h' %}<span><b>{{ p.name }}</b><span><em class="num">{{ p.min_price|money }}</em>{{ p.shop.name }}</span></span></a>{% endfor %}</div></div></div></section>
+<section class="trust" aria-label="{% translate 'Vos garanties sur BNB' %}"><div class="trust-in">
+<div class="tru">{% icon 'shield' %}<span><b>{% translate "Boutiques vérifiées" %}</b><span>{% translate "Trois contrôles BNB avant la mise en ligne" %}</span></span></div>
+<div class="tru">{% icon 'wallet' %}<span><b>{% translate "Paiement protégé" %}</b><span>{% translate "Mobile Money par pawaPay, gardé jusqu’à la livraison" %}</span></span></div>
+<div class="tru">{% icon 'check' %}<span><b>{% translate "Remboursement garanti" %}</b><span>{% translate "Réclamation fondée : BNB vous rembourse sur votre Mobile Money" %}</span></span></div>
+<div class="tru">{% icon 'truck' %}<span><b>{% translate "Livreurs LivBNB" %}</b><span>{% translate "Suivez votre livreur jusqu’à votre porte" %}</span></span></div></div></section>
+<section class="mk-sec"><div class="mk-in"><div class="mk-sh"><h2>{% translate "Acheter par rayon" %}</h2></div>
+{% for r in rows %}<div class="mk-row"><div class="mk-rl"><h3>{{ r.name|tr }}</h3><p>{% plural r.n 'article' %} · {{ r.sub|tr }}</p><a class="link" href="{% url 'bnb:catalogue' %}?seg={{ r.seg }}">{% blocktranslate trimmed with name=r.name|lower %}Tout le rayon {{ name }}{% endblocktranslate %}</a></div>
+<div class="mk-tiles">{% for t in r.tiles %}<a class="mk-tile" href="{% url 'bnb:catalogue' %}?seg={{ r.seg }}&amp;cat={{ t.k }}">{% art t.art t.k %}<span><b>{{ t.label|tr }}</b><small>{% plural t.n 'article' %}</small></span></a>{% endfor %}</div></div>{% endfor %}
 </div></section>
-<section class="mk-sec mk-alt"><div class="mk-in"><div class="mk-sh"><h2>Boutiques vérifiées<span>{{ shops|length }}</span></h2><p>Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market.</p></div>
-<div class="shops mk-shops" aria-label="Établissements">{% for s in shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span class="sci"><b>{{ s.name }}<span class="vtick" title="Établissement vérifié par BNB">{% icon 'check' %}</span></b><span class="mut small">{{ s.type_name }} · {{ s.commune }}</span><span class="small cnt">{% plural s.n_market 'article' %}</span></span></a>{% endfor %}</div></div></section>
-{% if spons or spons_shops %}<section class="mk-sec" id="sponsorise"><div class="mk-in"><div class="mk-sh"><h2>Sponsorisé</h2><p>Boutiques et articles mis en avant par BNB.</p></div>
+<section class="mk-sec mk-alt"><div class="mk-in"><div class="mk-sh"><h2>{% translate "Boutiques vérifiées" %}<span>{{ shops|length }}</span></h2><p>{% translate "Chaque établissement est contrôlé par BNB avant d’apparaître sur le Market." %}</p></div>
+<div class="shops mk-shops" aria-label="{% translate 'Établissements' %}">{% for s in shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span class="sci"><b>{{ s.name }}<span class="vtick" title="{% translate 'Établissement vérifié par BNB' %}">{% icon 'check' %}</span></b><span class="mut small">{{ s.type_name }} · {{ s.commune }}</span><span class="small cnt">{% plural s.n_market 'article' %}</span></span></a>{% endfor %}</div></div></section>
+{% if spons or spons_shops %}<section class="mk-sec" id="sponsorise"><div class="mk-in"><div class="mk-sh"><h2>{% translate "Sponsorisé" %}</h2><p>{% translate "Boutiques et articles mis en avant par BNB." %}</p></div>
 {% if spons_shops %}<div class="shops mk-shops">{% for s in spons_shops %}<a class="shopc mk-shop" href="{% url 'bnb:vitrine' s.id %}"><i class="mk-sband" style="background:{{ s.color }}"></i>{% dot s True %}<span class="sci"><b>{{ s.name }}</b><span class="mut small">{{ s.type_name }} · {{ s.commune }}</span></span></a>{% endfor %}</div>{% endif %}
 {% if spons %}<div class="grid">{% for c in spons %}{% include 'bnb/partials/card.html' %}{% endfor %}</div>{% endif %}</div></section>{% endif %}
-<section class="mk-sec" id="arts"><div class="mk-in"><div class="mk-sh"><h2>Nouveautés</h2><p><a class="link" href="{% url 'bnb:catalogue' %}">Voir tous les articles</a></p></div>
+<section class="mk-sec" id="arts"><div class="mk-in"><div class="mk-sh"><h2>{% translate "Nouveautés" %}</h2><p><a class="link" href="{% url 'bnb:catalogue' %}">{% translate "Voir tous les articles" %}</a></p></div>
 <div class="grid">{% for c in latest %}{% include 'bnb/partials/card.html' %}{% endfor %}</div></div></section>
 {% endblock %}

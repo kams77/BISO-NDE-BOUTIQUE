@@ -1,0 +1,12 @@
+"setup_intro" = "Application des livreurs Boutique nde Biso. Indiquez l’adresse du serveur BNB (en https://), la même que celle du site.";
+"setup_ok" = "Vérifier et continuer";
+"setup_checking" = "Vérification du serveur…";
+"setup_failed" = "Le serveur BNB ne répond pas à cette adresse (%@). Vérifiez l’adresse et la connexion.";
+"setup_not_bnb" = "cette adresse ne répond pas comme un serveur BNB";
+"setup_https" = "Indiquez l’adresse du serveur BNB en https:// (connexion chiffrée obligatoire).";
+"setup_version" = "Version %@";
+"mission_title" = "Nouvelle mission LivBNB";
+"mission_text" = "%@ · %@ → %@ (%.1f km). Répondez dans les 3 minutes.";
+"offline" = "Le serveur BNB est injoignable. Vérifiez la connexion Internet.";
+"retry" = "Réessayer";
+"cancel" = "Annuler";

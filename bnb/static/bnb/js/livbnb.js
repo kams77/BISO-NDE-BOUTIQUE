@@ -25,6 +25,7 @@
       try{var v=N().version();document.querySelectorAll('[data-appver]').forEach(function(x){x.textContent=v})}catch(_){}
       // mise à jour de l'application : l'APK du serveur est plus récent que celui du téléphone
       var up=document.getElementById('lvupd');
+      try{if(up&&typeof N().selfUpdate==='function'&&!N().selfUpdate())up=null}catch(_){}  // version Google Play : mises à jour par le Play Store
       if(up){var n=N(),fresh=typeof n.versionCode==='function'&&typeof n.installUpdate==='function',mine=3;try{if(fresh)mine=n.versionCode()}catch(_){}
         if(+up.dataset.code>mine){up.hidden=false;up.querySelectorAll('[data-upd-new]').forEach(function(x){x.hidden=!fresh});up.querySelectorAll('[data-upd-old]').forEach(function(x){x.hidden=fresh})}}}
     document.addEventListener('click',function(e){var t=e.target.closest('[data-native]');if(t&&N()){try{N()[t.dataset.native]()}catch(_){}}});

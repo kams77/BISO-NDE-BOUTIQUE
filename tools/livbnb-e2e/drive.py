@@ -199,7 +199,7 @@ def main():
     info = p.js("JSON.stringify({v: LivBNBNative.version(), code: LivBNBNative.versionCode(), app: document.body.classList.contains('lvapp'),"
                 " ver: (document.querySelector('[data-appver]')||{}).textContent})")
     note('application ' + str(info))
-    check('"code":4' in (info or ''), 'pont LivBNBNative présent dans la version minifiée (R8)')
+    check('"code":5' in (info or ''), 'pont LivBNBNative présent dans la version minifiée (R8)')
 
     p.js(f"var f=document.querySelector('.lvform');f.phone.value={json.dumps(a['phone'])};f.code.value={json.dumps(a['code'])};"
          "f.requestSubmit?f.requestSubmit():f.submit();1")

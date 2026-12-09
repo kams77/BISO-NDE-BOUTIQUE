@@ -55,7 +55,10 @@ def fdt(v):
 
 @register.simple_tag
 def plural(n, word, pl=None):
-    return _plural(n, word, pl)
+    """« 3 articles » ; le mot est traduit dans la langue de la page (Market et LivBNB)."""
+    from django.utils.translation import gettext as _
+    pl = pl or word + 's'
+    return f'{n} {_(pl) if abs(n) > 1 else _(word)}'
 
 
 @register.filter
@@ -83,8 +86,16 @@ def get(d, k):
 
 
 @register.filter
+def tr(v):
+    """Libellé venant des constantes (rayons, catégories, motifs…) traduit dans la langue de la page."""
+    from django.utils.translation import gettext as _
+    return _(str(v)) if v else v
+
+
+@register.filter
 def ost(v):
-    return dict(C.ORDER_STATUS).get(v, v)
+    from django.utils.translation import gettext as _
+    return _(dict(C.ORDER_STATUS).get(v, v))
 
 
 @register.filter
@@ -94,7 +105,8 @@ def ostc(v):
 
 @register.filter
 def payname(v):
-    return dict(C.PAY_CHOICES).get(v, dict(C.POS_PAY_ALL).get(v, v))
+    from django.utils.translation import gettext as _
+    return _(dict(C.PAY_CHOICES).get(v, dict(C.POS_PAY_ALL).get(v, v)))
 
 
 @register.filter
@@ -174,7 +186,8 @@ def navseg(f, fallback=''):
 
 @register.filter
 def condname(v):
-    return dict(C.CONDITIONS).get(v, '')
+    from django.utils.translation import gettext as _
+    return _(dict(C.CONDITIONS).get(v, '')) if v in dict(C.CONDITIONS) else ''
 
 
 @register.filter

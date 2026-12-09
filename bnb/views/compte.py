@@ -8,6 +8,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .. import access, clients, geo
@@ -29,11 +30,11 @@ def home(request):
         if request.method == 'POST':
             phone = request.POST.get('phone', '').strip()
             if not ok:
-                messages.error(request, 'Les comptes clients s’ouvrent dès que l’envoi de SMS ou WhatsApp est branché.')
+                messages.error(request, _('Les comptes clients s’ouvrent dès que l’envoi de SMS ou WhatsApp est branché.'))
             elif len(phone9(phone)) < 9:
-                messages.error(request, 'Indiquez un numéro de téléphone valide.')
+                messages.error(request, _('Indiquez un numéro de téléphone valide.'))
             elif access.throttle(request, 'compte-code', 5):
-                messages.error(request, 'Trop de codes demandés : réessayez dans une heure.')
+                messages.error(request, _('Trop de codes demandés : réessayez dans une heure.'))
             else:
                 try:
                     clients.send_code(phone)
@@ -54,18 +55,18 @@ def home(request):
                 if want != c.marketing:
                     c.marketing, c.marketing_at = want, timezone.now()
                 c.save()
-                messages.success(request, 'Profil enregistré.')
+                messages.success(request, _('Profil enregistré.'))
             elif act == 'addr':
                 pos = geo.valid_kin(P.get('lat'), P.get('lng')) if P.get('lat') and P.get('lng') else None
                 clients.add_address(c, P.get('label'), P.get('commune'), P.get('addr'), *(pos or (None, None)))
-                messages.success(request, 'Adresse ajoutée.')
+                messages.success(request, _('Adresse ajoutée.'))
             elif act == 'del_addr':
                 c.addresses.filter(pk=P.get('id')).delete()
             elif act == 'delete':
                 if P.get('confirm', '').strip().upper() != 'SUPPRIMER':
                     raise BnbError('Écrivez SUPPRIMER pour confirmer.')
                 clients.delete(request, c)
-                messages.success(request, 'Votre compte est supprimé. Vos commandes restent chez les boutiques pour leur comptabilité.')
+                messages.success(request, _('Votre compte est supprimé. Vos commandes restent chez les boutiques pour leur comptabilité.'))
                 return redirect('bnb:market')
         except BnbError as e:
             messages.error(request, str(e))
@@ -89,14 +90,14 @@ def code(request):
             messages.success(request, 'Vous êtes connecté.' if c.name else 'Bienvenue ! Ajoutez votre nom pour vos prochaines commandes.')
             n = _next(request)
             return redirect(n or 'bnb:compte')
-        messages.error(request, 'Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code.')
+        messages.error(request, _('Code incorrect ou expiré. Vérifiez le dernier message reçu, ou demandez un nouveau code.'))
     return render(request, 'bnb/market/compte_code.html', {'f': {}, 'phone': phone, 'next': _next(request)})
 
 
 @require_POST
 def sign_out(request):
     clients.sign_out(request)
-    messages.success(request, 'Vous êtes déconnecté de votre compte client.')
+    messages.success(request, _('Vous êtes déconnecté de votre compte client.'))
     return redirect('bnb:market')
 
 
@@ -116,7 +117,7 @@ def favori(request, pid):
     c = clients.current(request)
     p = get_object_or_404(Product, pk=pid, published=True, blocked=False)
     if not c:
-        messages.info(request, 'Connectez-vous à votre compte pour garder vos articles favoris.')
+        messages.info(request, _('Connectez-vous à votre compte pour garder vos articles favoris.'))
         return redirect(f'/compte/?next=/a/{p.id}/')
     on = clients.toggle_favorite(c, p)
     messages.success(request, f'{p.name} ' + ('ajouté à vos favoris.' if on else 'retiré de vos favoris.'))

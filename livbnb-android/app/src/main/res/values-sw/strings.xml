@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_intro">Programu ya wasafirishaji wa Boutique nde Biso. Weka anwani ya seva ya BNB, sawa na ile ya tovuti.</string>
+    <string name="setup_label">Anwani ya seva ya BNB</string>
+    <string name="setup_help">Anwani ya tovuti ya BNB, kwa https://, kwa mfano https://bnb.example.cd/. Toleo la majaribio linakubali pia anwani ya kompyuta kwenye Wi-Fi ileile.</string>
+    <string name="setup_ok">Hakiki na endelea</string>
+    <string name="setup_anyway">Tumia anwani hii hata hivyo</string>
+    <string name="setup_empty">Weka anwani ya seva ya BNB.</string>
+    <string name="setup_checking">Inahakiki seva…</string>
+    <string name="setup_failed">Seva ya BNB haijibu kwenye anwani hii (%1$s). Hakiki anwani, Wi-Fi na kwamba seva imewashwa.</string>
+    <string name="setup_not_bnb">anwani hii haijibu kama seva ya BNB</string>
+    <string name="ch_missions">Kazi za usafirishaji</string>
+    <string name="ch_missions_desc">Kazi mpya kutoka BNB.</string>
+    <string name="ch_tracking">Mahali kwa wakati halisi</string>
+    <string name="ch_tracking_desc">Inaonyesha kwamba mahali pako panashirikiwa ukiwa mtandaoni.</string>
+    <string name="tracking_title">LivBNB: mahali panashirikiwa</string>
+    <string name="tracking_text">mteja na BNB wanafuata safari yako</string>
+    <string name="tracking_waiting">mtandaoni, unasubiri kazi</string>
+    <string name="mission_title">Kazi mpya ya LivBNB</string>
+    <string name="mission_text">%1$s · %2$s → %3$s (km %4$.1f). Jibu ndani ya dakika 3.</string>
+    <string name="setup_version">Toleo %1$s</string>
+    <string name="no_app">Hakuna programu kwenye simu hii inayoweza kufungua kiungo hiki.</string>
+    <string name="no_maps">Hakuna programu ya ramani kwenye simu hii: sakinisha Google Maps kwa uelekezaji.</string>
+    <string name="download_started">Upakuaji umeanza: ufuatilie kwenye arifa.</string>
+    <string name="download_failed">Upakuaji haukufaulu. Jaribu tena ukiwa na mtandao bora.</string>
+    <string name="update_allow">Ruhusu LivBNB kusakinisha sasisho lake, kisha urudi kwenye programu.</string>
+    <string name="update_title">Sasisho la LivBNB</string>
+    <string name="update_text">Toleo jipya la programu ya wasafirishaji</string>
+    <string name="update_downloading">Sasisho linapakuliwa: Android itapendekeza kulisakinisha.</string>
+    <string name="setup_https">Anwani imekataliwa: muunganisho na seva ya BNB lazima uwe salama (anwani ya https://).</string>
+    <string name="photo_choose">Picha ya kifurushi kilichokabidhiwa</string>
+</resources>

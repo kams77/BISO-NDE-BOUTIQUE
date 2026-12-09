@@ -48,6 +48,23 @@ class SecurityHeadersMiddleware:
         return response
 
 
+class StaffFrenchMiddleware:
+    """Espace boutique, Console, connexion des équipes et administration : toujours en français (langue de travail).
+    Le Market, LivBNB et les SMS aux clients suivent la langue choisie (français, lingala, swahili, anglais)."""
+    PREFIXES = ('/boutique/', '/console/', '/securite/', '/connexion/', '/deconnexion/', '/mot-de-passe/', '/django-admin/', '/creer/',
+                '/demo/', '/inscription/', '/docs/')
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path.startswith(self.PREFIXES):
+            from django.utils import translation
+            translation.activate('fr')
+            request.LANGUAGE_CODE = 'fr'
+        return self.get_response(request)
+
+
 class AdminGateMiddleware:
     """Administration technique Django : fermée par défaut (BNB_DJANGO_ADMIN=1 pour l'ouvrir), puis réservée au
     super-admin de l'équipe BNB connecté avec la double vérification. Les autres reçoivent une page introuvable."""

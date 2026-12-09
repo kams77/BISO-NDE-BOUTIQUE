@@ -316,11 +316,13 @@ class CatalogueTests(BnbTestCase):
         self.assertNotContains(self.client.get('/articles/', {'q': 'echarpe introuvable'}), 'Écharpe brodée Kinoise')
         for i in range(60):
             Product.objects.create(shop_id='s1', name=f'Article page {i}', price=Decimal('1'), cat=p.cat).variants.create(size='U', color='Noir', qty=1)
+        import re
         r = self.client.get('/articles/', {'q': 'article page'})
-        self.assertEqual(len(r.context['items']), 48)
+        self.assertEqual(r.context['count'], 60)
+        self.assertEqual(len(set(re.findall(r'Article page (\d+)', r.content.decode()))), 48)
         self.assertContains(r, 'Page suivante')
         r2 = self.client.get('/articles/', {'q': 'article page', 'page': 2})
-        self.assertEqual(len(r2.context['items']), 12)
+        self.assertEqual(len(set(re.findall(r'Article page (\d+)', r2.content.decode()))), 12)
 
 
 class LanguesTests(BnbTestCase):

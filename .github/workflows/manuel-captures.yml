@@ -20,7 +20,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python manage.py migrate --noinput -v0
           python manage.py bnb_demo -v0 > /dev/null
-          nohup python manage.py runserver 127.0.0.1:8000 --noreload > server.log 2>&1 &
+          BNB_DEBUG=1 nohup python manage.py runserver 127.0.0.1:8000 --noreload > server.log 2>&1 &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/api/ping/ >/dev/null && break; sleep 1; done
       - name: Captures
         run: python tools/manuel/captures.py manuel-captures

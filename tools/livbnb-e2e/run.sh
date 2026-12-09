@@ -6,7 +6,7 @@ PKG=cd.bisondeboutique.livbnb
 mkdir -p e2e-shots
 
 # serveur BNB de démonstration, joignable par l'émulateur à l'adresse 10.0.2.2:8000
-nohup python manage.py runserver 0.0.0.0:8000 --noreload > server.log 2>&1 &
+BNB_DEBUG=1 nohup python manage.py runserver 0.0.0.0:8000 --noreload > server.log 2>&1 &
 for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/api/ping/ >/dev/null && break; sleep 1; done
 
 adb wait-for-device

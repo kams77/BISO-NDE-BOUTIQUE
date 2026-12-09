@@ -22,8 +22,16 @@ def _q(v):
     return Decimal(v).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
+_LOCAL = {}
+
+
 def _all(shop_id):
-    """Promotions actives de l'établissement, gardées 30 secondes en mémoire (vidées à chaque modification)."""
+    """Promotions actives de l'établissement, gardées 30 secondes en cache partagé (vidées à chaque modification)
+    et 5 secondes dans le processus : une page de 48 articles ne relit pas le cache 48 fois."""
+    import time
+    hit = _LOCAL.get(shop_id)
+    if hit and time.monotonic() - hit[0] < 5:
+        return hit[1]
     key = f'promos:{shop_id}'
     data = cache.get(key)
     if data is None:
@@ -35,11 +43,13 @@ def _all(shop_id):
             p.pids = {x.id for x in p.products.all()}
             data.append(p)
         cache.set(key, data, 30)
+    _LOCAL[shop_id] = (time.monotonic(), data)
     return data
 
 
 def forget(shop_id):
     cache.delete(f'promos:{shop_id}')
+    _LOCAL.pop(shop_id, None)
 
 
 def applies(p, product):

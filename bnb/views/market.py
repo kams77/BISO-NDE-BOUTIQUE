@@ -56,6 +56,18 @@ def _instock():
 
 
 def home(request):
+    """Accueil du Market : contenu gardé 60 s en cache (le même pour tous les visiteurs, par langue)."""
+    from django.core.cache import cache
+    from django.utils.translation import get_language
+    key = f'accueil:{get_language()}'
+    d = cache.get(key)
+    if d is None:
+        d = _home_data()
+        cache.set(key, d, 60)
+    return render(request, 'bnb/market/home.html', dict(d, f={}))
+
+
+def _home_data():
     shops = visible_shops()
     ids = [s.id for s in shops]
     base = Product.objects.filter(shop_id__in=ids, published=True, blocked=False)
@@ -95,10 +107,8 @@ def home(request):
             spons.append(card_info(b.product))
         elif not b.product_id and b.shop not in spons_shops:
             spons_shops.append(b.shop)
-    return render(request, 'bnb/market/home.html', {
-        'shops': shops, 'n_products': sum(per_shop.values()), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
-        'rows': rows, 'latest': [card_info(p) for p in latest], 'f': {}, 'spons': spons[:8], 'spons_shops': spons_shops[:4],
-    })
+    return {'shops': shops, 'n_products': sum(per_shop.values()), 'n_communes': len({s.commune for s in shops}), 'pick': pick[:3],
+            'rows': rows, 'latest': [card_info(p) for p in latest], 'spons': spons[:8], 'spons_shops': spons_shops[:4]}
 
 
 PAGE_SIZE = 48
@@ -147,15 +157,29 @@ def catalogue(request):
         qs = search(qs, f['q'])
     if not (f['q'] and qs.query.order_by):
         qs = qs.order_by({'asc': 'price_min', 'desc': '-price_min'}.get(f['sort'], '-created'), 'id')
-    page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
-    sizes = sorted(set(Variant.objects.filter(product__in=pool.order_by().values('pk'), qty__gt=0).exclude(size='').values_list('size', flat=True)))
-    brands = sorted({b.strip() for b in pool.exclude(brand='').values_list('brand', flat=True).distinct()}, key=norm)
+    # résultats et listes de filtres gardés 60 s par adresse et par langue : pages rapides même avec beaucoup de visiteurs
+    import hashlib
+    from django.core.cache import cache
+    from django.template.loader import render_to_string
+    from django.utils.safestring import mark_safe
+    from django.utils.translation import get_language
+    key = 'catalogue:' + hashlib.sha256(f'{get_language()}|{request.get_full_path()}'.encode()).hexdigest()
+    got = cache.get(key)
+    if got is None:
+        page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
+        keep = request.GET.copy()
+        keep.pop('page', None)
+        got = {'grid': render_to_string('bnb/market/_grid.html', {'items': [card_info(p) for p in page.object_list], 'page': page,
+                                                                   'keep': keep.urlencode()}, request=request),
+               'count': page.paginator.count,
+               'sizes': sorted(set(Variant.objects.filter(product__in=pool.order_by().values('pk'), qty__gt=0).exclude(size='')
+                                   .values_list('size', flat=True))),
+               'brands': sorted({b.strip() for b in pool.exclude(brand='').values_list('brand', flat=True).distinct()}, key=norm)}
+        cache.set(key, got, 60)
     cat_name = dict((k, n) for k, n, *_ in C.ALLCATS).get(f['cat'], '') if f['cat'] else ''
-    keep = request.GET.copy()
-    keep.pop('page', None)
     return render(request, 'bnb/market/catalogue.html', {
-        'f': f, 'items': [card_info(p) for p in page.object_list], 'count': page.paginator.count, 'page': page, 'keep': keep.urlencode(),
-        'sizes': sizes, 'brands': brands, 'conditions': C.CONDITIONS, 'segments': C.SEGMENTS, 'seg_name': C.SEG_NAME.get(f['seg'], ''),
+        'f': f, 'grid': mark_safe(got['grid']), 'items': got['count'], 'count': got['count'],
+        'sizes': got['sizes'], 'brands': got['brands'], 'conditions': C.CONDITIONS, 'segments': C.SEGMENTS, 'seg_name': C.SEG_NAME.get(f['seg'], ''),
         'communes': sorted({s.commune for s in shops}), 'cat_name': cat_name, 'shops': shops,
         'shop': next((s for s in shops if s.id == f['shop']), None),
     })

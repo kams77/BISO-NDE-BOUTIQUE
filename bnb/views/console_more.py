@@ -170,8 +170,14 @@ def alertes(request):
     if request.method == 'POST' and request.POST.get('act') == 'test':
         n = notify.send(request.POST.get('phone', ''), request.POST.get('text', '').strip() or 'BNB : message de test.', 'test')
         if n:
-            S.audit(request.user, 'Alerte de test envoyée', n.to, n.get_status_display() if hasattr(n, 'get_status_display') else n.status)
-            messages.success(request, f'Message de test {"simulé" if n.status == "simule" else "envoyé"} vers {n.to}.')
+            if not getattr(settings, 'NOTIFY_SYNC', False) and n.status == 'attente' and notify.channels():
+                notify.deliver(n.id)  # le test part tout de suite, pour voir le résultat
+                n.refresh_from_db()
+            S.audit(request.user, 'Alerte de test envoyée', n.to, n.status)
+            if n.status == 'envoye':
+                messages.success(request, f'Message de test envoyé vers {n.to} par {n.provider}.')
+            else:
+                messages.error(request, f'Message de test non envoyé vers {n.to} : {n.error or "en file d’attente"}.')
         else:
             messages.error(request, 'Numéro de téléphone invalide.')
         return _back(request)
@@ -180,10 +186,11 @@ def alertes(request):
     rows = qs.filter(status=f) if f else qs
     rows = rows.filter(event=ev) if ev else rows
     m7 = timezone.now() - timedelta(days=7)
-    stats = {k: qs.filter(created__gte=m7, status=k).count() for k in ('envoye', 'simule', 'echec', 'attente')}
+    stats = {k: qs.filter(created__gte=m7, status=k).count() for k in ('envoye', 'echec', 'attente')}
     events = qs.values_list('event', flat=True).distinct().order_by('event')
     return render(request, 'bnb/console/alertes.html', ctx(request, rows=rows[:150], f=f, ev=ev, stats=stats, events=events,
-                                                         sms=settings.SMS_PROVIDER, wa=settings.WHATSAPP_PROVIDER, first=settings.NOTIFY_FIRST,
+                                                         sms=settings.SMS_PROVIDER, sms2=settings.SMS_FALLBACK, wa=settings.WHATSAPP_PROVIDER,
+                                                         first=settings.NOTIFY_FIRST, live=notify.configured(),
                                                          public_url=settings.PUBLIC_URL))
 
 

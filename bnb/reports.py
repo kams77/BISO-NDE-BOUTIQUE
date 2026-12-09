@@ -143,7 +143,7 @@ SHOP_REPORTS = [
     ('stock', 'Stock', 'État du stock en ce moment : quantités, valeur au prix d’achat et au prix de vente, ruptures.'),
     ('commandes', 'Commandes en ligne', 'Toutes les commandes du Market passées sur la période, avec leur état.'),
     ('clients', 'Clients', 'Clients identifiés par leur téléphone (Market et caisse).'),
-    ('portefeuille', 'Portefeuille Vippi', 'Mouvements du portefeuille : versements, commissions, abonnement, retraits.'),
+    ('portefeuille', 'Portefeuille', 'Mouvements du portefeuille : versements, commissions, abonnement, retraits.'),
     ('equipe', 'Équipe', 'Ventes en caisse par vendeur.'),
 ]
 
@@ -348,8 +348,8 @@ def r_portefeuille(shops, p):
     total = [''] * len(cols)
     total[0] = 'Solde des mouvements'
     total[-2] = sum(sums.values(), D0)
-    return Report('portefeuille', 'Portefeuille Vippi', kpis=[
-        ('Versé par Vippi', sums['reversement'], 'money', 'ventes livrées, commission déduite'), ('Commissions BNB', -sums['commission'], 'money', ''),
+    return Report('portefeuille', 'Portefeuille', kpis=[
+        ('Crédité après livraison', sums['reversement'], 'money', 'ventes livrées, commission déduite'), ('Commissions BNB', -sums['commission'], 'money', ''),
         ('Abonnement', -sums['abonnement'], 'money', ''), ('Retraits', -sums['retrait'], 'money', ''), ('Solde actuel', bal, 'money', 'tous mouvements')],
         cols=cols, rows=rows, total=total, empty='Aucun mouvement sur la période.')
 
@@ -547,7 +547,7 @@ def c_litiges(p):
                      timezone.localtime(d.closed_at) if d.closed_at else None])
     delivered = Order.objects.filter(status='livree', delivered_at__gte=p.since, delivered_at__lt=p.until).count()
     return Report('litiges', 'Litiges', kpis=[('Réclamations', len(rows), 'int', f'{pct(len(rows), delivered):.1f} % des commandes livrées'.replace('.', ',')),
-                                             ('Ouvertes', st.get('ouvert', 0), 'int', ''), ('Remboursé par Vippi', sum(r[6] for r in rows), 'money', '')],
+                                             ('Ouvertes', st.get('ouvert', 0), 'int', ''), ('Remboursé par pawaPay', sum(r[6] for r in rows), 'money', '')],
                   cols=[('Date', 'datetime'), ('Commande', 'text'), ('Boutique', 'text'), ('Motif', 'text'), ('État', 'text'), ('Décision', 'text'),
                         ('Remboursé', 'money'), ('Décidé par', 'text'), ('Clos le', 'datetime')],
                   rows=rows, total=['Total', '', '', '', '', '', sum(r[6] for r in rows), '', None], empty='Aucune réclamation sur la période.')

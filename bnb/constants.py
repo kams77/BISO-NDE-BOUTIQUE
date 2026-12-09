@@ -51,19 +51,28 @@ SAV_CLASS = {'recu': 'warn', 'reparation': 'blue', 'pret': 'ok', 'rendu': '', 'e
 
 SHOP_STATUS = [('attente', 'En attente de validation'), ('active', 'Active'), ('refusee', 'Inscription refusée'), ('suspendue', 'Suspendue par BNB')]
 ORDER_STATUS = [('nouvelle', 'Nouvelle'), ('confirmee', 'Confirmée'), ('expediee', 'Expédiée'), ('livree', 'Livrée'), ('annulee', 'Annulée')]
-PAY_CHOICES = [('mobile', 'Mobile Money via Vippi'), ('livraison', 'Paiement à la livraison'), ('retrait', 'Retrait et paiement en boutique')]
+PAY_CHOICES = [('mobile', 'Mobile Money (pawaPay)'), ('livraison', 'Paiement à la livraison'), ('retrait', 'Retrait et paiement en boutique')]
 POS_PAY = [('especes', 'Espèces'), ('mobile', 'Mobile Money'), ('carte', 'Carte bancaire')]
 POS_PAY_ALL = POS_PAY + [('credit', 'Crédit (à payer plus tard)'), ('avoir', 'Avoir')]
 LIV_STATES = [('', '—'), ('aucun', 'Aucun livreur'), ('proposee', 'Proposée'), ('acceptee', 'Acceptée'), ('enroute', 'En route'), ('recue', 'Reçue par le client'), ('validee', 'Validée')]
 ACTIVE_LIV = ('proposee', 'acceptee', 'enroute', 'recue')
 OFFER_SECONDS = 180          # une mission proposée passe au livreur suivant après 3 minutes
-SIMX = 30                    # accélération de la simulation de trajet (sans GPS)
 GPS_FRESH_SECONDS = 120
 
 WALLET_TYPES = {
-    'recharge': 'Rechargement', 'retrait': 'Retrait', 'reversement': 'Versé par Vippi après livraison', 'commission': 'Commission BNB',
+    'recharge': 'Rechargement', 'retrait': 'Retrait', 'reversement': 'Crédité après livraison', 'commission': 'Commission BNB',
     'abonnement': 'Abonnement BNB', 'retenue': 'Retenue litige', 'remboursement': 'Remboursement client',
+    'annulation': 'Retrait échoué : montant rendu', 'livraison': 'Frais de livraison (livreur de la boutique)',
 }
+
+# Paiements Mobile Money réels (pawaPay)
+PAYMENT_KINDS = [('depot', 'Encaissement'), ('versement', 'Versement'), ('remboursement', 'Remboursement')]
+PAYMENT_PURPOSES = [('commande', 'Commande Market'), ('recharge', 'Rechargement boutique'), ('retrait', 'Retrait boutique'),
+                    ('livreur', 'Paiement livreur'), ('remboursement', 'Remboursement client')]
+PAYMENT_STATES = [('cree', 'En préparation'), ('accepte', 'En attente'), ('en_cours', 'En cours'), ('reussi', 'Réussi'),
+                  ('echoue', 'Échoué'), ('rejete', 'Refusé')]
+PAYMENT_OPEN = ('cree', 'accepte', 'en_cours')
+PAY_STATES = [('', '—'), ('attente', 'Paiement en attente'), ('paye', 'Payé'), ('echec', 'Paiement échoué'), ('rembourse', 'Remboursé')]
 
 PLAN_ORDER = ('essentiel', 'pro', 'entreprise')
 DEFAULT_PLANS = {
@@ -74,19 +83,19 @@ DEFAULT_PLANS = {
 
 VCHK = {
     'mod': [('contenu', 'Nom, description et photos conformes à la charte BNB')],
-    'fin': [('forfait', 'Forfait et prix confirmés avec le gérant'), ('vippi', 'Compte Vippi de la boutique vérifié'), ('momo', 'Numéro Mobile Money au nom du titulaire')],
+    'fin': [('forfait', 'Forfait et prix confirmés avec le gérant'), ('vippi', 'Numéro de retrait Mobile Money vérifié'), ('momo', 'Numéro Mobile Money au nom du titulaire')],
     'adm': [('revue', 'Avis de la modération et de la finance relus')],
 }
 STEP_ROLE = {'mod': 'moderation', 'fin': 'finance', 'adm': 'super'}
 STEP_NAME = {'mod': 'Modération', 'fin': 'Finance', 'adm': 'Administration'}
-STEP_DESC = {'mod': 'Documents et contenu de la boutique', 'fin': 'Forfait, abonnement et compte Vippi', 'adm': 'Contrôle final et activation'}
+STEP_DESC = {'mod': 'Documents et contenu de la boutique', 'fin': 'Forfait, abonnement et numéro de retrait', 'adm': 'Contrôle final et activation'}
 STEPS = ('mod', 'fin', 'adm')
-REJECT_REASONS = ['Documents incomplets', 'Documents illisibles', 'Activité non conforme', 'Doublon d’une boutique existante', 'Compte Vippi non vérifié', 'Forfait ou paiement non confirmé']
+REJECT_REASONS = ['Documents incomplets', 'Documents illisibles', 'Activité non conforme', 'Doublon d’une boutique existante', 'Numéro de retrait non vérifié', 'Forfait ou paiement non confirmé']
 
 SHOP_ROLES = [('proprietaire', 'Propriétaire'), ('gerant', 'Gérant(e)'), ('caissier', 'Caissier(ère)')]
 ADMIN_ROLES = [('super', 'Super-admin'), ('finance', 'Finance'), ('moderation', 'Modération'), ('support', 'Support client')]
 ADMIN_ROLE_DESC = {
-    'super': 'Accès complet à la plateforme', 'finance': 'Revenus (commissions et abonnements), suivi Vippi, commandes',
+    'super': 'Accès complet à la plateforme', 'finance': 'Revenus (commissions et abonnements), paiements pawaPay, commandes',
     'moderation': 'Boutiques, validations, articles', 'support': 'Commandes, litiges, boutiques',
 }
 
@@ -114,7 +123,7 @@ SHOP_MODULES = [
     ('messages', 'Messages clients', 'chat', 'Relation client', None, None, ALL_SHOP_ROLES),
     ('avis', 'Avis clients', 'star', 'Relation client', None, None, MGR),
     ('etabs', 'Mes établissements', 'store', 'Gestion', None, None, ('proprietaire',)),
-    ('portefeuille', 'Portefeuille Vippi', 'wallet', 'Gestion', None, None, MGR),
+    ('portefeuille', 'Portefeuille', 'wallet', 'Gestion', None, None, MGR),
     ('boost', 'Partage et boost', 'send', 'Gestion', None, None, MGR),
     ('livreurs', 'Livreurs', 'truck', 'Gestion', None, None, MGR),
     ('equipe', 'Équipe', 'team', 'Gestion', None, None, MGR),
@@ -141,7 +150,7 @@ CONSOLE_MODULES = [
     ('boosts', 'Boosts', 'send', 'Commerce', ('super', 'support', 'finance')),
     ('litiges', 'Litiges', 'alert', 'Commerce', ('super', 'support')),
     ('articles', 'Modération des articles', 'tag', 'Commerce', ('super', 'moderation')),
-    ('portefeuille', 'Portefeuille BNB · Vippi', 'wallet', 'Argent', ('super', 'finance')),
+    ('portefeuille', 'Paiements pawaPay', 'wallet', 'Argent', ('super', 'finance')),
     ('alertes', 'SMS et WhatsApp', 'chat', 'Système', ('super', 'support')),
     ('reglages', 'Forfaits et réglages', 'sliders', 'Système', ('super',)),
     ('equipe', 'Équipe BNB', 'team', 'Système', ('super',)),
@@ -186,6 +195,7 @@ BOOST_QUOTA = {'essentiel': 1, 'pro': 4, 'entreprise': 15}
 
 # ---------------------------------------------------------------- litiges, signalements, démos
 DREASONS = ['Colis non reçu', 'Article non conforme', 'Article endommagé', 'Autre']
+TERMS_VERSION = '2026-12'     # version des conditions générales (acceptée à la commande et à l'inscription)
 DISPUTE_DAYS = 14            # réclamation possible jusqu'à 14 jours après la livraison
 RECOVER_PCT = 30             # part de chaque versement retenue pour rembourser un litige déjà payé à la boutique
 RREASONS = ['Contrefaçon', 'Prix ou description trompeurs', 'Photos non conformes', 'Article interdit', 'Demande de paiement hors BNB', 'Autre']

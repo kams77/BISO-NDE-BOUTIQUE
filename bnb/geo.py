@@ -38,7 +38,48 @@ def km_between(a, b):
 
 
 def road_km(a, b):
-    return km_between(a, b) * 1.35
+    """Distance par la route : OpenRouteService si la clé est configurée (résultat gardé 7 jours), sinon estimation
+    à partir de la distance à vol d'oiseau (× 1,35, valeur moyenne mesurée sur les rues de Kinshasa)."""
+    r = route(a, b, quick=True)
+    return r['km'] if r else km_between(a, b) * 1.35
+
+
+def route(a, b, quick=False):
+    """Itinéraire réel par la route (OpenRouteService) : {'km', 'min', 'pts'} ou None (pas de clé, pas de réponse).
+
+    quick=True : réponse seulement si elle est déjà connue (cache) ou si l'appel répond vite ; jamais bloquant longtemps."""
+    from django.conf import settings
+    from django.core.cache import cache
+    key_ = getattr(settings, 'ORS_KEY', '')
+    if not key_ or not a or not b:
+        return None
+    ck = 'ors:%.4f,%.4f:%.4f,%.4f' % (a['lat'], a['lng'], b['lat'], b['lng'])
+    hit = cache.get(ck)
+    if hit is not None:
+        return hit or None
+    if cache.get('ors-down'):
+        return None
+    import json
+    import urllib.request
+    body = json.dumps({'coordinates': [[a['lng'], a['lat']], [b['lng'], b['lat']]], 'instructions': False}).encode()
+    req = urllib.request.Request('https://api.openrouteservice.org/v2/directions/driving-car/geojson', data=body, method='POST',
+                                 headers={'Authorization': key_, 'Content-Type': 'application/json', 'Accept': 'application/geo+json'})
+    try:
+        with urllib.request.urlopen(req, timeout=3 if quick else 8) as r:
+            j = json.loads(r.read() or b'{}')
+        f = (j.get('features') or [{}])[0]
+        sm = (f.get('properties') or {}).get('summary') or {}
+        pts = [[round(c[1], 5), round(c[0], 5)] for c in (f.get('geometry') or {}).get('coordinates') or []]
+        out = {'km': round(sm.get('distance', 0) / 1000, 2), 'min': round(sm.get('duration', 0) / 60, 1), 'pts': pts[::max(1, len(pts) // 400)]}
+        if not pts:
+            raise ValueError('itinéraire vide')
+    except Exception as e:  # quota, réseau : on ne redemande pas pendant 2 minutes
+        import logging
+        logging.getLogger('bnb.geo').warning('OpenRouteService indisponible : %s', e)
+        cache.set('ors-down', 1, 120)
+        return None
+    cache.set(ck, out, 7 * 86400)
+    return out
 
 
 def lerp(a, b, k):
@@ -46,9 +87,17 @@ def lerp(a, b, k):
 
 
 def agent_pos(a):
+    """Position pour choisir le livreur le plus proche : dernière position GPS, sinon le centre de sa commune."""
     if a.lat is not None and a.lng is not None:
         return {'lat': a.lat, 'lng': a.lng}
     return ll_of(a.commune, a.id)
+
+
+def agent_real_pos(a):
+    """Position réelle (GPS du téléphone) ou None : jamais de position inventée sur une carte."""
+    if a and a.lat is not None and a.lng is not None and a.gps_at:
+        return {'lat': a.lat, 'lng': a.lng}
+    return None
 
 
 def shop_ll(s):
@@ -95,7 +144,7 @@ def _pt(p, name, sub=''):
 
 
 def map_order(o, who='client'):
-    """Données de la carte d'une livraison : boutique, client, livreur et étape en cours."""
+    """Données de la carte d'une livraison : boutique, client, livreur (position GPS réelle seulement) et étape en cours."""
     x = liv_state(o)
     a = o.agent
     d = {'id': f'o-{o.id}', 'kind': 'order', 'who': who, 'leg': x['leg'], 'liv': o.liv,
@@ -104,24 +153,29 @@ def map_order(o, who='client'):
                      o.customer_commune + (f' · {o.customer_addr}' if o.customer_addr and who != 'client' else '')),
          'exact': o.dest_lat is not None}
     if a and o.liv in ('proposee', 'acceptee', 'enroute', 'recue'):
-        pos = agent_pos(a) if o.liv == 'proposee' else x['pos']
-        d['agent'] = dict(_pt(pos, a.name, (C.VEH.get(a.vehicle) or ['Moto'])[0]), veh=a.vehicle, gps=bool(x['gps'] or (o.liv == 'proposee' and a.gps_on())))
+        pos = agent_real_pos(a) if o.liv == 'proposee' else x['pos']
+        if pos and o.liv != 'recue':
+            d['agent'] = dict(_pt(pos, a.name, (C.VEH.get(a.vehicle) or ['Moto'])[0]), veh=a.vehicle, gps=bool(a.gps_on()),
+                              seen=timezone.localtime(a.gps_at).strftime('%H:%M') if a.gps_at else '')
     if x['leg'] == 1:
         d['from'] = _pt(x['f'], 'Départ')
     return d
 
 
 def map_fleet(agents, orders=(), shops=()):
-    """Carte des livreurs (position, en ligne ou non) et des livraisons en cours."""
+    """Carte des livreurs (position GPS réelle seulement) et des livraisons en cours."""
     out = {'id': 'fleet', 'kind': 'fleet', 'agents': [], 'missions': [], 'shops': []}
     for a in agents:
-        p = agent_pos(a)
-        out['agents'].append(dict(_pt(p, a.name, (C.VEH.get(a.vehicle) or ['Moto'])[0]), veh=a.vehicle, online=a.online, gps=a.gps_on(),
-                                  st=a.status))
+        p = agent_real_pos(a)
+        if p:
+            out['agents'].append(dict(_pt(p, a.name, (C.VEH.get(a.vehicle) or ['Moto'])[0]), veh=a.vehicle, online=a.online, gps=a.gps_on(),
+                                      st=a.status))
     for o in orders:
         x = liv_state(o)
-        out['missions'].append({'num': o.num, 'liv': o.liv, 'leg': x['leg'], 'shop': _pt(x['sp'], o.shop.name), 'dest': _pt(x['d'], o.customer_name),
-                                'pos': _pt(x['pos'], o.agent.name if o.agent else '')})
+        m = {'num': o.num, 'liv': o.liv, 'leg': x['leg'], 'shop': _pt(x['sp'], o.shop.name), 'dest': _pt(x['d'], o.customer_name)}
+        if x['pos']:
+            m['pos'] = _pt(x['pos'], o.agent.name if o.agent else '')
+        out['missions'].append(m)
     for s in shops:
         out['shops'].append(_pt(shop_ll(s), s.name, s.commune))
     return out
@@ -138,41 +192,39 @@ def liv_state(o, now=None):
 
 
 def _liv_state(o, now=None):
-    """Où en est la livraison : étape (0 avant, 1 vers la boutique, 2 vers le client, 3 livré), avancement, position, minutes restantes."""
-    now = now or timezone.now()
+    """Où en est la livraison : étape (0 avant, 1 vers la boutique, 2 vers le client, 3 livré), avancement, position
+    réelle du livreur (GPS) et minutes restantes. Sans GPS récent, rien n'est inventé : pas de position, pas de délai."""
     a = o.agent
     sp, d = shop_ll(o.shop), dest_ll(o)
     v = speed(a)
     st = o.liv
-    if st in ('acceptee', 'enroute') and a and a.gps_on():
+    if st in ('acceptee', 'enroute'):
         f = ({'lat': o.from_lat, 'lng': o.from_lng} if o.from_lat is not None else sp) if st == 'acceptee' else sp
         t = sp if st == 'acceptee' else d
-        km, left = road_km(f, t), road_km(agent_pos(a), t)
-        k = max(0, min(1, 1 - left / km)) if km else 1
-        return {'leg': 1 if st == 'acceptee' else 2, 'k': k, 'pos': agent_pos(a), 'eta': left / v * 60, 'km': km, 'sp': sp, 'd': d, 'f': f, 'gps': True}
-    if st == 'acceptee':
-        f = {'lat': o.from_lat, 'lng': o.from_lng} if o.from_lat is not None else sp
-        km = road_km(f, sp)
-        mn = km / v * 60
-        el = ((now - o.accepted_at).total_seconds() if o.accepted_at else 0) * C.SIMX / 60
-        k = min(1, el / mn) if mn else 1
-        return {'leg': 1, 'k': k, 'pos': lerp(f, sp, k), 'eta': max(0, mn - el), 'km': km, 'sp': sp, 'd': d, 'f': f, 'gps': False}
-    if st == 'enroute':
-        km = road_km(sp, d)
-        mn = km / v * 60
-        el = ((now - o.taken_at).total_seconds() if o.taken_at else 0) * C.SIMX / 60
-        k = min(1, el / mn) if mn else 1
-        return {'leg': 2, 'k': k, 'pos': lerp(sp, d, k), 'eta': max(0, mn - el), 'km': km, 'sp': sp, 'd': d, 'f': sp, 'gps': False}
+        km = road_km(f, t)
+        pos = agent_real_pos(a)
+        fresh = bool(a and a.gps_on())
+        if pos:
+            left = road_km(pos, t) if fresh else km_between(pos, t) * 1.35
+            k = max(0, min(1, 1 - left / km)) if km else 1
+            return {'leg': 1 if st == 'acceptee' else 2, 'k': k, 'pos': pos, 'eta': left / v * 60 if fresh else None, 'km': km,
+                    'sp': sp, 'd': d, 'f': f, 'gps': fresh, 'seen': a.gps_at}
+        return {'leg': 1 if st == 'acceptee' else 2, 'k': 0, 'pos': None, 'eta': None, 'km': km, 'sp': sp, 'd': d, 'f': f,
+                'gps': False, 'seen': None}
     if st in ('recue', 'validee'):
-        return {'leg': 3, 'k': 1, 'pos': d, 'eta': 0, 'km': road_km(sp, d), 'sp': sp, 'd': d, 'f': sp, 'gps': False}
-    p = agent_pos(a) if a else sp
-    return {'leg': 0, 'k': 0, 'pos': p, 'eta': None, 'km': road_km(p, d), 'sp': sp, 'd': d, 'f': p, 'gps': False}
+        return {'leg': 3, 'k': 1, 'pos': d, 'eta': 0, 'km': road_km(sp, d), 'sp': sp, 'd': d, 'f': sp, 'gps': False, 'seen': None}
+    p = agent_real_pos(a) if a else None
+    return {'leg': 0, 'k': 0, 'pos': p, 'eta': None, 'km': road_km(p or sp, d), 'sp': sp, 'd': d, 'f': p or sp, 'gps': False, 'seen': None}
 
 
 def eta_txt(m):
     if m is None:
         return ''
     return 'moins d’une minute' if m < 1 else f'≈ {math.ceil(m)} min'
+
+
+def _eta(x):
+    return f' ({eta_txt(x["eta"])})' if x.get('eta') else ''
 
 
 def liv_txt(o, who='shop'):
@@ -184,15 +236,15 @@ def liv_txt(o, who='shop'):
     if who == 'agent':
         return {
             'proposee': 'Nouvelle mission',
-            'acceptee': (f'Vous êtes à la boutique {s.name}' + (' : attendez la confirmation de la commande' if o.status == 'nouvelle' else ' : prenez le colis')) if x['k'] >= 1 else f'Direction la boutique {s.name} ({eta_txt(x["eta"])})',
-            'enroute': 'Vous êtes arrivé : remettez le colis au client' if x['k'] >= 1 else f'En route vers le client à {o.customer_commune} ({eta_txt(x["eta"])})',
+            'acceptee': (f'Vous êtes à la boutique {s.name}' + (' : attendez la confirmation de la commande' if o.status == 'nouvelle' else ' : prenez le colis')) if x['k'] >= 1 else f'Direction la boutique {s.name}{_eta(x)}',
+            'enroute': 'Vous êtes arrivé : remettez le colis au client' if x['k'] >= 1 else f'En route vers le client à {o.customer_commune}{_eta(x)}',
             'recue': 'Le client a confirmé la réception : validez la livraison',
             'validee': 'Livraison validée : BNB a confirmé la transaction',
         }.get(st, '')
     return {
         'proposee': 'Recherche d’un livreur proche de vous…' if who == 'client' else f'Proposée à {n}, en attente de sa réponse',
-        'acceptee': (f'{n} est à la boutique {s.name}' + (' : la commande doit être confirmée' if o.status == 'nouvelle' else '')) if x['k'] >= 1 else f'{n} se rend à la boutique {s.name} ({eta_txt(x["eta"])})',
-        'enroute': f'{n} est arrivé à destination' if x['k'] >= 1 else f'{n} est en route vers ' + ('vous' if who == 'client' else o.customer_commune) + f' ({eta_txt(x["eta"])})',
+        'acceptee': (f'{n} est à la boutique {s.name}' + (' : la commande doit être confirmée' if o.status == 'nouvelle' else '')) if x['k'] >= 1 else f'{n} se rend à la boutique {s.name}{_eta(x)}',
+        'enroute': f'{n} est arrivé à destination' if x['k'] >= 1 else f'{n} est en route vers ' + ('vous' if who == 'client' else o.customer_commune) + _eta(x),
         'recue': 'Vous avez confirmé la réception. Le livreur valide la livraison.' if who == 'client' else f'Le client a confirmé la réception : {n} doit valider',
         'validee': 'Livraison validée par le client et le livreur : BNB a confirmé la transaction',
         'aucun': ('Aucun livreur en voiture disponible pour le moment (article encombrant)' if st == 'aucun' and o.bulky else 'Aucun livreur disponible pour le moment'),
@@ -255,19 +307,22 @@ def kin_map(o=None, aria='Plan schématique de Kinshasa', agents=None):
         else:
             g.append(f'<text class="km-l" x="{_r2(a + q(5))}" y="{_r2(b + q(11))}">{escape(n)}</text>')
     for ag in agents or []:
-        ax, ay = mxy(agent_pos(ag))
+        rp = agent_real_pos(ag)
+        if not rp:
+            continue
+        ax, ay = mxy(rp)
         g.append(f'<circle class="km-ag{"" if ag.online else " off"}" cx="{ax}" cy="{ay}" r="{q(5)}"><title>{escape(ag.name)}</title></circle>')
     if o and x:
         sx, sy = mxy(x['sp'])
         dx, dy = mxy(x['d'])
         fx, fy = mxy(x['f'])
-        ax, ay = mxy(x['pos'])
         if x['leg'] == 1:
             g.append(f'<line class="km-rt" x1="{fx}" y1="{fy}" x2="{sx}" y2="{sy}"/>')
         g.append(f'<line class="km-rt{" on" if x["leg"] >= 2 else ""}" x1="{sx}" y1="{sy}" x2="{dx}" y2="{dy}"/>'
                  f'<g transform="translate({sx} {sy}) scale({_r2(1 / z)})"><rect class="km-shop" x="-8" y="-8" width="16" height="16" rx="4"/></g>'
                  f'<g transform="translate({dx} {dy}) scale({_r2(1 / z)})"><path class="km-pin" d="M0 1c-6-7-9-10-9-14a9 9 0 0 1 18 0c0 4-3 7-9 14z"/><circle cx="0" cy="-13" r="3.2" fill="#fff"/></g>')
-        if o.liv in ('acceptee', 'enroute', 'recue', 'validee'):
+        if o.liv in ('acceptee', 'enroute', 'recue', 'validee') and x['pos']:
+            ax, ay = mxy(x['pos'])
             g.append(f'<circle class="km-halo" cx="{ax}" cy="{ay}" r="{q(14)}"/><circle class="km-me" cx="{ax}" cy="{ay}" r="{q(7)}"/>')
     return (f'<svg class="kmap" viewBox="{" ".join(str(v) for v in vb)}" style="--z:{z}" role="img" aria-label="{escape(aria)}">'
             + ''.join(g) + '</svg>')

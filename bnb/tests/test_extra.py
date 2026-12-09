@@ -96,9 +96,9 @@ class MarketRelationTests(BnbTestCase):
         self.assertContains(self.ok('/boutique/messages/'), 'Existe-t-elle en bleu')
         self.client.post('/boutique/messages/', {'t': m.thread, 'text': 'Oui, en M et L.'})
         self.assertTrue(Message.objects.filter(thread=m.thread, sender='shop').exists())
-        self.assertTrue(Notice.objects.filter(event='reply', to='+243814445566', status='simule').exists())
+        self.assertTrue(Notice.objects.filter(event='reply', to='+243814445566', status='envoye').exists())
         c = self.client_class()
-        self.assertContains(c.get('/suivi/', {'tel': '+243 81 444 5566'}), 'Oui, en M et L.')
+        self.assertContains(self.track_as('+243 81 444 5566', c).get('/suivi/'), 'Oui, en M et L.')
 
     def test_limite_des_formulaires_publics(self):
         p = Product.objects.get(pk='p01')
@@ -109,7 +109,7 @@ class MarketRelationTests(BnbTestCase):
     def test_avis_verifie(self):
         o = Order.objects.get(pk='o05')  # livrée, Daniel N.
         Review.objects.filter(order=o).delete()
-        self.client.get('/suivi/', {'tel': o.customer_phone})
+        self.track_as(o.customer_phone).get('/suivi/')
         self.client.post(f'/suivi/{o.id}/avis/', {'stars': '4', 'text': 'Bon tissu, livraison rapide.'})
         r = Review.objects.get(order=o)
         self.assertEqual(r.stars, 4)
@@ -119,7 +119,7 @@ class MarketRelationTests(BnbTestCase):
         self.assertContains(self.ok(f'/a/{pid}/'), 'Bon tissu, livraison rapide.')
         # un autre téléphone ne peut pas noter la commande
         c = self.client_class()
-        c.get('/suivi/', {'tel': '+243 81 999 9999'})
+        self.track_as('+243 81 999 9999', c).get('/suivi/')
         o2 = Order.objects.get(pk='o01')
         Review.objects.filter(order=o2).delete()
         c.post(f'/suivi/{o2.id}/avis/', {'stars': '5'})
@@ -130,7 +130,7 @@ class MarketRelationTests(BnbTestCase):
         o = S.place_orders([(v.id, 1)], {'name': 'Kevin L.', 'phone': '+243 81 777 1234', 'commune': 'Gombe'}, 'retrait')[0]
         for st in ('confirmee', 'expediee', 'livree'):
             o = S.order_step(o, st)
-        self.client.get('/suivi/', {'tel': '+243 81 777 1234'})
+        self.track_as('+243 81 777 1234').get('/suivi/')
         self.client.post(f'/suivi/{o.id}/reclamation/', {'reason': 'Article endommagé', 'text': 'La couture est déchirée à la livraison.'})
         d = Dispute.objects.get(order=o)
         self.client.force_login(self.user(SUPER))
@@ -149,9 +149,11 @@ class MarketRelationTests(BnbTestCase):
     def test_litige_avant_livraison_annule_la_commande(self):
         v = Variant.objects.filter(product__shop_id='s1', qty__gte=2).first()
         q0 = v.qty
-        o = S.place_orders([(v.id, 1)], {'name': 'Mamie K.', 'phone': '+243 81 777 4321', 'commune': 'Gombe', 'addr': 'Av. 1'}, 'mobile', 'M-Pesa')[0]
+        o = self.pay(S.place_orders([(v.id, 1)], {'name': 'Mamie K.', 'phone': '+243 81 777 4321', 'commune': 'Gombe', 'addr': 'Av. 1'}, 'mobile', 'M-Pesa'))[0]
         d = K.dispute_open(o, '+243 81 777 4321', 'Colis non reçu', 'Toujours rien après trois jours.')
-        K.dispute_decide(d, 'rembourse', o.total, 'Colis perdu.', self.user(SUPER))
+        with self.captureOnCommitCallbacks(execute=True):
+            K.dispute_decide(d, 'rembourse', o.total, 'Colis perdu.', self.user(SUPER))
+        self.assertEqual(self.pawapay.of('remboursement')[0]['depositId'], o.payment_id)  # remboursement réel du paiement
         o.refresh_from_db()
         v.refresh_from_db()
         self.assertEqual((o.status, v.qty), ('annulee', q0))
@@ -219,7 +221,8 @@ class ConsoleExtraTests(BnbTestCase):
         self.assertEqual(notify.e164('+243 81 234 56 78'), '+243812345678')
         self.assertEqual(notify.e164('12'), '')
         n = notify.send('+243 81 234 56 78', 'BNB : test')
-        self.assertEqual((n.status, n.to), ('simule', '+243812345678'))
+        self.assertEqual((n.status, n.to), ('envoye', '+243812345678'))
+        self.assertEqual(self.sms.sent[-1], ('+243812345678', 'BNB : test'))
         v = Variant.objects.filter(product__shop_id='s1', qty__gte=2).first()
         S.place_orders([(v.id, 1)], {'name': 'Iris N.', 'phone': '+243 81 777 0001', 'commune': 'Gombe'}, 'retrait')
         self.assertTrue(Notice.objects.filter(event='order_new', to='+243817770001').exists())
@@ -235,8 +238,13 @@ class SecuriteVitesseTests(BnbTestCase):
         csp = r['Content-Security-Policy']
         self.assertIn("script-src 'self'", csp)
         self.assertIn("frame-ancestors 'none'", csp)
-        self.assertIn('tile.openstreetmap.org', csp)
+        self.assertNotIn('openstreetmap', csp)  # aucun serveur public gratuit : fond de carte MapTiler avec clé
+        self.assertNotIn('googleapis', csp)  # polices hébergées par BNB
+        self.assertNotIn('fonts.googleapis', r.content.decode())
         self.assertIn('geolocation=(self)', r['Permissions-Policy'])
+        from bnb.middleware import build_csp
+        with self.settings(MAP_TILES='https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=abc'):
+            self.assertIn('https://api.maptiler.com', build_csp())
 
     def test_photo_verifiee_et_allegee(self):
         from io import BytesIO
@@ -266,14 +274,11 @@ class SecuriteVitesseTests(BnbTestCase):
         self.assertIn(ph.thumb.url, self.client_class().get('/b/s1/').content.decode())
 
     def test_suivi_avec_code_quand_les_sms_sont_branches(self):
-        from unittest import mock
-        from django.test import override_settings
-        sent = []
-        with override_settings(SMS_PROVIDER='africastalking'), mock.patch('bnb.notify.send', side_effect=lambda ph, txt, ev='': sent.append(txt)):
+        if True:
             r = self.client.get('/suivi/', {'tel': '+243 89 555 1205'})
             self.assertContains(r, 'Code reçu')
             self.assertNotContains(r, 'BNB-1015')
-            code = sent[-1].split('code de suivi est ')[1][:6]
+            code = self.sms.last().split('code de suivi est ')[1][:6]
             r = self.client.post('/suivi/', {'tel': '+243 89 555 1205', 'code': '000000' if code != '000000' else '111111'})
             self.assertContains(r, 'Code incorrect')
             self.client.post('/suivi/', {'tel': '+243 89 555 1205', 'code': code})

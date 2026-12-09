@@ -54,7 +54,10 @@ class PlatformConfig(models.Model):
     public_url = models.CharField('Adresse publique du site', max_length=200, blank=True)
     credit_mode = models.CharField('Ventes à crédit', max_length=10, choices=C.CREDIT_MODES, default='off',
                                    help_text='Désactivées par défaut ; seul le super-admin les active')
-    require_2fa_console = models.BooleanField('Double vérification obligatoire pour l’équipe BNB', default=False)
+    require_2fa_console = models.BooleanField('Double vérification obligatoire pour l’équipe BNB', default=True)
+    payout_daily_cap = models.DecimalField('Plafond de retrait par jour et par établissement ($)', max_digits=12, decimal_places=2,
+                                           default=Decimal('1000'))
+    payout_hold_hours = models.PositiveIntegerField('Délai avant le premier retrait vers un nouveau numéro (heures)', default=48)
 
     class Meta:
         verbose_name = 'Réglages de la plateforme'
@@ -76,8 +79,12 @@ class PlatformConfig(models.Model):
 
     def save(self, *a, **kw):
         from django.core.cache import cache
+        from django.db import DatabaseError
         super().save(*a, **kw)
-        cache.delete('bnb_cfg')
+        try:
+            cache.delete('bnb_cfg')
+        except DatabaseError:  # pendant la première migration, la table du cache n'existe pas encore
+            pass
 
 
 class Plan(models.Model):
@@ -124,6 +131,9 @@ class Account(models.Model):
     ly_block = models.PositiveIntegerField(default=100)
     ly_val = money_field(default=Decimal('5'))
     ly_market = models.BooleanField(default=True)
+    terms_version = models.CharField('Conditions des vendeurs acceptées (version)', max_length=10, blank=True)
+    terms_at = models.DateTimeField('Conditions acceptées le', null=True, blank=True)
+    phone_verified = models.BooleanField('Téléphone vérifié par SMS', default=False)
 
     def __str__(self):
         return self.name
@@ -175,6 +185,9 @@ class Shop(models.Model):
     nif = models.CharField('NIF', max_length=40, blank=True)
     invoice_mode = models.CharField('Facture normalisée', max_length=6, choices=C.INVOICE_MODES, blank=True, default='')
     return_days = models.PositiveSmallIntegerField('Délai de retour (jours)', default=7)
+    payout_phone = models.CharField('Numéro de retrait Mobile Money', max_length=20, blank=True)
+    payout_op = models.CharField('Opérateur du numéro de retrait', max_length=20, blank=True)
+    payout_since = models.DateTimeField('Numéro de retrait enregistré le', null=True, blank=True)
 
     class Meta:
         ordering = ['created']
@@ -488,7 +501,10 @@ class Order(models.Model):
     pay = models.CharField(max_length=10, choices=C.PAY_CHOICES)
     operator = models.CharField(max_length=20, blank=True)
     paid = models.BooleanField(default=False)
-    vippi_ref = models.CharField(max_length=60, blank=True)
+    pay_ref = models.CharField('Référence du paiement', max_length=60, blank=True)
+    pay_state = models.CharField(max_length=10, choices=C.PAY_STATES, blank=True, default='')
+    terms_version = models.CharField('Conditions de vente acceptées (version)', max_length=10, blank=True)
+    payment = models.ForeignKey('Payment', null=True, blank=True, on_delete=models.SET_NULL, related_name='orders')
     status = models.CharField(max_length=10, choices=C.ORDER_STATUS, default='nouvelle')
     total = money_field()
     rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('10'))
@@ -532,6 +548,10 @@ class Order(models.Model):
         return self.paid and self.status not in ('livree', 'annulee')
 
     @property
+    def awaiting_payment(self):
+        return self.pay == 'mobile' and not self.paid and self.status == 'nouvelle'
+
+    @property
     def bulky(self):
         return any(it.product and it.product.bulky for it in self.items.all())
 
@@ -558,6 +578,50 @@ class OrderItem(models.Model):
     @property
     def serial_list(self):
         return split_serials(self.serials)
+
+
+# ---------------------------------------------------------------- paiements Mobile Money (pawaPay)
+
+class Payment(models.Model):
+    """Opération Mobile Money réelle chez pawaPay : encaissement d'un client (dépôt), versement à une boutique ou à un
+    livreur, remboursement d'un client. L'identifiant est celui envoyé à pawaPay (UUID v4), gardé avant l'appel."""
+    id = models.CharField(primary_key=True, max_length=36)
+    kind = models.CharField(max_length=14, choices=C.PAYMENT_KINDS)
+    purpose = models.CharField(max_length=14, choices=C.PAYMENT_PURPOSES)
+    status = models.CharField(max_length=10, choices=C.PAYMENT_STATES, default='cree')
+    amount = money_field()
+    currency = models.CharField(max_length=3, default='USD')
+    provider = models.CharField(max_length=40, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    label = models.CharField(max_length=200, blank=True)
+    shop = models.ForeignKey(Shop, null=True, blank=True, on_delete=models.SET_NULL, related_name='payments')
+    agent = models.ForeignKey(Agent, null=True, blank=True, on_delete=models.SET_NULL, related_name='payments')
+    deposit = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='refunds')
+    order = models.ForeignKey(Order, null=True, blank=True, on_delete=models.SET_NULL, related_name='refund_payments')
+    failure = models.CharField(max_length=300, blank=True)
+    provider_ref = models.CharField(max_length=120, blank=True)
+    created = models.DateTimeField(default=timezone.now)
+    updated = models.DateTimeField(auto_now=True)
+    done_at = models.DateTimeField(null=True, blank=True)
+    next_check = models.DateTimeField(null=True, blank=True)
+    checks = models.PositiveIntegerField(default=0)
+    applied = models.BooleanField(default=False)
+    by = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-created']
+        indexes = [models.Index(fields=['status', 'next_check']), models.Index(fields=['kind', 'created'])]
+
+    def __str__(self):
+        return f'{self.get_kind_display()} {self.id}'
+
+    @property
+    def is_open(self):
+        return self.status in C.PAYMENT_OPEN
+
+    @property
+    def ok(self):
+        return self.status == 'reussi'
 
 
 # ---------------------------------------------------------------- caisse
@@ -606,10 +670,10 @@ class SaleItem(models.Model):
         return split_serials(self.serials)
 
 
-# ---------------------------------------------------------------- portefeuille Vippi (copie du relevé)
+# ---------------------------------------------------------------- portefeuille (ce que BNB doit à l’établissement)
 
 class WalletEntry(models.Model):
-    """Mouvement du portefeuille Vippi d'un établissement. BNB n'en garde qu'une copie, avec une empreinte."""
+    """Mouvement du portefeuille d'un établissement : ce que BNB lui doit. Chaque ligne porte une empreinte (contrôle d'intégrité)."""
     id = models.CharField(primary_key=True, max_length=40, default=gen_id)
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='wallet')
     created = models.DateTimeField(default=timezone.now)
@@ -1060,7 +1124,7 @@ class Review(models.Model):
 
 
 class Dispute(models.Model):
-    """Réclamation d'un client ; le support BNB décide : remboursement par Vippi ou rejet."""
+    """Réclamation d'un client ; le support BNB décide : remboursement par pawaPay ou rejet."""
     id = models.CharField(primary_key=True, max_length=40, default=gen_id)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='disputes')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='disputes')
@@ -1144,20 +1208,24 @@ class DemoRequest(models.Model):
 # ---------------------------------------------------------------- alertes SMS et WhatsApp
 
 class Notice(models.Model):
-    """Message SMS ou WhatsApp envoyé (ou simulé) à un client, une boutique ou un livreur."""
+    """Message SMS ou WhatsApp à un client, une boutique ou un livreur (file d'envoi durable, avec reprises)."""
     id = models.CharField(primary_key=True, max_length=40, default=gen_id)
     channel = models.CharField(max_length=10, default='sms')
     to = models.CharField(max_length=40)
     text = models.TextField(max_length=1000)
     event = models.CharField(max_length=40, blank=True)
-    status = models.CharField(max_length=10, default='simule')
+    status = models.CharField(max_length=10, default='attente')
     provider = models.CharField(max_length=20, blank=True)
+    tries = models.PositiveSmallIntegerField(default=0)
+    next_try = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
     error = models.CharField(max_length=300, blank=True)
     ref = models.CharField(max_length=120, blank=True)
     created = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ['-created']
+        indexes = [models.Index(fields=['status', 'next_try'])]
 
 
 # ---------------------------------------------------------------- documents des établissements (chiffrés)
@@ -1539,3 +1607,36 @@ class UserDevice(models.Model):
         if 'livbnb' in u:
             nav = 'application LivBNB'
         return f'{nav} sur {sys}'
+
+
+# ---------------------------------------------------------------- supervision et planificateur
+
+class ErrorEvent(models.Model):
+    """Erreur technique notée par le journal (pages en erreur 500, échecs de paiement, tâches en échec)."""
+    created = models.DateTimeField(default=timezone.now)
+    source = models.CharField(max_length=80)
+    message = models.CharField(max_length=500)
+    detail = models.TextField(blank=True)
+    path = models.CharField(max_length=300, blank=True)
+    count = models.PositiveIntegerField(default=1)
+    last = models.DateTimeField(default=timezone.now)
+    fingerprint = models.CharField(max_length=64, db_index=True)
+
+    class Meta:
+        ordering = ['-last']
+
+
+class Job(models.Model):
+    """Tâche du planificateur (bnb_worker) : dernier passage, réussite ou erreur."""
+    name = models.CharField(primary_key=True, max_length=40)
+    every = models.PositiveIntegerField('Intervalle (secondes)', default=60)
+    last_run = models.DateTimeField(null=True, blank=True)
+    last_ok = models.DateTimeField(null=True, blank=True)
+    last_error = models.TextField(blank=True)
+    last_result = models.CharField(max_length=200, blank=True)
+    runs = models.PositiveIntegerField(default=0)
+    failures = models.PositiveIntegerField(default=0)
+    running_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['name']

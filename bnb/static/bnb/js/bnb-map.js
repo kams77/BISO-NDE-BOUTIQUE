@@ -1,11 +1,12 @@
-/* Vraie carte (Leaflet 1.9 + OpenStreetMap) : suivi des livraisons, carte des livreurs, choix d'un emplacement.
-   Chaque <div class="lmap" data-map="{…}"> est remplacé par une carte ; sans connexion, le plan schématique reste affiché.
+/* Vraie carte (Leaflet 1.9, fond MapTiler) : suivi des livraisons, carte des livreurs, choix d'un emplacement.
+   Chaque <div class="lmap" data-map="{…}"> est remplacé par une carte ; sans clé MapTiler ou sans connexion, le plan
+   schématique reste affiché. Les itinéraires viennent du serveur BNB (/api/itineraire/, OpenRouteService).
    Les zones rafraîchies (data-poll) gardent la même carte : seuls les repères bougent. */
 (function () {
   'use strict';
   var me = document.currentScript, CFG = me ? me.dataset : {};
-  var TILES = CFG.tiles || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  var ATTR = CFG.attr || '© contributeurs OpenStreetMap';
+  var TILES = CFG.tiles || '';
+  var ATTR = CFG.attr || '© MapTiler © contributeurs OpenStreetMap';
   var ROUTER = CFG.router || '';
   var reg = {}, routes = {}, loading = null;
 
@@ -39,17 +40,14 @@
   function ll(p) { return [p.lat, p.lng]; }
   function tip(p) { return '<b>' + esc(p.name) + '</b>' + (p.sub ? '<br>' + esc(p.sub) : ''); }
 
-  // itinéraire par la route (OSRM) ; en cas d'échec : ligne droite en pointillés
+  // itinéraire par la route, calculé par le serveur BNB (OpenRouteService) ; en cas d'échec : ligne droite en pointillés
   function route(a, b) {
     var key = [a.lat.toFixed(3), a.lng.toFixed(3), b.lat.toFixed(4), b.lng.toFixed(4)].join(',');
     if (routes[key]) return routes[key];
     if (!ROUTER) return Promise.resolve(null);
-    routes[key] = fetch(ROUTER + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=full&geometries=geojson', { referrerPolicy: 'strict-origin-when-cross-origin' })
+    routes[key] = fetch(ROUTER + '?a=' + a.lat.toFixed(5) + ',' + a.lng.toFixed(5) + '&b=' + b.lat.toFixed(5) + ',' + b.lng.toFixed(5), { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        var rt = j && j.routes && j.routes[0];
-        return rt ? { pts: rt.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }), km: rt.distance / 1000, min: rt.duration / 60 } : null;
-      })
+      .then(function (j) { return j && j.pts && j.pts.length ? j : null; })
       .catch(function () { delete routes[key]; return null; });
     return routes[key];
   }
@@ -73,7 +71,7 @@
     L.marker(ll(d.dest), { icon: pin('dest', d.exact ? 'exact' : ''), title: d.dest.name, keyboard: false }).bindPopup(tip(d.dest) + (d.exact ? '' : '<br><i>Position approximative (commune)</i>')).addTo(g);
     if (d.agent) {
       L.marker(ll(d.agent), { icon: dot(d.agent.gps ? 'gps' : 'sim'), zIndexOffset: 1000, title: d.agent.name, keyboard: false })
-        .bindPopup(tip(d.agent) + '<br>' + (d.agent.gps ? 'Position GPS du téléphone' : 'Position estimée')).addTo(g);
+        .bindPopup(tip(d.agent) + '<br>' + (d.agent.gps ? 'Position GPS du téléphone' : 'Dernière position GPS connue' + (d.agent.seen ? ' (' + esc(d.agent.seen) + ')' : ''))).addTo(g);
       pts.push(ll(d.agent));
     }
     // trajet : étape en cours en trait plein, étape suivante en pointillés
@@ -99,14 +97,14 @@
     var pts = [];
     (d.shops || []).forEach(function (s) { L.marker(ll(s), { icon: pin('shop'), title: s.name }).bindPopup(tip(s)).addTo(g); pts.push(ll(s)); });
     (d.missions || []).forEach(function (m) {
-      L.polyline([ll(m.pos), ll(m.leg === 1 ? m.shop : m.dest)], { className: 'lroute now', weight: 4, dashArray: '6 8', interactive: false }).addTo(r.route);
+      if (m.pos) L.polyline([ll(m.pos), ll(m.leg === 1 ? m.shop : m.dest)], { className: 'lroute now', weight: 4, dashArray: '6 8', interactive: false }).addTo(r.route);
       L.marker(ll(m.dest), { icon: pin('dest'), title: m.num }).bindPopup('<b>' + esc(m.num) + '</b><br>' + esc(m.dest.name) + '<br>depuis ' + esc(m.shop.name)).addTo(g);
       pts.push(ll(m.dest));
     });
     (d.agents || []).forEach(function (a) {
       var cls = a.st !== 'actif' ? 'off' : (a.online ? (a.gps ? 'gps' : 'sim') : 'off');
       L.marker(ll(a), { icon: dot(cls), title: a.name, zIndexOffset: a.online ? 1000 : 0 })
-        .bindPopup(tip(a) + '<br>' + (a.st !== 'actif' ? 'Suspendu' : a.online ? (a.gps ? 'En ligne · GPS' : 'En ligne · position estimée') : 'Hors ligne')).addTo(g);
+        .bindPopup(tip(a) + '<br>' + (a.st !== 'actif' ? 'Suspendu' : a.online ? (a.gps ? 'En ligne · GPS' : 'En ligne · GPS ancien') : 'Hors ligne')).addTo(g);
       pts.push(ll(a));
     });
     fit(r, pts);
@@ -176,9 +174,34 @@
     setTimeout(function () { r.map.invalidateSize(); }, 50);
   }
 
+  // sans fond de carte (clé MapTiler absente) : le plan schématique reste, le bouton « Utiliser ma position » marche quand même
+  function gpsOnly(el) {
+    if (el.dataset.gpsonly) return;
+    el.dataset.gpsonly = '1';
+    var d; try { d = JSON.parse(el.dataset.map); } catch (e) { return; }
+    if (d.kind !== 'pick') return;
+    var form = el.closest('form') || document;
+    var inLat = form.querySelector('[name="' + d.in_lat + '"]'), inLng = form.querySelector('[name="' + d.in_lng + '"]');
+    var status = form.querySelector('[data-pick-status="' + d.in_lat + '"]'), btn = form.querySelector('[data-locate="' + d.in_lat + '"]');
+    if (btn) btn.addEventListener('click', function () {
+      if (!navigator.geolocation) { if (status) status.textContent = 'Ce navigateur ne donne pas la position.'; return; }
+      if (status) status.textContent = 'Recherche de votre position…';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        if (inLat) inLat.value = p.coords.latitude.toFixed(6);
+        if (inLng) inLng.value = p.coords.longitude.toFixed(6);
+        if (status) status.textContent = 'Votre position actuelle est enregistrée (précision ± ' + Math.round(p.coords.accuracy) + ' m).';
+      }, function (e) {
+        if (status) status.textContent = e.code === 1 ? 'Position refusée : autorisez la localisation dans le navigateur.' : 'Position introuvable : la commune sera utilisée.';
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    });
+    var clear = form.querySelector('[data-unpick="' + d.in_lat + '"]');
+    if (clear) clear.addEventListener('click', function () { if (inLat) inLat.value = ''; if (inLng) inLng.value = ''; if (status) status.textContent = 'Position retirée : la commune sera utilisée.'; });
+  }
+
   function scan(root) {
     var els = (root || document).querySelectorAll('.lmap[data-map]');
     if (!els.length) return;
+    if (!TILES) { els.forEach(gpsOnly); return; }
     loadL().then(function () { els.forEach(function (el) { if (document.body.contains(el)) init(el); }); }).catch(function () {});
   }
   window.BNBMap = { scan: scan };

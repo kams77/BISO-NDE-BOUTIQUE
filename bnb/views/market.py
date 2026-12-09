@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -172,8 +172,6 @@ def product_ask(request, pid):
     else:
         try:
             m = K.ask(p.shop, p, request.POST.get('name', ''), request.POST.get('phone', ''), request.POST.get('text', ''))
-            if not _need_code():
-                _verify(request, m.cphone)
             notify.event('question', shop=p.shop, msg=m)
             messages.success(request, f'Question envoyée à {p.shop.name}. La réponse arrive par SMS ou WhatsApp, et dans « Suivre une commande ».')
         except S.BnbError as e:
@@ -288,14 +286,20 @@ def checkout(request):
     if request.method == 'POST':
         P = request.POST
         co = {'name': P.get('name', '').strip(), 'phone': P.get('phone', '').strip(), 'commune': P.get('commune', ''), 'addr': P.get('addr', '').strip(),
-              'lat': P.get('lat', '').strip()[:20], 'lng': P.get('lng', '').strip()[:20]}
+              'lat': P.get('lat', '').strip()[:20], 'lng': P.get('lng', '').strip()[:20], 'pay_phone': P.get('pay_phone', '').strip()[:30],
+              'op': P.get('op', '')[:20]}
         request.session['buyer'] = co
         lines = [(int(k), int(q)) for k, q in _cart(request).items() if k.isdigit()]
         try:
+            if P.get('cgv') != '1':
+                raise S.BnbError('Acceptez les conditions générales de vente pour commander.')
+            co['terms'] = C.TERMS_VERSION
             orders = S.place_orders(lines, co, P.get('pay', ''), P.get('op', ''), promo_code=P.get('promo', ''))
         except S.BnbError as e:
             messages.error(request, str(e))
         else:
+            if orders[0].payment_id:
+                request.session['payments'] = ((request.session.get('payments') or []) + [orders[0].payment_id])[-10:]
             if client and P.get('save_addr') == '1' and co['addr'] and not client.addresses.filter(addr__iexact=co['addr']).exists():
                 try:
                     clients.add_address(client, 'Adresse', co['commune'], co['addr'])
@@ -319,11 +323,22 @@ def checkout(request):
 
 
 def thanks(request):
+    from .. import payments
+    from ..pawapay import OPERATOR_OF
     ids = request.session.get('placed') or []
-    orders = Order.objects.filter(id__in=ids).select_related('shop')
+    orders = list(Order.objects.filter(id__in=ids).select_related('shop', 'payment'))
     if not orders:
         return redirect('bnb:market')
-    return render(request, 'bnb/market/thanks.html', {'orders': orders, 'f': {}})
+    p, pending, failed = orders[0].payment, None, None
+    if p:
+        p = payments.refresh(p)
+        if p.is_open:
+            pending = p
+            p.provider_name, p.phone_masked = OPERATOR_OF.get(p.provider, 'Mobile Money'), payments.masked(p.phone)
+        elif p.status in ('echoue', 'rejete'):
+            failed = p
+        orders = list(Order.objects.filter(id__in=ids).select_related('shop'))
+    return render(request, 'bnb/market/thanks.html', {'orders': orders, 'pending': pending, 'failed': failed, 'f': {}})
 
 
 # ---------------------------------------------------------------- suivi client
@@ -355,13 +370,6 @@ def _loyalty(phone):
     return out
 
 
-def _need_code():
-    """Avec un vrai fournisseur SMS ou WhatsApp, le suivi demande un code envoyé au numéro : personne ne voit
-    les commandes (nom, adresse) d'un autre numéro. En simulation, le numéro suffit (démonstration)."""
-    from django.conf import settings
-    return settings.SMS_PROVIDER not in ('', 'simulation') or bool(settings.WHATSAPP_PROVIDER)
-
-
 def _verified(request, phone):
     return phone9(phone) in (request.session.get('verified') or [])
 
@@ -391,16 +399,22 @@ def track(request):
         return render(request, 'bnb/market/track.html', {'phone': phone, 'ask_code': True, 'f': {}})
     phone = request.GET.get('tel') or request.session.get('track', '')
     if request.GET.get('tel'):
-        if _need_code() and not _verified(request, phone):
+        # le suivi exige toujours le code reçu sur ce numéro : personne ne voit les commandes (nom, adresse) d'un autre
+        if not _verified(request, phone):
             if len(phone9(phone)) < 9:
                 messages.error(request, 'Numéro de téléphone invalide.')
                 return render(request, 'bnb/market/track.html', {'phone': '', 'orders': [], 'f': {}})
-            if not access.throttle(request, 'otp', limit=5):
+            if access.throttle(request, 'otp', limit=5):
+                messages.error(request, 'Trop de codes demandés : réessayez dans une heure.')
+            else:
                 code = f'{secrets.randbelow(1000000):06d}'
-                cache.set(f'otp:{phone9(phone)}', {'code': code, 'tries': 0}, 600)
-                notify.send(phone, f'BNB : votre code de suivi est {code}. Il expire dans 10 minutes. Ne le donnez à personne.', 'code')
+                n = notify.send(phone, f'BNB : votre code de suivi est {code}. Il expire dans 10 minutes. Ne le donnez à personne.', 'code',
+                                secret=code)
+                if n and n.status == 'envoye':
+                    cache.set(f'otp:{phone9(phone)}', {'code': code, 'tries': 0}, 600)
+                else:
+                    messages.error(request, 'Le code n’a pas pu être envoyé par SMS ou WhatsApp. Réessayez dans un instant.')
             return render(request, 'bnb/market/track.html', {'phone': phone, 'ask_code': True, 'f': {}})
-        _verify(request, phone)
     orders = _track_orders(phone)
     for o in orders:
         o.can_review = o.status == 'livree' and not Review.objects.filter(order=o).exists()
@@ -490,6 +504,41 @@ def track_received(request, oid):
 
 # ---------------------------------------------------------------- inscription d'une boutique
 
+REG_KEY = 'inscription-code:{}'
+
+
+@require_POST
+def register_code(request):
+    """Code envoyé par SMS au téléphone du responsable avant la création de la boutique (vérification du numéro)."""
+    from django.core.cache import cache
+    import secrets
+    phone = request.POST.get('phone', '')
+    if len(phone9(phone)) < 9:
+        return JsonResponse({'ok': False, 'message': 'Indiquez d’abord un numéro de téléphone valide.'}, status=400)
+    if access.throttle(request, 'inscription-code', 5):
+        return JsonResponse({'ok': False, 'message': 'Trop de codes demandés : réessayez dans une heure.'}, status=429)
+    code = f'{secrets.randbelow(1000000):06d}'
+    n = notify.send(phone, f'BNB : votre code pour créer votre boutique est {code}. Il expire dans 15 minutes.', 'code_inscription', secret=code)
+    if not n or n.status != 'envoye':
+        return JsonResponse({'ok': False, 'message': 'Le SMS n’a pas pu être envoyé. Vérifiez le numéro et réessayez.'}, status=502)
+    cache.set(REG_KEY.format(phone9(phone)), {'code': code, 'tries': 0}, 900)
+    return JsonResponse({'ok': True, 'message': 'Code envoyé par SMS : saisissez-le ci-dessus.'})
+
+
+def _phone_code_ok(phone, code):
+    from django.core.cache import cache
+    import secrets
+    key = REG_KEY.format(phone9(phone))
+    d = cache.get(key) or {}
+    if d and d.get('tries', 0) < 5 and secrets.compare_digest(str(d.get('code')), (code or '').strip()):
+        cache.delete(key)
+        return True
+    if d:
+        d['tries'] = d.get('tries', 0) + 1
+        cache.set(key, d, 900)
+    return False
+
+
 def register(request):
     data = {}
     if request.method == 'POST':
@@ -498,9 +547,14 @@ def register(request):
         data['pays'] = P.getlist('pays')
         if P.get('password') != P.get('password2'):
             messages.error(request, 'Les deux mots de passe ne correspondent pas.')
+        elif P.get('cgu') != '1':
+            messages.error(request, 'Acceptez les conditions des vendeurs pour créer la boutique.')
+        elif not _phone_code_ok(data['phone'], P.get('phone_code', '')):
+            messages.error(request, 'Code de vérification du téléphone incorrect ou expiré : touchez « Recevoir le code ».')
         elif access.throttle(request, 'inscription', 12, 3600):
             messages.error(request, 'Trop d’inscriptions depuis cette connexion : réessayez dans une heure.')
         else:
+            data.update(terms=C.TERMS_VERSION, phone_verified=True)  # conditions acceptées, téléphone vérifié par SMS
             try:
                 files = []
                 for kind, _n, _sc in C.DOC_KINDS:  # vérifiés avant toute création : un fichier refusé n'ouvre pas de compte
@@ -525,6 +579,20 @@ def register(request):
 
 
 # ---------------------------------------------------------------- connexion
+
+def _terms_ctx():
+    from ..models import PlatformConfig
+    return {'f': {}, 'c': PlatformConfig.cached(), 'dispute_days': C.DISPUTE_DAYS, 'recover_pct': C.RECOVER_PCT,
+            'version': C.TERMS_VERSION, 'offer_min': C.OFFER_SECONDS // 60}
+
+
+def cgv(request):
+    return render(request, 'bnb/market/cgv.html', _terms_ctx())
+
+
+def cgu(request):
+    return render(request, 'bnb/market/cgu.html', _terms_ctx())
+
 
 def privacy(request):
     return render(request, 'bnb/market/confidentialite.html', {'f': {}})

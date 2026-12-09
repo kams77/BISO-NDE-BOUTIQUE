@@ -5,7 +5,7 @@
 {% block body %}
 <div class="lvpage"><div class="lvside"><a class="dmlogo" href="{% url 'bnb:market' %}">{% logo %}<span>Boutique nde Biso</span></a><h1>LivBNB Tracker</h1><p>L’application des livreurs BNB, reliée à la plateforme.</p>
 <ol class="lvsteps"><li><b>Paiement et livraison demandée</b><span>BNB propose la mission au livreur en ligne le plus proche du client.</span></li><li><b>Le livreur accepte</b><span>Il se rend à la boutique, puis touche « Je prends la main pour livraison ».</span></li><li><b>Suivi en direct</b><span>Le client voit le livreur avancer jusqu’à son adresse.</span></li><li><b>Double confirmation</b><span>Le client confirme la réception, le livreur valide : BNB confirme la transaction.</span></li></ol>
-<p class="lvnote">Sans le GPS d’un téléphone, le déplacement est simulé (démo accélérée ×{{ simx }}). Avec l’application Android LivBNB, le client suit la vraie position du livreur.</p></div>
+<p class="lvnote">Le client suit votre vraie position GPS pendant la mission : gardez la localisation du téléphone activée (application LivBNB, ou autorisation du navigateur).</p></div>
 <div class="lvphone"><div class="lvscreen">
 {% if not a %}{% include 'bnb/livbnb/_update.html' %}<div class="lvlog"><div class="lvbrand"><span class="lvlogo">{% icon 'truck' %}</span><b>LivBNB Tracker</b><span>Application des livreurs Boutique nde Biso</span></div>
 <form method="post" class="lvform">{% csrf_token %}<input type="hidden" name="act" value="login">

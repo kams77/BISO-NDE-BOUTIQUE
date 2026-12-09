@@ -1,13 +1,17 @@
 """Réglages Django de Boutique nde Biso.
 
 Tout se règle par des variables d'environnement (ou un fichier .env à la racine) :
-  BNB_DEBUG=1                      mode développement (0 en production)
+  BNB_ENV=production               serveur en ligne : BNB refuse de démarrer s'il manque un réglage indispensable
+  BNB_DEBUG=1                      mode développement sur un PC (désactivé par défaut)
   BNB_SECRET_KEY=…                 clé secrète (générée dans .secret_key si absente)
   BNB_ALLOWED_HOSTS=bnb.example.cd,www.bnb.example.cd
   BNB_HTTPS=1                      site servi en HTTPS : cookies sécurisés, HSTS, redirection
   BNB_DB=sqlite | mysql | postgresql
   BNB_DB_NAME, BNB_DB_USER, BNB_DB_PASSWORD, BNB_DB_HOST, BNB_DB_PORT
-  BNB_VIPPI_SECRET=…               secret partagé avec Vippi (signature des notifications)
+  BNB_PAWAPAY_TOKEN, BNB_PAWAPAY_ENV  paiements Mobile Money réels (voir bnb/pawapay.py)
+  BNB_SMS_PROVIDER, BNB_SMS_FALLBACK  SMS réels (voir bnb/notify.py)
+  BNB_MAPTILER_KEY, BNB_ORS_KEY    fond de carte MapTiler, itinéraires OpenRouteService
+  BNB_BACKUP_KEY, BNB_S3_*         sauvegardes chiffrées et photos hors du serveur (voir DEPLOIEMENT.md)
   BNB_DOCS_KEY=…                   clé de chiffrement des documents des établissements (bnb_cle_documents)
   BNB_PRIVATE_ROOT=…               dossier privé des documents chiffrés (prive/ par défaut, jamais servi par le site)
 """
@@ -47,7 +51,8 @@ def _secret_key():
 
 
 SECRET_KEY = _secret_key()
-DEBUG = env('BNB_DEBUG', '1') == '1'
+DEBUG = env('BNB_DEBUG', '0') == '1'
+PRODUCTION = env('BNB_ENV', '') == 'production'
 HTTPS = env('BNB_HTTPS', '0') == '1'
 ALLOWED_HOSTS = [h.strip() for h in env('BNB_ALLOWED_HOSTS', '*' if DEBUG else 'localhost,127.0.0.1').split(',') if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env('BNB_CSRF_ORIGINS', '').split(',') if o.strip()]
@@ -76,6 +81,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'bnb.middleware.SecurityHeadersMiddleware',
+    'bnb.middleware.AdminGateMiddleware',
+    'bnb.middleware.IdleTimeoutMiddleware',
     'bnb.middleware.DeviceMiddleware',
 ]
 try:  # fichiers statiques servis par Django lui-même en production (whitenoise)
@@ -150,12 +157,22 @@ DEF_API_TOKEN = env('BNB_DEF_API_TOKEN')
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
 
-CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+# Cache commun à tous les processus (gunicorn lance plusieurs processus) : codes SMS, limites d'essais, réglages.
+# Table créée par « python manage.py createcachetable » (fait au démarrage du conteneur).
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'bnb_cache',
+                      'OPTIONS': {'MAX_ENTRIES': 50000, 'CULL_FREQUENCY': 4}}}
+# Adresse IP réelle des visiteurs derrière le proxy HTTPS (Caddy) : nombre de proxys de confiance devant Django
+TRUSTED_PROXIES = int(env('BNB_TRUSTED_PROXIES', '1' if env('BNB_DOMAIN') else '0') or 0)
 
 # ---------- sécurité ----------
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_AGE = 14 * 24 * 3600
+# Déconnexion après inactivité (minutes) : Console BNB, Espace boutique
+CONSOLE_IDLE_MINUTES = int(env('BNB_CONSOLE_IDLE', '30'))
+SHOP_IDLE_MINUTES = int(env('BNB_SHOP_IDLE', '240'))
+# Administration technique Django : fermée sauf BNB_DJANGO_ADMIN=1 (et réservée au super-admin)
+DJANGO_ADMIN = env('BNB_DJANGO_ADMIN', '0') == '1'
 CSRF_COOKIE_SAMESITE = 'Lax'
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -175,28 +192,63 @@ if HTTPS:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 
-# ---------- Vippi (agrégateur de paiement) ----------
-# Cartes : fond OpenStreetMap et itinéraires par la route (OSRM). Pour un trafic important, prenez un fournisseur
-# de tuiles avec clé (MapTiler, Stadia, Mapbox…) et votre propre serveur OSRM ; BNB_MAP_ROUTER vide = lignes droites.
-MAP_TILES = env('BNB_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png')
-MAP_ATTR = env('BNB_MAP_ATTR', '© contributeurs OpenStreetMap')
-MAP_ROUTER = env('BNB_MAP_ROUTER', 'https://router.project-osrm.org/route/v1/driving/')
+# ---------- cartes : MapTiler (fond de carte) et OpenRouteService (itinéraires par la route) ----------
+# La clé MapTiler est visible dans les pages (tuiles) : limitez-la à votre domaine dans le tableau de bord MapTiler.
+# La clé OpenRouteService reste sur le serveur : les itinéraires passent par /api/itineraire/.
+MAPTILER_KEY = env('BNB_MAPTILER_KEY')
+MAPTILER_STYLE = env('BNB_MAPTILER_STYLE', 'streets-v2')
+MAP_TILES = (f'https://api.maptiler.com/maps/{MAPTILER_STYLE}/256/{{z}}/{{x}}/{{y}}.png?key={MAPTILER_KEY}' if MAPTILER_KEY else '')
+MAP_ATTR = '© MapTiler © contributeurs OpenStreetMap'
+ORS_KEY = env('BNB_ORS_KEY')
+MAP_ROUTER = '/api/itineraire/' if ORS_KEY else ''
 
-# Alertes SMS et WhatsApp (voir bnb/notify.py) ; adresse publique du site pour les liens envoyés
+# ---------- paiements Mobile Money réels : pawaPay (voir bnb/pawapay.py) ----------
+PAWAPAY_TOKEN = env('BNB_PAWAPAY_TOKEN')
+PAWAPAY_ENV = env('BNB_PAWAPAY_ENV', 'sandbox')
+PAWAPAY_TIMEOUT = int(env('BNB_PAWAPAY_TIMEOUT', '25'))
+
+# ---------- alertes SMS et WhatsApp (voir bnb/notify.py) ; adresse publique du site pour les liens envoyés ----------
 PUBLIC_URL = env('BNB_PUBLIC_URL', f'https://{env("BNB_DOMAIN").strip()}' if env('BNB_DOMAIN') else '')
-SMS_PROVIDER = env('BNB_SMS_PROVIDER', 'simulation')
+SMS_PROVIDER = env('BNB_SMS_PROVIDER', '')
+SMS_FALLBACK = env('BNB_SMS_FALLBACK', '')
 WHATSAPP_PROVIDER = env('BNB_WHATSAPP_PROVIDER', '')
 NOTIFY_FIRST = env('BNB_NOTIFY_FIRST', 'whatsapp')
 AT_USERNAME, AT_API_KEY, AT_SENDER = env('BNB_AT_USERNAME', ''), env('BNB_AT_API_KEY', ''), env('BNB_AT_SENDER', '')
 TWILIO_SID, TWILIO_TOKEN = env('BNB_TWILIO_SID', ''), env('BNB_TWILIO_TOKEN', '')
 TWILIO_FROM, TWILIO_WA_FROM = env('BNB_TWILIO_FROM', ''), env('BNB_TWILIO_WA_FROM', '')
 WA_TOKEN, WA_PHONE_ID, WA_TEMPLATE = env('BNB_WA_TOKEN', ''), env('BNB_WA_PHONE_ID', ''), env('BNB_WA_TEMPLATE', '')
+ALERT_PHONES = [p.strip() for p in env('BNB_ALERT_PHONES', '').split(',') if p.strip()]  # alertes techniques (équipe BNB)
 
-VIPPI_MODE = env('BNB_VIPPI_MODE', 'simulation')
-VIPPI_SECRET = env('BNB_VIPPI_SECRET', 'simulation-locale')
+# ---------- sauvegardes chiffrées et stockage hors du serveur (voir bnb/backup.py et DEPLOIEMENT.md) ----------
+BACKUP_KEY = env('BNB_BACKUP_KEY')
+S3_BUCKET, S3_BACKUP_BUCKET = env('BNB_S3_BUCKET'), env('BNB_S3_BACKUP_BUCKET')
+S3_ENDPOINT, S3_REGION = env('BNB_S3_ENDPOINT'), env('BNB_S3_REGION', 'auto')
+S3_ACCESS_KEY, S3_SECRET_KEY = env('BNB_S3_ACCESS_KEY'), env('BNB_S3_SECRET_KEY')
+if S3_BUCKET:  # photos des articles sur un stockage objet compatible S3 (Cloudflare R2, Backblaze B2, Wasabi, AWS…)
+    STORAGES = dict(globals().get('STORAGES') or {'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+    STORAGES['default'] = {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {
+        'bucket_name': S3_BUCKET, 'endpoint_url': S3_ENDPOINT or None, 'region_name': S3_REGION, 'access_key': S3_ACCESS_KEY,
+        'secret_key': S3_SECRET_KEY, 'default_acl': None, 'querystring_auth': False, 'file_overwrite': False,
+        'custom_domain': env('BNB_S3_PUBLIC_DOMAIN') or None, 'object_parameters': {'CacheControl': 'public, max-age=604800'}}}
+
+# ---------- notifications sur le téléphone (Web Push, clés VAPID : python manage.py bnb_cles_push) ----------
+VAPID_PUBLIC = env('BNB_VAPID_PUBLIC')
+VAPID_PRIVATE = env('BNB_VAPID_PRIVATE')
+VAPID_SUBJECT = env('BNB_VAPID_SUBJECT', 'mailto:support@bnb.cd')
+
+# ---------- supervision ----------
+SENTRY_DSN = env('BNB_SENTRY_DSN')
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        sentry_sdk.init(dsn=SENTRY_DSN, traces_sample_rate=float(env('BNB_SENTRY_TRACES', '0') or 0), send_default_pii=False,
+                        environment='production' if PRODUCTION else 'test')
+    except ImportError:
+        pass
 
 LOGGING = {
     'version': 1, 'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
-    'loggers': {'bnb': {'handlers': ['console'], 'level': 'INFO'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler'}, 'journal': {'class': 'bnb.supervision.DbErrorHandler', 'level': 'ERROR'}},
+    'loggers': {'bnb': {'handlers': ['console', 'journal'], 'level': 'INFO'},
+                'django.request': {'handlers': ['console', 'journal'], 'level': 'ERROR', 'propagate': False}},
 }

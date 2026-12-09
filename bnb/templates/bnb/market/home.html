@@ -3,14 +3,14 @@
 <section class="mk-hero"><div class="mk-in"><div class="mk-stage"><i class="mk-wax" aria-hidden="true"></i>
 <div class="mk-stxt"><p class="mk-kick">{% icon 'shield' %}{% plural shops|length 'établissement vérifié' 'établissements vérifiés' %} à Kinshasa</p>
 <h1>Achetez en confiance dans les boutiques de Kin.</h1>
-<p class="lede">Mode, quincaillerie et électro : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money via Vippi, votre argent reste chez Vippi jusqu’à la livraison.</p>
+<p class="lede">Mode, quincaillerie et électro : {% plural n_products 'article' %} chez des commerçants contrôlés par BNB. Payé en Mobile Money par pawaPay, votre argent est gardé par BNB jusqu’à la livraison.</p>
 <div class="mk-ctas"><a class="mk-btn pri" href="{% url 'bnb:catalogue' %}">Voir les articles</a><a class="mk-btn ghost" href="{% url 'bnb:track' %}">{% icon 'truck' %}Suivre une commande</a></div>
 <div class="hstats"><span><b>{{ n_products }}</b>articles en ligne</span><span><b>{{ shops|length }}</b>établissements</span><span><b>{{ n_communes }}</b>communes</span></div></div>
 <div class="mk-pick" role="group" aria-label="À la une">{% for p in pick %}<a class="mk-pk" href="{% url 'bnb:product' p.id %}" aria-label="Voir {{ p.name }}">{% art p 'h' %}<span><b>{{ p.name }}</b><span><em class="num">{{ p.min_price|money }}</em>{{ p.shop.name }}</span></span></a>{% endfor %}</div></div></div></section>
 <section class="trust" aria-label="Vos garanties sur BNB"><div class="trust-in">
 <div class="tru">{% icon 'shield' %}<span><b>Boutiques vérifiées</b><span>Trois contrôles BNB avant la mise en ligne</span></span></div>
-<div class="tru">{% icon 'wallet' %}<span><b>Paiement protégé</b><span>Mobile Money via Vippi, gardé jusqu’à la livraison</span></span></div>
-<div class="tru">{% icon 'check' %}<span><b>Remboursement garanti</b><span>Réclamation fondée : Vippi vous rembourse sur décision de BNB</span></span></div>
+<div class="tru">{% icon 'wallet' %}<span><b>Paiement protégé</b><span>Mobile Money par pawaPay, gardé jusqu’à la livraison</span></span></div>
+<div class="tru">{% icon 'check' %}<span><b>Remboursement garanti</b><span>Réclamation fondée : BNB vous rembourse sur votre Mobile Money</span></span></div>
 <div class="tru">{% icon 'truck' %}<span><b>Livreurs LivBNB</b><span>Suivez votre livreur jusqu’à votre porte</span></span></div></div></section>
 <section class="mk-sec"><div class="mk-in"><div class="mk-sh"><h2>Acheter par rayon</h2></div>
 {% for r in rows %}<div class="mk-row"><div class="mk-rl"><h3>{{ r.name }}</h3><p>{% plural r.n 'article' %} · {{ r.sub }}</p><a class="link" href="{% url 'bnb:catalogue' %}?seg={{ r.seg }}">Tout le rayon {{ r.name|lower }}</a></div>

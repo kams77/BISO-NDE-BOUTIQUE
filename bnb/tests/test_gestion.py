@@ -2,7 +2,6 @@
 promotions et codes promo, factures normalisées, caisse sans connexion, comptes clients, double vérification."""
 import json
 from decimal import Decimal
-from unittest import mock
 
 from django.core.management import call_command
 from django.test import override_settings
@@ -156,7 +155,7 @@ class PromoTests(CaisseMixin, BnbTestCase):
         c = self.client_class()
         c.post('/panier/', {'act': 'add', 'v': v.id, 'q': 2})
         c.post('/commande/', {'name': 'Client Promo', 'phone': '+243 81 777 6666', 'commune': 'Gombe', 'addr': 'Av. 1', 'pay': 'livraison',
-                              'promo': 'bienvenue10'})
+                              'promo': 'bienvenue10', 'cgv': '1'})
         o = Order.objects.get(customer_phone='+243 81 777 6666')
         self.assertEqual(o.items.first().unit_price, (base * Decimal('0.75')).quantize(Decimal('0.01')))
         self.assertEqual(o.promo_code, 'BIENVENUE10')
@@ -166,7 +165,7 @@ class PromoTests(CaisseMixin, BnbTestCase):
         self.assertEqual(promo.uses, 1)
         c.post('/panier/', {'act': 'add', 'v': v.id, 'q': 1})
         r = c.post('/commande/', {'name': 'Client Promo', 'phone': '+243 81 777 6667', 'commune': 'Gombe', 'addr': 'Av. 1', 'pay': 'livraison',
-                                  'promo': 'FAUX'})
+                                  'promo': 'FAUX', 'cgv': '1'})
         self.assertContains(r, 'inconnu')
         self.assertFalse(Order.objects.filter(customer_phone='+243 81 777 6667').exists())
 
@@ -207,18 +206,14 @@ class SansConnexionTests(CaisseMixin, BnbTestCase):
 
 
 class CompteClientTests(BnbTestCase):
+    @override_settings(SMS_PROVIDER='')
     def test_sans_fournisseur_sms_pas_de_compte(self):
         self.assertContains(self.ok('/compte/'), 'dès que l’envoi de SMS ou WhatsApp est branché')
 
-    @override_settings(SMS_PROVIDER='twilio')
     def test_connexion_par_code_historique_et_donnees(self):
-        sent = {}
-
-        def fake_send(phone, text, event=''):
-            sent['text'] = text
-        with mock.patch('bnb.notify.send', side_effect=fake_send):
-            self.client.post('/compte/', {'phone': '+243 81 555 1201'})
-        code = sent['text'].split('code de connexion est ')[1][:6]
+        self.client.post('/compte/', {'phone': '+243 81 555 1201'})
+        code = self.sms.last().split('code de connexion est ')[1][:6]
+        self.assertNotIn(code, Notice.objects.get(event='code_compte').text)  # le journal ne garde jamais le code
         self.client.post('/compte/code/', {'code': '000000' if code != '000000' else '111111'})
         self.assertIsNone(self.client.session.get('client_id'))
         r = self.client.post('/compte/code/', {'code': code})
@@ -277,8 +272,8 @@ class DoubleVerificationTests(BnbTestCase):
         sup.refresh_from_db()
         security.enable(sup, security.code_at(security.secret_of(sup)))
         self.client.force_login(sup)
-        self.client.post('/console/reglages/', {'act': 'credit', 'credit_mode': 'off', 'require_2fa': '1'})
-        self.assertTrue(PlatformConfig.get().require_2fa_console)
+        self.assertEqual(self.client.get('/console/apercu/').status_code, 200)
+        User.objects.filter(pk=self.user(FIN).pk).update(totp_on=False)  # sans double vérification : Console fermée
         self.client.force_login(self.user(FIN))
         self.assertRedirects(self.client.get('/console/apercu/'), '/securite/', fetch_redirect_response=False)
         self.assertContains(self.ok('/securite/'), 'Obligatoire pour l’équipe BNB')

@@ -104,6 +104,20 @@ function artSvg(p,cls){
   document.addEventListener('DOMContentLoaded',function(){
     drawArt();theme();
     document.querySelectorAll('[data-poll]').forEach(poll);
+    // inscription : code de vérification envoyé au téléphone du responsable
+    document.querySelectorAll('[data-send-code]').forEach(function(b){b.addEventListener('click',function(){
+      var f=b.form,st=f.querySelector('[data-code-status]'),fd=new FormData();fd.append('phone',f.phone.value);fd.append('csrfmiddlewaretoken',f.csrfmiddlewaretoken.value);
+      b.disabled=true;fetch(b.dataset.sendCode,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(st)st.textContent=j.message;setTimeout(function(){b.disabled=false},j.ok?30000:2000)}).catch(function(){b.disabled=false;if(st)st.textContent='Pas de connexion : réessayez.'});
+    })});
+    // paiement Mobile Money en attente : on demande son état toutes les 4 secondes, puis la page se recharge
+    document.querySelectorAll('[data-payment]').forEach(function(el){
+      var t=el.querySelector('[data-payment-text]'),n=0;
+      var iv=setInterval(function(){if(document.hidden)return;n++;fetch(el.dataset.payment,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(!j)return;if(j.done){clearInterval(iv);location.reload();return}
+        if(t&&j.status==='en_cours')t.textContent='Paiement accepté par l’opérateur : confirmation en cours…';
+        if(n>150){clearInterval(iv);if(t)t.textContent='La confirmation tarde : vous recevrez un SMS dès que le paiement est confirmé. Vous pouvez fermer cette page.'}
+      }).catch(function(){})},4000);
+    });
     var toast=document.querySelector('.toast');if(toast)setTimeout(function(){toast.classList.add('hide')},5200);
   });
   window.bnbDrawArt=drawArt;

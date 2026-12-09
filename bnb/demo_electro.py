@@ -129,10 +129,10 @@ def load(password, logins):
     Order.objects.filter(pk=o.pk).update(created=now - timedelta(days=12), delivered_at=now - timedelta(days=11))
     Warranty.objects.filter(order=o).update(start=timezone.localdate() - timedelta(days=11))
 
-    # commande d'un frigo payée par Mobile Money : article encombrant, seul un livreur en voiture peut la prendre
+    # commande d'un frigo payée à la livraison : article encombrant, seul un livreur en voiture peut la prendre
     v_frigo = _vid('Réfrigérateur combiné 300 L', '300 L', 'Inox')
     o2 = S.place_orders([(v_frigo, 1)], {'name': 'Nadine T.', 'phone': '+243 97 555 1209', 'commune': 'Kalamu', 'addr': 'Av. Victoire 112'},
-                        'mobile', 'M-Pesa')[0]
+                        'livraison')[0]
     S.order_step(o2, 'confirmee')
 
     # service après-vente

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import compte, console, docs, gestion, livbnb, market, securite, shop
+from .views import compte, console, docs, gestion, livbnb, market, paiement, securite, shop
 
 app_name = 'bnb'
 
@@ -22,7 +22,10 @@ urlpatterns = [
     path('suivi/<str:oid>/reclamation/', market.track_dispute, name='track_dispute'),
     path('demo/', market.demo, name='demo'),
     path('confidentialite/', market.privacy, name='confidentialite'),
+    path('conditions/vente/', market.cgv, name='cgv'),
+    path('conditions/vendeurs/', market.cgu, name='cgu'),
     path('creer/', market.register, name='register'),
+    path('inscription/code/', market.register_code, name='register_code'),
     path('connexion/', market.login_view, name='login'),
     path('connexion/code/', securite.login_code, name='login_code'),
     path('securite/', securite.page, name='securite'),
@@ -55,5 +58,7 @@ urlpatterns = [
     path('livbnb/etat/', livbnb.state, name='livbnb_state'),
     path('api/ping/', livbnb.ping, name='api_ping'),
     path('api/livbnb/position/', livbnb.position, name='api_position'),
-    path('api/vippi/notification/', livbnb.vippi_notification, name='api_vippi'),
+    path('api/itineraire/', livbnb.itineraire, name='api_route'),
+    path('api/pawapay/<str:kind>/', paiement.callback, name='api_pawapay'),
+    path('paiement/<str:pid>/etat/', paiement.status, name='payment_status'),
 ]

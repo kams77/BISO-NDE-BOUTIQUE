@@ -8,7 +8,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from . import constants as C
-from . import notify, vippi
+from . import notify
 from .models import (Boost, DemoRequest, Dispute, Message, Order, Product, PurchaseLine, PurchaseOrder, Quote, QuoteLine, Recovery, Report,
                      Review, Sale, SaleItem, Supplier, Tailoring, Variant)
 from .services import BnbError, _hist, _open_warranties, add_entry, audit, now
@@ -355,8 +355,9 @@ def dispute_shop_reply(d, text):
 
 
 def dispute_decide(d, resolution, refund, note, user):
-    """Décision du support : rejet, ou remboursement du client par Vippi.
-    Commande encore chez Vippi (payée, pas livrée) : remboursée sur le séquestre, rien n'est versé à la boutique.
+    """Décision du support : rejet, ou remboursement réel du client par pawaPay.
+    Commande payée par Mobile Money : remboursement du paiement ; payée en espèces : versement sur le Mobile Money du client.
+    Pas encore livrée : rien n'est crédité à la boutique.
     Déjà versée à la boutique (ou payée en espèces) : BNB rembourse et récupère la somme sur les prochains versements."""
     if not d.is_open:
         raise BnbError('Ce litige est déjà clos.')
@@ -369,12 +370,16 @@ def dispute_decide(d, resolution, refund, note, user):
             amount = r2(dec(refund, Decimal('0')))
             if amount <= 0 or amount > o.total:
                 raise BnbError(f'Montant à rembourser entre 0 et {fmt_money(o.total)}.')
-            r = vippi.refund(o, amount)
+            from . import payments
+            if not o.paid and o.status != 'livree':
+                raise BnbError('Le client n’a encore rien payé pour cette commande : aucun remboursement à faire.')
+            if payments.refund_order(o, f'Litige {d.reason}', amount, by=user.label) is None:
+                raise BnbError('Aucun paiement pawaPay n’est enregistré pour cette commande : remboursement impossible depuis BNB.')
             d.refund = amount
-            o.log(f'Litige : client remboursé de {fmt_money(amount)} par Vippi ({r["ref"]})')
+            o.log(f'Litige : remboursement de {fmt_money(amount)} demandé à pawaPay')
             if o.status == 'livree':
                 share = r2(amount * (100 - o.rate) / 100)  # BNB rend aussi sa commission sur la part remboursée
-                rec = Recovery.objects.create(shop=o.shop, dispute=d, order=o, amount=share)
+                Recovery.objects.create(shop=o.shop, dispute=d, order=o, amount=share)
                 o.log(f'{fmt_money(share)} récupérés sur les prochains versements de la boutique ({C.RECOVER_PCT} % de chaque versement)')
                 if o.commission:
                     o.commission = max(Decimal('0'), r2(o.commission - (amount - share)))

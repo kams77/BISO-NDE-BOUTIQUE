@@ -1,11 +1,17 @@
-"""Alertes SMS et WhatsApp aux clients, aux boutiques et aux livreurs.
+"""Alertes SMS et WhatsApp aux clients, aux boutiques et aux livreurs : envois réels uniquement.
 
-Fournisseurs (fichier .env) :
-- BNB_SMS_PROVIDER = simulation (par défaut : rien n'est envoyé, tout est noté dans la Console), africastalking ou twilio ;
+Fournisseurs (fichier .env) — en production, BNB refuse de démarrer sans fournisseur SMS :
+- BNB_SMS_PROVIDER = africastalking ou twilio ;
+- BNB_SMS_FALLBACK = second fournisseur SMS, essayé si le premier échoue (africastalking ou twilio) ;
 - BNB_WHATSAPP_PROVIDER = vide (pas de WhatsApp), meta (WhatsApp Cloud API) ou twilio ;
 - BNB_NOTIFY_FIRST = whatsapp (essayer WhatsApp puis SMS) ou sms.
-Identifiants : BNB_AT_USERNAME, BNB_AT_API_KEY, BNB_AT_SENDER ; BNB_TWILIO_SID, BNB_TWILIO_TOKEN, BNB_TWILIO_FROM, BNB_TWILIO_WA_FROM ;
-BNB_WA_TOKEN, BNB_WA_PHONE_ID. Les envois réels partent en arrière-plan pour ne pas ralentir les pages.
+Identifiants : BNB_AT_USERNAME, BNB_AT_API_KEY, BNB_AT_SENDER ; BNB_TWILIO_SID, BNB_TWILIO_TOKEN, BNB_TWILIO_FROM,
+BNB_TWILIO_WA_FROM ; BNB_WA_TOKEN, BNB_WA_PHONE_ID, BNB_WA_TEMPLATE.
+
+File d'envoi durable : chaque message est d'abord inscrit (Notice, état « attente »), part aussitôt en arrière-plan, et le
+planificateur (bnb_worker) reprend ceux qui ont échoué (1 min, 5 min, 15 min, 1 h), puis les marque « échec » après
+5 essais. Les codes de vérification partent tout de suite et ne sont jamais gardés en clair : le journal n'en garde
+qu'une version masquée.
 """
 import base64
 import json
@@ -13,15 +19,21 @@ import logging
 import threading
 import urllib.parse
 import urllib.request
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Notice
 from .utils import digits, fmt_money
 
 log = logging.getLogger('bnb.notify')
+
+MAX_TRIES = 5
+RETRY = [60, 300, 900, 3600]
+NONE_CONFIGURED = 'Aucun fournisseur SMS ou WhatsApp configuré : message gardé en file d’attente.'
 
 
 def _cfg(k, default=''):
@@ -47,6 +59,28 @@ def link(name, *args):
 
 # ---------------------------------------------------------------- fournisseurs
 
+SMS_PROVIDERS = ('africastalking', 'twilio')
+WA_PROVIDERS = ('meta', 'twilio')
+
+
+def channels():
+    """Canaux réellement configurés, dans l'ordre d'essai : [(canal, fournisseur)]."""
+    out = []
+    wa = _cfg('WHATSAPP_PROVIDER')
+    if wa in WA_PROVIDERS:
+        out.append(('whatsapp', wa))
+    for prov in (_cfg('SMS_PROVIDER'), _cfg('SMS_FALLBACK')):
+        if prov in SMS_PROVIDERS and ('sms', prov) not in out:
+            out.append(('sms', prov))
+    if _cfg('NOTIFY_FIRST', 'whatsapp') == 'sms':
+        out.sort(key=lambda c: c[0] != 'sms')
+    return out
+
+
+def configured():
+    return any(ch == 'sms' for ch, _p in channels())
+
+
 def _post(url, data, headers, as_json=False):
     body = json.dumps(data).encode() if as_json else urllib.parse.urlencode(data).encode()
     req = urllib.request.Request(url, data=body, headers=dict(headers, **({'Content-Type': 'application/json'} if as_json else {})), method='POST')
@@ -70,6 +104,8 @@ def _twilio(to, text, wa=False):
     auth = base64.b64encode(f'{sid}:{tok}'.encode()).decode()
     j = _post(f'https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json',
               {'To': ('whatsapp:' if wa else '') + to, 'From': ('whatsapp:' if wa else '') + frm, 'Body': text}, {'Authorization': 'Basic ' + auth})
+    if not j.get('sid'):
+        raise RuntimeError(str(j.get('message') or j)[:280])
     return j.get('sid', '')
 
 
@@ -85,46 +121,92 @@ def _meta(to, text):
     return ((j.get('messages') or [{}])[0]).get('id', '')
 
 
-def _deliver(n_id, channels):
-    n = Notice.objects.get(pk=n_id)
+def _via(channel, provider, to, text):
+    if channel == 'whatsapp':
+        return _meta(to, text) if provider == 'meta' else _twilio(to, text, wa=True)
+    return _africastalking(to, text) if provider == 'africastalking' else _twilio(to, text)
+
+
+def _try_all(to, text):
+    """Essaie chaque canal configuré : (canal, fournisseur, référence) ou lève RuntimeError avec les erreurs."""
     errors = []
-    for ch in channels:
+    chs = channels()
+    if not chs:
+        raise RuntimeError(NONE_CONFIGURED)
+    for ch, prov in chs:
         try:
-            if ch == 'whatsapp':
-                prov = _cfg('WHATSAPP_PROVIDER')
-                ref = _meta(n.to, n.text) if prov == 'meta' else _twilio(n.to, n.text, wa=True)
-            else:
-                prov = _cfg('SMS_PROVIDER')
-                ref = _africastalking(n.to, n.text) if prov == 'africastalking' else _twilio(n.to, n.text)
-            Notice.objects.filter(pk=n_id).update(status='envoye', channel=ch, provider=prov, ref=str(ref)[:120], error='; '.join(errors)[:300])
-            return
-        except Exception as e:  # réseau, identifiants, numéro refusé : on essaie le canal suivant
-            errors.append(f'{ch} : {e}'[:140])
-            log.warning('Envoi %s vers %s impossible : %s', ch, n.to, e)
-    Notice.objects.filter(pk=n_id).update(status='echec', error='; '.join(errors)[:300])
+            return ch, prov, _via(ch, prov, to, text), errors
+        except Exception as e:  # réseau, identifiants, numéro refusé : canal suivant (dont le SMS de secours)
+            errors.append(f'{ch}/{prov} : {e}'[:140])
+            log.warning('Envoi %s/%s vers %s impossible : %s', ch, prov, to, e)
+    raise RuntimeError('; '.join(errors)[:300])
 
 
-def send(phone, text, event=''):
-    """Envoie (ou simule) un message ; renvoie la ligne du journal, ou None sans numéro valide."""
+def deliver(n_id):
+    """Envoie un message de la file. Un seul processus le prend (réservation), les autres passent."""
+    lease = timezone.now() + timedelta(minutes=5)
+    if not Notice.objects.filter(pk=n_id, status='attente').update(status='envoi', next_try=lease):
+        return
+    n = Notice.objects.get(pk=n_id)
+    try:
+        ch, prov, ref, errs = _try_all(n.to, n.text)
+    except RuntimeError as e:
+        tries = n.tries + (0 if str(e) == NONE_CONFIGURED else 1)
+        done = tries >= MAX_TRIES
+        Notice.objects.filter(pk=n_id).update(status='echec' if done else 'attente', tries=tries, error=str(e)[:300],
+                                              next_try=None if done else timezone.now() + timedelta(seconds=RETRY[min(tries, len(RETRY)) - 1] if tries else 600))
+        return
+    Notice.objects.filter(pk=n_id).update(status='envoye', channel=ch, provider=prov, ref=str(ref)[:120], error='; '.join(errs)[:300],
+                                          tries=n.tries + 1, sent_at=timezone.now(), next_try=None)
+
+
+def process_queue(limit=200):
+    """Tâche du planificateur : reprend les envois bloqués puis envoie les messages en attente."""
+    now = timezone.now()
+    Notice.objects.filter(status='envoi', next_try__lt=now).update(status='attente', next_try=now)
+    ids = list(Notice.objects.filter(status='attente').filter(next_try__lte=now).order_by('created').values_list('id', flat=True)[:limit])
+    ids += list(Notice.objects.filter(status='attente', next_try=None).order_by('created').values_list('id', flat=True)[:limit])
+    for i in dict.fromkeys(ids):
+        deliver(i)
+    return len(ids)
+
+
+def mask_secret(text, secret):
+    return text.replace(secret, '•' * len(secret)) if secret else text
+
+
+def send(phone, text, event='', secret=''):
+    """Inscrit un message dans la file et le fait partir ; renvoie la ligne du journal (None sans numéro valide).
+
+    secret : code à usage unique contenu dans le texte. Le message part immédiatement (pas de file : le code ne doit
+    jamais être gardé en clair) et le journal n'en garde qu'une version masquée. Vérifiez n.status == 'envoye'."""
     to = e164(phone)
     if not to or not text:
         return None
     text = text.strip()[:600]
-    sms, wa = _cfg('SMS_PROVIDER', 'simulation'), _cfg('WHATSAPP_PROVIDER')
-    channels = []
-    if wa:
-        channels.append('whatsapp')
-    if sms and sms != 'simulation':
-        channels.append('sms')
-    if _cfg('NOTIFY_FIRST', 'whatsapp') == 'sms':
-        channels.sort(key=lambda c: c != 'sms')
-    if not channels:
-        return Notice.objects.create(channel='whatsapp' if wa else 'sms', to=to, text=text, event=event[:40], status='simule', provider='simulation')
-    n = Notice.objects.create(channel=channels[0], to=to, text=text, event=event[:40], status='attente', provider=_cfg('SMS_PROVIDER'))
+    chs = channels()
+    if secret:
+        n = Notice.objects.create(channel=chs[0][0] if chs else 'sms', to=to, text=mask_secret(text, secret), event=event[:40], status='envoi',
+                                  provider=chs[0][1] if chs else '', tries=1)
+        try:
+            ch, prov, ref, errs = _try_all(to, text)
+            Notice.objects.filter(pk=n.pk).update(status='envoye', channel=ch, provider=prov, ref=str(ref)[:120], sent_at=timezone.now(),
+                                                  error='; '.join(errs)[:300])
+            n.status = 'envoye'
+        except RuntimeError as e:
+            Notice.objects.filter(pk=n.pk).update(status='echec', error=str(e)[:300])
+            n.status, n.error = 'echec', str(e)[:300]
+        return n
+    n = Notice.objects.create(channel=chs[0][0] if chs else 'sms', to=to, text=text, event=event[:40], status='attente',
+                              provider=chs[0][1] if chs else '', next_try=timezone.now(),
+                              error='' if chs else NONE_CONFIGURED)
+    if not chs:
+        return n
     if getattr(settings, 'NOTIFY_SYNC', False):
-        _deliver(n.id, channels)
+        deliver(n.id)
+        n.refresh_from_db()
     else:
-        transaction.on_commit(lambda: threading.Thread(target=_deliver, args=(n.id, channels), daemon=True).start())
+        transaction.on_commit(lambda: threading.Thread(target=deliver, args=(n.id,), daemon=True).start())
     return n
 
 
@@ -152,7 +234,7 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
     elif kind == 'order_confirmed':
         send(o.customer_phone, _sig(f'{o.shop.name} a confirmé votre commande {o.num}.' + (' Un livreur LivBNB va être désigné.' if o.needs_delivery else ''), trk), kind)
     elif kind == 'order_cancelled':
-        send(o.customer_phone, _sig(f'votre commande {o.num} chez {o.shop.name} est annulée.' + (' Vippi vous rembourse.' if o.paid else '')), kind)
+        send(o.customer_phone, _sig(f'votre commande {o.num} chez {o.shop.name} est annulée.' + (' Votre paiement Mobile Money vous est remboursé par pawaPay.' if o.paid else '')), kind)
     elif kind == 'mission':
         a = o.agent
         send(a.phone, _sig(f'LivBNB : nouvelle mission {o.num}, {o.shop.name} → {o.customer_commune}. Répondez dans les 3 minutes dans l’application.'), kind)
@@ -162,7 +244,7 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
     elif kind == 'delivered':
         send(o.customer_phone, _sig(f'commande {o.num} livrée. Merci ! Donnez votre avis sur {o.shop.name} :', trk), kind)
         if o.paid:
-            send(o.shop.phone, _sig(f'{o.num} livrée : Vippi a versé {fmt_money(o.total - o.commission)} dans votre portefeuille.'), kind)
+            send(o.shop.phone, _sig(f'{o.num} livrée : {fmt_money(o.total - o.commission)} crédités sur votre portefeuille BNB (retirable vers Mobile Money).'), kind)
     elif kind == 'question':
         p = msg.product
         send(shop.phone, _sig(f'question de {msg.cname}' + (f' sur « {p.name} »' if p else '') + f' : « {msg.text[:200]} ». Répondez dans Messages clients.'), kind)
@@ -173,7 +255,7 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
         send(d.shop.phone, _sig(f'réclamation sur {d.order.num} ({d.reason}). Répondez au support dans Commandes en ligne.'), kind)
     elif kind == 'dispute_closed':
         d = dispute
-        txt = f'remboursement de {fmt_money(d.refund)} par Vippi' if d.resolution == 'rembourse' else 'réclamation non retenue'
+        txt = f'remboursement de {fmt_money(d.refund)} par Mobile Money (pawaPay)' if d.resolution == 'rembourse' else 'réclamation non retenue'
         send(d.phone, _sig(f'décision sur votre réclamation {d.order.num} : {txt}. {d.note}'[:400]), kind)
         send(d.shop.phone, _sig(f'décision du support sur {d.order.num} : {txt}.'), kind)
     elif kind == 'shop_active':
@@ -186,6 +268,18 @@ def _event(kind, order=None, shop=None, msg=None, dispute=None, agent=None, boos
         send(shop.phone, _sig(f'document à refaire pour {shop.name} : {d.kind_name} ({d.note}). Envoyez-le à nouveau dans Documents légaux de votre Espace boutique.'[:400]), kind)
     elif kind == 'resume':
         send(shop.phone, _sig(msg[:600]), kind)
+    elif kind == 'payment_failed':
+        send(o.customer_phone, _sig(f'le paiement de votre commande {o.num} n’a pas abouti ({msg}). La commande est annulée ; vous pouvez la refaire.'), kind)
+    elif kind == 'refund_done':
+        p = msg
+        if o:
+            send(o.customer_phone, _sig(f'{fmt_money(p.amount)} remboursés sur votre Mobile Money pour la commande {o.num}.'), kind)
+    elif kind == 'payout_number':
+        send(shop.phone, _sig(f'nouveau numéro de retrait enregistré pour {shop.name} : {msg}. Premier retrait possible dans 48 h. '
+                              f'Si ce n’est pas vous, appelez le support BNB.'), kind)
+    elif kind == 'withdrawal':
+        p = msg
+        send(shop.phone, _sig(f'retrait de {fmt_money(p.amount)} vers votre Mobile Money demandé pour {shop.name}.'), kind)
     elif kind == 'repair_ready':
         r = msg
         send(r.phone, _sig(f'{r.shop.name} : votre appareil {r.name} ({r.num}) est prêt. Passez le récupérer en boutique.'), kind)

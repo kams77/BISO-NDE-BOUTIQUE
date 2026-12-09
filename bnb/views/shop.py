@@ -16,10 +16,8 @@ from .. import promos
 from .. import geo
 from .. import images
 from .. import services as S
-from .. import vippi
 from ..access import can_write, shop_view
-from ..models import (Agent, LoyaltyMember, Order, Photo, Plan, Product, Repair, Sale, Shop, TeamMember, Transfer, User, Variant,
-                      WalletEntry, Warranty)
+from ..models import (Agent, LoyaltyMember, Order, Photo, Plan, Product, Repair, Sale, Shop, TeamMember, Transfer, Variant, Warranty)
 from ..utils import dec, digits, fmt_money, phone9, plural, to_int
 
 
@@ -528,32 +526,52 @@ def etabs(request, shop):
                                                     etypes=C.ETYPES, communes=C.COMMUNES, preset=request.GET.get('t', 'detail')))
 
 
-# ---------------------------------------------------------------- portefeuille Vippi
+# ---------------------------------------------------------------- portefeuille (paiements pawaPay)
 
 @shop_view('portefeuille')
 def portefeuille(request, shop):
+    from .. import pawapay, payments
+    P = request.POST
     if request.method == 'POST' and can_write(request, shop):
-        act = request.POST.get('act')
+        act = P.get('act')
         try:
-            if act == 'withdraw':
-                e = S.withdraw(shop, dec(request.POST.get('amount')), request.POST.get('op', 'M-Pesa'), request.POST.get('phone', ''), request.user)
-                messages.success(request, f'Retrait de {fmt_money(-e.amount)} exécuté par Vippi.')
+            if act == 'number':
+                if request.user.role != 'proprietaire':
+                    raise S.BnbError('Seul le propriétaire change le numéro de retrait.')
+                S.set_payout_number(shop, P.get('phone', ''), P.get('op', ''), request.user)
+                messages.success(request, f'Numéro de retrait enregistré : premier retrait possible dans {S.cfg().payout_hold_hours} heures.')
+            elif act == 'code':
+                S.withdraw_code(shop, request.user, dec(P.get('amount')))
+                request.session['wd_amount'] = str(dec(P.get('amount')))
+                messages.success(request, 'Code de retrait envoyé par SMS : saisissez-le pour confirmer.')
+            elif act == 'withdraw':
+                e = S.withdraw(shop, dec(P.get('amount')), P.get('code', ''), request.user)
+                request.session.pop('wd_amount', None)
+                messages.success(request, f'Retrait de {fmt_money(-e.amount)} envoyé à pawaPay : il arrive en général en quelques minutes.')
             elif act == 'recharge':
-                e = S.recharge(shop, dec(request.POST.get('amount')), request.POST.get('op', 'M-Pesa'))
-                messages.success(request, f'Portefeuille rechargé de {fmt_money(e.amount)}.')
-        except (S.BnbError, vippi.VippiError) as e:
+                p = S.recharge(shop, dec(P.get('amount')), P.get('op', ''), P.get('phone', ''), request.user)
+                request.session['payments'] = ((request.session.get('payments') or []) + [p.id])[-10:]
+                messages.success(request, f'Demande de paiement de {fmt_money(p.amount)} envoyée : validez-la sur le téléphone avec votre code PIN.')
+        except S.BnbError as e:
             messages.error(request, str(e))
         return back(request, 'portefeuille')
+    pays = list(shop.payments.order_by('-created')[:20])
+    for p in pays:
+        if p.is_open:
+            payments.refresh(p)
     entries = list(shop.wallet.all()[:200])
     bad = sum(1 for e in entries if e.integrity() == 'bad')
     escrow = shop.orders.filter(paid=True).exclude(status__in=('livree', 'annulee'))
     by = {}
     for e in shop.wallet.filter(counted=True).order_by().values('type').annotate(s=Sum('amount')):
         by[e['type']] = abs(e['s'] or 0)
-    esc_days = S.cfg().escrow_days
-    return render(request, 'bnb/shop/portefeuille.html', ctx(request, shop, entries=entries, bad=bad, escrow=escrow,
-                                                           escrow_total=escrow.aggregate(s=Sum('total'))['s'] or 0, by=by, ref=vippi.shop_ref(shop),
-                                                           ops=C.OPS, esc_days=esc_days, now=timezone.now(), sync=timezone.now()))
+    ready = S.payout_ready_at(shop)
+    return render(request, 'bnb/shop/portefeuille.html', ctx(
+        request, shop, entries=entries, bad=bad, escrow=escrow, escrow_total=escrow.aggregate(s=Sum('total'))['s'] or 0, by=by,
+        ops=list(pawapay.PROVIDERS), esc_days=S.cfg().escrow_days, now=timezone.now(), pays=pays, live=pawapay.configured(),
+        payout_masked=payments.masked(shop.payout_phone), ready=ready, waiting=bool(ready and ready > timezone.now()),
+        cap=S.cfg().payout_daily_cap, today=S.withdrawn_today(shop), wd_amount=request.session.get('wd_amount', ''),
+        is_owner=request.user.role == 'proprietaire'))
 
 
 # ---------------------------------------------------------------- livreurs du compte
@@ -642,7 +660,7 @@ def forfait(request, shop):
     if request.method == 'POST':
         try:
             plan = S.pay_plan(acct, request.POST.get('plan'), shop, request.user)
-            messages.success(request, f'Forfait {plan.name} payé depuis le portefeuille Vippi : actif jusqu’au {timezone.localtime(acct.paid_until):%d/%m/%Y}.')
+            messages.success(request, f'Forfait {plan.name} payé depuis le portefeuille : actif jusqu’au {timezone.localtime(acct.paid_until):%d/%m/%Y}.')
         except S.BnbError as e:
             messages.error(request, str(e))
         return back(request, 'forfait')

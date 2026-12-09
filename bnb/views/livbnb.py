@@ -12,7 +12,6 @@ from .. import apk as A
 from .. import constants as C
 from .. import geo
 from .. import services as S
-from .. import vippi
 from ..models import Agent, Order
 
 
@@ -74,7 +73,6 @@ def page(request):
         'agents': Agent.objects.exclude(status='suspendu').select_related('account').order_by('name') if not agent else [],
         'token': access.agent_token(agent) if agent else '',
         'apk': A.current(),
-        'simx': C.SIMX,
     })
     return render(request, 'bnb/livbnb/page.html', d)
 
@@ -129,27 +127,23 @@ def mission_brief(agent):
             'km': round(x['km'], 1), 'text': geo.liv_txt(m, 'agent'), 'expires': C.OFFER_SECONDS if m.liv == 'proposee' else None}
 
 
-@csrf_exempt
-@require_POST
-def vippi_notification(request):
-    """Notification de Vippi (paiement confirmé ou remboursé), vérifiée par sa signature HMAC-SHA256."""
-    if not vippi.verify(request.body, request.headers.get('X-Vippi-Signature', '')):
-        return JsonResponse({'error': 'bad_signature'}, status=403)
-    try:
-        d = json.loads(request.body)
-    except ValueError:
-        return JsonResponse({'error': 'bad_request'}, status=400)
-    o = Order.objects.filter(num=d.get('order')).first()
-    if not o:
-        return JsonResponse({'error': 'unknown_order'}, status=404)
-    ev = d.get('event')
-    if ev == 'payment.succeeded' and not o.paid:
-        o.paid, o.vippi_ref = True, str(d.get('ref', ''))[:60]
-        o.log('Paiement confirmé par Vippi')
-        o.save()
-        if o.liv in ('', 'aucun') and o.needs_delivery:
-            S.dispatch(o)
-    elif ev == 'payment.refunded':
-        o.log(f'Remboursement confirmé par Vippi ({d.get("ref", "")})')
-        o.save()
-    return JsonResponse({'ok': True})
+def itineraire(request):
+    """Itinéraire par la route entre deux points de Kinshasa (OpenRouteService, clé gardée sur le serveur)."""
+    def pt(v):
+        try:
+            la, ln = (float(x) for x in (v or '').split(',')[:2])
+        except ValueError:
+            return None
+        p = geo.valid_kin(la, ln)
+        return {'lat': p[0], 'lng': p[1]} if p else None
+    a, b = pt(request.GET.get('a')), pt(request.GET.get('b'))
+    if not a or not b:
+        return JsonResponse({'error': 'invalid-argument'}, status=400)
+    if access.throttle(request, 'itineraire', limit=600):
+        return JsonResponse({'error': 'too-many'}, status=429)
+    r = geo.route(a, b)
+    if not r:
+        return JsonResponse({'error': 'unavailable'}, status=503)
+    resp = JsonResponse(r)
+    resp['Cache-Control'] = 'private, max-age=600'
+    return resp

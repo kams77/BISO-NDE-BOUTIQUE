@@ -15,6 +15,14 @@ BLOCK_SECONDS = 600
 
 
 def client_ip(request):
+    """Adresse du visiteur. Derrière le proxy HTTPS (Caddy), la vraie adresse est la dernière ajoutée à
+    X-Forwarded-For par le proxy de confiance (BNB_TRUSTED_PROXIES) ; un visiteur ne peut pas la falsifier."""
+    from django.conf import settings
+    n = getattr(settings, 'TRUSTED_PROXIES', 0)
+    if n:
+        hops = [x.strip() for x in request.META.get('HTTP_X_FORWARDED_FOR', '').split(',') if x.strip()]
+        if len(hops) >= n:
+            return hops[-n][:45]
     return request.META.get('REMOTE_ADDR', '')
 
 

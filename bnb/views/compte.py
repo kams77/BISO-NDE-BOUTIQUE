@@ -24,7 +24,7 @@ def _next(request):
 
 def home(request):
     c = clients.current(request)
-    ok, shown = clients.available()
+    ok = clients.available()
     if not c:
         if request.method == 'POST':
             phone = request.POST.get('phone', '').strip()
@@ -35,10 +35,12 @@ def home(request):
             elif access.throttle(request, 'compte-code', 5):
                 messages.error(request, 'Trop de codes demandés : réessayez dans une heure.')
             else:
-                code = clients.send_code(phone)
+                try:
+                    clients.send_code(phone)
+                except BnbError as e:
+                    messages.error(request, str(e))
+                    return render(request, 'bnb/market/compte_login.html', {'f': {}, 'ok': ok, 'next': _next(request)})
                 request.session['compte_phone'] = phone
-                if shown:  # essai sur un PC, sans fournisseur de SMS
-                    messages.info(request, f'Mode essai, aucun SMS n’est envoyé : votre code est {code}.')
                 n = _next(request)
                 return redirect('/compte/code/' + (f'?next={quote(n)}' if n else ''))
         return render(request, 'bnb/market/compte_login.html', {'f': {}, 'ok': ok, 'next': _next(request)})

@@ -4,7 +4,6 @@ Tout ce que BNB connaît déjà avec ce numéro (commandes, tickets de caisse av
 crédits) apparaît dès la première connexion. Le client peut télécharger ses données et supprimer son compte."""
 import secrets
 
-from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
@@ -17,9 +16,8 @@ SESSION = 'client_id'
 
 
 def available():
-    """Avec un vrai fournisseur SMS ou WhatsApp, ou en essai sur un PC (le code s'affiche alors à l'écran)."""
-    real = settings.SMS_PROVIDER not in ('', 'simulation') or bool(settings.WHATSAPP_PROVIDER)
-    return real or settings.DEBUG, not real
+    """Les comptes clients exigent un vrai fournisseur SMS ou WhatsApp : le code n'est jamais affiché à l'écran."""
+    return bool(notify.channels())
 
 
 def send_code(phone):
@@ -27,8 +25,11 @@ def send_code(phone):
     if len(phone9(phone)) < 9:
         raise BnbError('Numéro de téléphone invalide.')
     code = f'{secrets.randbelow(1000000):06d}'
+    n = notify.send(phone, f'BNB : votre code de connexion est {code}. Il expire dans 10 minutes. Ne le donnez à personne, même à BNB.',
+                    'code_compte', secret=code)
+    if not n or n.status != 'envoye':
+        raise BnbError('Le code n’a pas pu être envoyé par SMS ou WhatsApp. Vérifiez le numéro et réessayez dans un instant.')
     cache.set(f'client-otp:{key}', {'code': code, 'tries': 0}, 600)
-    notify.send(phone, f'BNB : votre code de connexion est {code}. Il expire dans 10 minutes. Ne le donnez à personne, même à BNB.', 'code_compte')
     return code
 
 

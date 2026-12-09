@@ -29,7 +29,7 @@ class DocumentsTests(BnbTestCase):
         data = {'name': name, 'owner': 'Awa Test', 'phone': phone, 'commune': 'Ngaliema', 'type': 'detail', 'sector': 'femme',
                 'plan': 'essentiel', 'pays': ['mobile'], 'password': 'MotDePasse2026', 'password2': 'MotDePasse2026'}
         data.update(files)
-        return self.client.post('/creer/', data)
+        return self.signup(data)
 
     def test_inscription_avec_documents_chiffres(self):
         r = self.register(doc_rccm=up('rccm.pdf', PDF, 'application/pdf'), doc_piece=up('carte électeur.jpg', jpg(), 'image/jpeg'))

@@ -1,0 +1,22 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Conditions des vendeurs · Boutique nde Biso{% endblock %}
+{% block main %}
+{# Texte rédigé pour le fonctionnement réel de BNB ; à faire relire par un juriste congolais avant la mise en ligne. #}
+<section class="mk-sec"><div class="mk-in narrow prose">
+<div class="mk-sh"><h2>Conditions générales d’utilisation pour les vendeurs</h2><p>Boutiques et entreprises qui vendent avec Boutique nde Biso (BNB). Version {{ version }}.</p></div>
+<div class="box">
+<h3>1. Inscription et validation</h3><p>Le vendeur fournit des informations exactes et les documents demandés (pièce d’identité, RCCM, Id. Nat., NIF, patente…). L’équipe BNB vérifie la boutique en trois étapes (modération, finance, administration) avant sa mise en ligne. BNB peut refuser une inscription incomplète ou non conforme.</p>
+<h3>2. Forfait et commission</h3><p>Le vendeur paie le forfait choisi tous les 30 jours et une commission sur chaque commande du Market livrée, au taux de son forfait. Sans paiement du forfait, l’Espace boutique passe en consultation seule après le délai de grâce de {{ c.grace_days }} jours.</p>
+<h3>3. Encaissements et portefeuille</h3><ul>
+<li>Les paiements Mobile Money des clients sont encaissés par BNB via pawaPay, sur le compte marchand de BNB.</li>
+<li>Après la livraison, la part du vendeur (prix moins la commission) est créditée sur son portefeuille BNB. Le portefeuille indique ce que BNB doit au vendeur.</li>
+<li>Les retraits partent par pawaPay vers le numéro Mobile Money enregistré par le vendeur. Chaque retrait est confirmé par un code reçu par SMS. Un nouveau numéro n’est utilisable qu’après {{ c.payout_hold_hours }} heures. Les retraits sont plafonnés à {{ c.payout_daily_cap|money }} par 24 heures et par établissement.</li>
+<li>Les commandes payées en espèces à la livraison donnent lieu au prélèvement de la commission sur le portefeuille.</li></ul>
+<h3>4. Obligations du vendeur</h3><p>Vendre uniquement des articles licites, neufs ou dont l’état est clairement indiqué ; afficher des prix, des photos et des stocks exacts ; confirmer ou annuler une commande rapidement ; préparer le colis pour le livreur ; honorer les garanties annoncées.</p>
+<h3>5. Livraison</h3><p>La livraison est faite par les livreurs LivBNB ou par les livreurs du vendeur. Les frais de livraison payés par le client rémunèrent le livreur et le service LivBNB. Le livreur qui encaisse un paiement en espèces le remet au vendeur, qui confirme la remise dans son Espace boutique.</p>
+<h3>6. Réclamations et retenues</h3><p>Le client peut ouvrir une réclamation pendant {{ dispute_days }} jours après la livraison. Le support BNB entend les deux parties et décide. Si le client est remboursé après que la part du vendeur lui a été créditée, BNB récupère cette part sur les versements suivants ({{ recover_pct }} % de chaque versement jusqu’à épuisement).</p>
+<h3>7. Suspension</h3><p>BNB peut suspendre une boutique en cas de fraude, d’articles interdits, de réclamations répétées ou d’impayés. La boutique est prévenue et peut s’expliquer auprès du support.</p>
+<h3>8. Données et sécurité</h3><p>Les documents légaux sont chiffrés et consultés seulement par l’équipe de validation. Le vendeur protège ses accès (mot de passe, double vérification) et ceux de son équipe. Voir <a href="{% url 'bnb:confidentialite' %}">Vos données personnelles</a>.</p>
+<h3>9. Responsabilité et droit applicable</h3><p>Le vendeur est responsable des articles qu’il vend. BNB est responsable du bon fonctionnement de la plateforme et de la conservation des paiements jusqu’à la livraison. Ces conditions sont soumises au droit de la République démocratique du Congo ; les juridictions de Kinshasa sont compétentes.</p>
+</div></div></section>
+{% endblock %}

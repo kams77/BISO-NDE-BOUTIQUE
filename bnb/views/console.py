@@ -10,10 +10,10 @@ from django.utils import timezone
 from .. import constants as C
 from .. import documents as D
 from .. import services as S
-from .. import vippi
+from .. import pawapay, payments
 from ..access import console_view
-from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Plan, PlatformConfig, Report, Shop, ShopDocument, User,
-                      WalletEntry)
+from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Payment, Plan, PlatformConfig, Report, Shop, ShopDocument,
+                      User, WalletEntry)
 from ..utils import dec, digits, to_int
 
 
@@ -34,7 +34,7 @@ def ctx(request, **kw):
 
 
 def revenues(since=None, until=None):
-    """Revenus de BNB : commissions sur les ventes livrées et abonnements, versés par Vippi."""
+    """Revenus de BNB : commissions sur les ventes livrées et abonnements, encaissés sur le compte pawaPay de BNB."""
     o = Order.objects.filter(status='livree')
     w = WalletEntry.objects.filter(type='abonnement')
     if since:
@@ -75,13 +75,17 @@ def apercu(request):
     todo = [
         ('validations', 'Validations à faire à votre étape', sum(1 for s in shops if s.status == 'attente' and C.STEP_ROLE.get(s.current_step()) == u.role)),
         ('livreurs', 'Commandes sans livreur disponible', Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).count()),
-        ('portefeuille', 'Paiements Vippi en retard de livraison', late_escrow().count()),
+        ('portefeuille', 'Paiements pawaPay à surveiller (échecs, montants à vérifier)', Payment.objects.filter(status__in=('echoue', 'rejete'), kind__in=('versement', 'remboursement'), done_at__gte=now - timedelta(days=7)).count()),
         ('boutiques', 'Comptes en grâce ou impayés', sum(1 for s in shops if s.state()['k'] in ('grace', 'lecture'))),
     ]
     m30 = now - timedelta(days=30)
     gmv = Order.objects.filter(status='livree', delivered_at__gte=m30).aggregate(s=Sum('total'))['s'] or 0
     return render(request, 'bnb/console/apercu.html', ctx(request, days=days, act=act, n_shops=shops.count(), todo=todo, gmv=gmv,
                                                         r30=revenues(m30), open_orders=Order.objects.filter(status__in=('nouvelle', 'confirmee', 'expediee')).count()))
+
+
+def _payout_ref(s):
+    return f'{s.payout_op} {payments.masked(s.payout_phone)}' if s.payout_phone else 'Aucun numéro de retrait'
 
 
 def late_escrow():
@@ -137,7 +141,7 @@ def fiche(request, sid):
     orders = s.orders.all()
     return render(request, 'bnb/console/fiche.html', ctx(request, s=s, st=s.state(), n_orders=orders.count(),
                                                        delivered=orders.filter(status='livree').aggregate(s=Sum('total'))['s'] or 0,
-                                                       n_products=s.products.count(), balance=s.balance(), ref=vippi.shop_ref(s),
+                                                       n_products=s.products.count(), balance=s.balance(), ref=_payout_ref(s),
                                                        vals={v.step: v for v in s.validations.all()}, steps=C.STEPS, kyc=C.KYC,
                                                        siblings=s.account.shops.exclude(pk=s.pk), step_names=C.STEP_NAME,
                                                        docs=_doc_rows(s), can_docs=request.user.role in C.DOC_VIEW_ROLES,
@@ -185,7 +189,7 @@ def validations(request):
         vals = {v.step: v for v in s.validations.all()}
         cards.append({'s': s, 'cur': cur, 'vals': vals, 'mine': C.STEP_ROLE.get(cur) == u.role, 'checks': S.step_checks(s, cur) if cur else [],
                       'ready': S.step_ready(s, cur) if cur else False, 'signed': any(v.ok and v.user_id == u.id for v in vals.values()),
-                      'ref': vippi.shop_ref(s), 'n_shops': s.account.shops.count(), 'docs': _doc_rows(s), 'missing': D.missing(s)})
+                      'ref': _payout_ref(s), 'n_shops': s.account.shops.count(), 'docs': _doc_rows(s), 'missing': D.missing(s)})
     mine = [c for c in cards if c['mine']]
     f = request.GET.get('f') or ('mine' if mine else 'all')
     steps = [{'k': k, 'n': C.STEP_NAME[k], 'd': C.STEP_DESC[k], 'role': dict(C.ADMIN_ROLES)[C.STEP_ROLE[k]], 'me': C.STEP_ROLE[k] == u.role,
@@ -205,7 +209,7 @@ def commandes(request):
         try:
             if request.POST.get('act') == 'cancel':
                 S.order_step(o, 'annulee', request.user)
-                messages.success(request, f'{o.num} annulée' + (' ; le client est remboursé par Vippi.' if o.paid else '.'))
+                messages.success(request, f'{o.num} annulée' + (' ; remboursement du client demandé à pawaPay.' if o.paid else '.'))
         except S.BnbError as e:
             messages.error(request, str(e))
         return redirect('bnb:console_module', module='commandes')
@@ -262,11 +266,23 @@ def livreurs(request):
 
 @console_view('portefeuille')
 def portefeuille(request):
-    if request.method == 'POST' and request.POST.get('act') == 'refund':
-        o = get_object_or_404(Order, pk=request.POST.get('id'))
+    P = request.POST
+    if request.method == 'POST':
+        act = P.get('act')
         try:
-            S.order_step(o, 'annulee', request.user)
-            messages.success(request, f'{o.num} : Vippi rembourse le client.')
+            if act == 'refund':
+                o = get_object_or_404(Order, pk=P.get('id'))
+                S.order_step(o, 'annulee', request.user)
+                messages.success(request, f'{o.num} annulée : remboursement du client demandé à pawaPay.')
+            elif act in ('check', 'retry'):
+                p = get_object_or_404(Payment, pk=P.get('id'))
+                if act == 'check':
+                    payments.refresh(p, force=True)
+                    messages.success(request, f'État demandé à pawaPay : {p.get_status_display().lower()}.')
+                else:
+                    n = payments.retry(p, request.user)
+                    S.audit(request.user, 'Opération pawaPay relancée', p.id, f'{p.label} · nouvelle opération {n.id}')
+                    messages.success(request, 'Opération relancée chez pawaPay.')
         except S.BnbError as e:
             messages.error(request, str(e))
         return redirect('bnb:console_module', module='portefeuille')
@@ -277,12 +293,20 @@ def portefeuille(request):
     rows = [{'o': o, 'due': o.created + timedelta(days=esc_days), 'late': o.created + timedelta(days=esc_days) < now} for o in escrow]
     entries = WalletEntry.objects.all()
     bad = sum(1 for e in entries[:2000] if e.integrity() == 'bad')
-    shops = []
-    for s in Shop.objects.all():
-        es = list(s.wallet.all()[:500])
-        shops.append({'s': s, 'n': len(es), 'ok': sum(1 for e in es if e.integrity() == 'ok'), 'bad': sum(1 for e in es if e.integrity() == 'bad')})
-    return render(request, 'bnb/console/portefeuille.html', ctx(request, rv=revenues(), rm=revenues(m0), rows=rows, escrow_total=sum((r['o'].total for r in rows), Decimal('0')),
-                                                              n_entries=entries.count(), bad=bad, shops=shops, esc_days=esc_days, sync=now))
+    f = P.get('f') or request.GET.get('f', '')
+    ops = Payment.objects.select_related('shop', 'agent', 'order')
+    if f == 'attente':
+        ops = ops.filter(status__in=C.PAYMENT_OPEN)
+    elif f == 'echec':
+        ops = ops.filter(status__in=('echoue', 'rejete'))
+    m30 = now - timedelta(days=30)
+    flows = {k: Payment.objects.filter(kind=k, status='reussi', done_at__gte=m30).aggregate(s=Sum('amount'))['s'] or 0 for k, _n in C.PAYMENT_KINDS}
+    owed = WalletEntry.objects.filter(counted=True).aggregate(s=Sum('amount'))['s'] or 0
+    return render(request, 'bnb/console/portefeuille.html', ctx(
+        request, rv=revenues(), rm=revenues(m0), rows=rows, escrow_total=sum((r['o'].total for r in rows), Decimal('0')), n_entries=entries.count(),
+        bad=bad, esc_days=esc_days, ops=ops[:100], f=f, flows=flows, owed=owed, live=pawapay.configured(), env=pawapay.base_url(),
+        conf=pawapay.active_conf('DEPOSIT') if pawapay.configured() else {},
+        n_open=Payment.objects.filter(status__in=C.PAYMENT_OPEN).count(), n_fail=Payment.objects.filter(status__in=('echoue', 'rejete')).count()))
 
 
 @console_view('reglages')
@@ -292,14 +316,10 @@ def reglages(request):
         P = request.POST
         mode = P.get('credit_mode') if P.get('credit_mode') in dict(C.CREDIT_MODES) else 'off'
         changed = mode != cfg.credit_mode
-        cfg.credit_mode, cfg.require_2fa_console = mode, P.get('require_2fa') == '1'
-        if cfg.require_2fa_console and not request.user.totp_on:
-            cfg.require_2fa_console = False
-            messages.error(request, 'Activez d’abord la double vérification sur votre propre accès (Sécurité du compte).')
+        cfg.credit_mode = mode
         cfg.save()
         if changed:
             S.audit(request.user, 'Ventes à crédit : ' + dict(C.CREDIT_MODES)[mode].lower(), 'Plateforme', '')
-        S.audit(request.user, 'Sécurité de la Console', 'Plateforme', 'Double vérification ' + ('obligatoire' if cfg.require_2fa_console else 'facultative'))
         messages.success(request, 'Réglages enregistrés.')
         return redirect('bnb:console_module', module='reglages')
     if request.method == 'POST':

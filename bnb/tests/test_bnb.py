@@ -2,27 +2,64 @@
 import json
 from decimal import Decimal
 
-from django.core.management import call_command
-from django.test import TestCase
+from unittest import mock
 
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+
+from bnb import constants as C
 from bnb import geo
+from bnb import payments
 from bnb import services as S
-from bnb import vippi
-from bnb.models import (Agent, LoyaltyMember, Order, Product, Repair, Sale, Shop, Transfer, User, ValidationStep, Variant, WalletEntry,
+from bnb.tests.fakes import FakePawaPay, SmsBox
+from bnb.models import (Agent, Notice, LoyaltyMember, Order, Product, Repair, Sale, Shop, Transfer, User, ValidationStep, Variant, WalletEntry,
                         Warranty)
-from bnb.utils import login_key
+from bnb.utils import login_key, phone9
 
 PW = 'Kin2026!demo'
 
 
+@override_settings(PAWAPAY_TOKEN='jeton-de-test', PAWAPAY_ENV='sandbox', SMS_PROVIDER='africastalking', SMS_FALLBACK='',
+                   WHATSAPP_PROVIDER='', MAPTILER_KEY='', ORS_KEY='', NOTIFY_SYNC=True)
 class BnbTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command('bnb_demo', password=PW, verbosity=0)
+        User.objects.filter(kind='admin').update(totp_on=True)  # double vérification obligatoire pour l'équipe BNB
 
     def setUp(self):
         from django.core.cache import cache
         cache.clear()  # limites d'envoi et de connexion remises à zéro entre deux tests
+        self.pawapay = FakePawaPay()  # l'API pawaPay et le fournisseur SMS sont remplacés par des doublures
+        self.sms = SmsBox()
+        for target, fake in (('bnb.pawapay._request', self.pawapay), ('bnb.notify._via', self.sms)):
+            p = mock.patch(target, side_effect=fake)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def pay(self, orders):
+        """Le client valide le paiement sur son téléphone : pawaPay le confirme (état relu auprès de l'API)."""
+        o = orders[0] if isinstance(orders, list) else orders
+        o.refresh_from_db()
+        payments.refresh(o.payment, force=True)
+        for x in (orders if isinstance(orders, list) else [orders]):
+            x.refresh_from_db()
+        return orders
+
+    def signup(self, data, client=None):
+        """« Créer ma boutique » : code SMS reçu sur le téléphone du responsable, conditions acceptées."""
+        c = client or self.client
+        r = c.post('/inscription/code/', {'phone': data['phone']})
+        assert r.status_code == 200, r.content
+        return c.post('/creer/', dict(data, phone_code=self.sms.code(data['phone']), cgu='1'))
+
+    def track_as(self, phone, client=None):
+        """Suivi déjà ouvert avec le code reçu par SMS sur ce numéro."""
+        c = client or self.client
+        s = c.session
+        s['verified'], s['track'] = [phone9(phone)], phone
+        s.save()
+        return c
 
     def user(self, phone):
         return User.objects.get(username=login_key(phone))
@@ -54,16 +91,29 @@ class MarketTests(BnbTestCase):
         q0 = v.qty
         self.client.post('/panier/', {'act': 'add', 'v': v.id, 'q': 2})
         r = self.client.post('/commande/', {'name': 'Client Test', 'phone': '+243 81 999 0001', 'commune': 'Gombe', 'addr': 'Av. Test 1',
-                                            'pay': 'mobile', 'op': 'M-Pesa', 'total': '0.01', 'price': '0.01'})
+                                            'pay': 'mobile', 'op': 'M-Pesa', 'total': '0.01', 'price': '0.01', 'cgv': '1'})
         self.assertRedirects(r, '/commande/merci/')
         o = Order.objects.get(customer_phone='+243 81 999 0001')
         self.assertEqual(o.total, v.product.unit_price(v, 2) * 2)
+        # la demande de paiement est partie chez pawaPay : la commande attend la validation du client
+        dep = self.pawapay.of('depot')[0]
+        self.assertEqual((dep['amount'], dep['currency'], dep['payer']['accountDetails']['phoneNumber']), (payments.P.amount_str(o.total), 'USD', '243819990001'))
+        self.assertFalse(o.paid)
+        self.assertEqual((o.pay_state, o.liv), ('attente', ''))
+        self.assertContains(self.ok('/commande/merci/'), 'Validez le paiement sur votre téléphone')
+        with self.assertRaises(S.BnbError):
+            S.order_step(o, 'confirmee')  # la boutique ne peut pas confirmer avant le paiement
+        # rappel de pawaPay : BNB relit l'état auprès de l'API avant d'agir
+        r = self.client.post('/api/pawapay/depot/', json.dumps({'depositId': o.payment_id, 'status': 'COMPLETED'}), content_type='application/json')
+        self.assertEqual(r.status_code, 200)
+        o.refresh_from_db()
         self.assertTrue(o.paid)
-        self.assertTrue(o.vippi_ref.startswith('VP-'))
+        self.assertEqual(o.pay_state, 'paye')
+        self.assertTrue(o.pay_ref.startswith('PT-'))
         v.refresh_from_db()
         self.assertEqual(v.qty, q0 - 2)
         self.assertIn(o.liv, ('proposee', 'aucun'))
-        self.ok('/commande/merci/')
+        self.assertContains(self.ok('/commande/merci/'), 'Paiement reçu')
         self.ok('/suivi/')
         self.ok(f'/suivi/{o.id}/livraison/')
 
@@ -72,13 +122,21 @@ class MarketTests(BnbTestCase):
         with self.assertRaises(S.BnbError):
             S.place_orders([(v.id, v.qty + 5)], {'name': 'X', 'phone': '+243 81 999 0002', 'commune': 'Gombe', 'addr': 'a'}, 'mobile')
 
+    def test_inscription_refusee_sans_code_sms(self):
+        r = self.client.post('/creer/', {'name': 'Sans Code', 'owner': 'X', 'phone': '+243 81 777 0002', 'commune': 'Lemba', 'type': 'detail',
+                                         'plan': 'essentiel', 'password': 'MotDePasse2026', 'password2': 'MotDePasse2026', 'cgu': '1', 'phone_code': '123456'})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Shop.objects.filter(name='Sans Code').exists())
+
     def test_inscription_boutique(self):
-        r = self.client.post('/creer/', {'name': 'Boutique Test Kin', 'owner': 'Jean Test', 'phone': '+243 81 777 0001', 'commune': 'Lemba',
+        r = self.signup({'name': 'Boutique Test Kin', 'owner': 'Jean Test', 'phone': '+243 81 777 0001', 'commune': 'Lemba',
                                          'type': 'detail', 'sector': 'femme', 'plan': 'essentiel', 'pays': ['mobile', 'livraison'],
                                          'password': 'MotDePasse2026', 'password2': 'MotDePasse2026'})
         self.assertRedirects(r, '/boutique/', fetch_redirect_response=False)
         s = Shop.objects.get(name='Boutique Test Kin')
         self.assertEqual(s.status, 'attente')
+        self.assertEqual((s.account.terms_version, s.account.phone_verified), (C.TERMS_VERSION, True))
+        self.assertNotIn(self.sms.code('+243 81 777 0001'), Notice.objects.filter(event='code_inscription').get().text)  # code masqué au journal
         self.ok('/boutique/tableau/')
 
 
@@ -146,18 +204,44 @@ class ShopTests(BnbTestCase):
         self.assertEqual(r.status_code, 302)
 
     def test_retrait_et_forfait(self):
+        from datetime import timedelta
+        from django.utils import timezone
         self.owner()
         s = Shop.objects.get(pk='s1')
         b = s.balance()
-        self.client.post('/boutique/portefeuille/', {'act': 'withdraw', 'amount': str(b + 1000), 'op': 'M-Pesa', 'phone': s.phone})
+        # rechargement : demande de paiement pawaPay, crédité seulement quand pawaPay confirme
+        self.client.post('/boutique/portefeuille/', {'act': 'recharge', 'amount': '100', 'op': 'M-Pesa', 'phone': s.phone})
         self.assertEqual(s.balance(), b)
-        self.client.post('/boutique/portefeuille/', {'act': 'recharge', 'amount': '100', 'op': 'M-Pesa'})
-        self.client.post('/boutique/portefeuille/', {'act': 'withdraw', 'amount': '20', 'op': 'M-Pesa', 'phone': s.phone})
+        payments.refresh(s.payments.get(purpose='recharge'), force=True)
+        self.assertEqual(s.balance(), b + 100)
+        # retrait : numéro enregistré, délai de sécurité de 48 h, code SMS, plafond
+        self.client.post('/boutique/portefeuille/', {'act': 'code', 'amount': '20'})
+        self.assertEqual(s.balance(), b + 100)  # aucun numéro de retrait : refusé
+        self.client.post('/boutique/portefeuille/', {'act': 'number', 'op': 'M-Pesa', 'phone': '081 555 0101'})
+        s.refresh_from_db()
+        self.assertEqual(s.payout_phone, '243815550101')
+        self.client.post('/boutique/portefeuille/', {'act': 'code', 'amount': '20'})
+        self.assertFalse(Notice.objects.filter(event='code_retrait').exists())  # délai de 48 h pas écoulé
+        Shop.objects.filter(pk=s.pk).update(payout_since=timezone.now() - timedelta(hours=49))
+        self.client.post('/boutique/portefeuille/', {'act': 'code', 'amount': str(b + 1000)})
+        self.assertFalse(Notice.objects.filter(event='code_retrait').exists())  # plafond ou solde dépassé
+        self.client.post('/boutique/portefeuille/', {'act': 'code', 'amount': '20'})
+        code = self.sms.code()
+        self.assertNotIn(code, Notice.objects.get(event='code_retrait').text)
+        self.client.post('/boutique/portefeuille/', {'act': 'withdraw', 'amount': '20', 'code': '000000' if code != '000000' else '111111'})
+        self.assertEqual(s.balance(), b + 100)  # mauvais code
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post('/boutique/portefeuille/', {'act': 'withdraw', 'amount': '20', 'code': code})
         self.assertEqual(s.balance(), b + 80)
+        po = self.pawapay.of('versement')[0]
+        self.assertEqual((po['amount'], po['recipient']['accountDetails']['phoneNumber']), ('20', '243815550101'))
         e = WalletEntry.objects.filter(shop=s, type='retrait').first()
-        self.assertEqual(e.integrity(), 'ok')
+        self.assertEqual((e.integrity(), e.status), ('ok', 'en_cours'))
+        self.pawapay.final = 'FAILED'  # l'opérateur refuse : le montant revient au portefeuille
+        payments.refresh(s.payments.get(purpose='retrait'), force=True)
+        self.assertEqual(s.balance(), b + 100)
         self.client.post('/boutique/forfait/', {'plan': 'pro'})
-        self.assertEqual(s.balance(), b + 80 - Decimal('25'))
+        self.assertEqual(s.balance(), b + 100 - Decimal('25'))
 
     def test_commande_confirmee_par_la_boutique(self):
         self.owner()
@@ -254,7 +338,7 @@ class LivBnbTests(BnbTestCase):
         self.assertEqual(bad.status_code, 401)
         # le client confirme, le livreur valide
         c = self.client_class()
-        c.get('/suivi/?tel=' + o.customer_phone)
+        self.track_as(o.customer_phone, c).get('/suivi/')
         self.assertEqual(c.get(f'/suivi/{o.id}/livraison/').status_code, 200)
         c.post(f'/suivi/{o.id}/recu/')
         o.refresh_from_db()
@@ -267,18 +351,49 @@ class LivBnbTests(BnbTestCase):
 
     def test_suivi_d_un_autre_client_refuse(self):
         o = Order.objects.get(pk='o15')
-        self.client.get('/suivi/?tel=%2B243810000000')
+        self.track_as('+243810000000').get('/suivi/')
         self.ok(f'/suivi/{o.id}/livraison/', 404)
 
-    def test_notification_vippi_signee(self):
-        o = Order.objects.filter(paid=False).first()
-        body = json.dumps({'event': 'payment.succeeded', 'order': o.num, 'ref': 'VP-TEST'}).encode()
-        r = self.client.post('/api/vippi/notification/', body, content_type='application/json', HTTP_X_VIPPI_SIGNATURE='faux')
-        self.assertEqual(r.status_code, 403)
-        r = self.client.post('/api/vippi/notification/', body, content_type='application/json', HTTP_X_VIPPI_SIGNATURE=vippi.sign(body))
-        self.assertEqual(r.status_code, 200)
+    def test_rappel_pawapay_jamais_cru_sur_parole(self):
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=1).first()
+        o = S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Gombe', 'addr': 'Av. 1'}, 'mobile', 'M-Pesa')[0]
+        self.pawapay.final = 'FAILED'  # pawaPay dit « échoué », même si un faux rappel dit « réussi »
+        self.client.post('/api/pawapay/depot/', json.dumps({'depositId': o.payment_id, 'status': 'COMPLETED'}), content_type='application/json')
         o.refresh_from_db()
+        self.assertFalse(o.paid)
+        self.assertEqual((o.status, o.pay_state), ('annulee', 'echec'))
+        v2 = Variant.objects.get(pk=v.pk)
+        self.assertEqual(v2.qty, v.qty)  # stock rendu
+        # rappel pour une opération inconnue : ignoré
+        r = self.client.post('/api/pawapay/depot/', json.dumps({'depositId': '00000000-0000-4000-8000-000000000000'}), content_type='application/json')
+        self.assertEqual(r.json(), {'ok': True, 'known': False})
+
+    def test_paiement_refuse_par_l_operateur(self):
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=1).first()
+        self.pawapay.reject = 'INVALID_PHONE_NUMBER'
+        with self.assertRaisesMessage(S.BnbError, 'numéro Mobile Money'):
+            S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Gombe', 'addr': 'Av. 1'}, 'mobile', 'M-Pesa')
+        o = Order.objects.filter(customer_phone='+243 81 222 3344').latest('created')
+        self.assertEqual(o.status, 'annulee')
+
+    def test_annulation_rembourse_par_pawapay(self):
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=1).first()
+        o = self.pay(S.place_orders([(v.id, 1)], {'name': 'Ruth K.', 'phone': '+243 81 222 3344', 'commune': 'Gombe', 'addr': 'Av. 1'}, 'mobile', 'M-Pesa'))[0]
         self.assertTrue(o.paid)
+        with self.captureOnCommitCallbacks(execute=True):
+            S.order_step(o, 'annulee')
+        ref = self.pawapay.of('remboursement')[0]
+        self.assertEqual((ref['depositId'], ref['amount']), (o.payment_id, payments.P.amount_str(o.total)))
+        p = o.refund_payments.get()
+        payments.refresh(p, force=True)
+        o.refresh_from_db()
+        self.assertEqual(o.pay_state, 'rembourse')
+
+    def test_pawapay_absent_paiement_mobile_ferme(self):
+        v = Variant.objects.filter(product__shop_id='s1', qty__gt=1).first()
+        with self.settings(PAWAPAY_TOKEN=''):
+            with self.assertRaisesMessage(S.BnbError, 'pas encore ouvert'):
+                S.place_orders([(v.id, 1)], {'name': 'R', 'phone': '+243 81 222 3344', 'commune': 'Gombe', 'addr': 'a'}, 'mobile', 'M-Pesa')
 
 
 class ElectroTests(BnbTestCase):
@@ -310,7 +425,7 @@ class ElectroTests(BnbTestCase):
         self.assertContains(r, 'Version et couleur')
 
     def test_inscription_boutique_electro(self):
-        r = self.client.post('/creer/', {'name': 'Kin Électro Test', 'owner': 'Rachel Test', 'phone': '+243 81 777 0009', 'commune': 'Limete',
+        r = self.signup({'name': 'Kin Électro Test', 'owner': 'Rachel Test', 'phone': '+243 81 777 0009', 'commune': 'Limete',
                                          'type': 'electro', 'sector': 'telephonie', 'plan': 'essentiel', 'pays': ['mobile', 'retrait'],
                                          'password': 'MotDePasse2026', 'password2': 'MotDePasse2026'})
         self.assertRedirects(r, '/boutique/', fetch_redirect_response=False)
@@ -380,7 +495,7 @@ class ElectroTests(BnbTestCase):
         w = Warranty.objects.get(order=o)
         self.assertEqual((w.serial, w.months, w.phone), ('HS43A4-778812', 12, '+243 81 999 0101'))
         c = self.client_class()
-        r = c.get('/suivi/?tel=%2B243819990101')
+        r = self.track_as('+243819990101', c).get('/suivi/')
         self.assertContains(r, 'HS43A4-778812')
 
     def test_sav_garantie_reparation_echange_et_hors_garantie(self):
@@ -487,7 +602,7 @@ class CarteTests(BnbTestCase):
         o = self.mission()
         Agent.objects.filter(pk=o.agent_id).update(vehicle='moto')
         S.agent_accept(o.agent, o)
-        r = self.client.get('/suivi/', {'tel': o.customer_phone})
+        r = self.track_as(o.customer_phone).get('/suivi/')
         self.assertContains(r, 'lmap lmap-client')
         self.assertContains(r, '&quot;kind&quot;: &quot;order&quot;')
         c = self.client_class()

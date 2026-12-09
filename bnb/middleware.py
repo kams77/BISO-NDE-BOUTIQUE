@@ -10,18 +10,15 @@ def _origin(url):
 
 
 def build_csp():
-    tiles, router = _origin(settings.MAP_TILES), _origin(settings.MAP_ROUTER)
-    tile_hosts = tiles
-    if 'tile.openstreetmap.org' in tiles:
-        tile_hosts = 'https://*.tile.openstreetmap.org https://tile.openstreetmap.org'
+    tiles = _origin(settings.MAP_TILES)
     parts = {
         'default-src': "'self'",
         'script-src': "'self'",
-        # styles en ligne : couleurs des boutiques, hauteurs des graphiques, cartes Leaflet
-        'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com",
-        'font-src': "'self' https://fonts.gstatic.com data:",
-        'img-src': f"'self' data: blob: {tile_hosts}".strip(),
-        'connect-src': f"'self' {router}".strip(),
+        # styles en ligne : couleurs des boutiques, hauteurs des graphiques, cartes Leaflet. Polices hébergées par BNB.
+        'style-src': "'self' 'unsafe-inline'",
+        'font-src': "'self' data:",
+        'img-src': f"'self' data: blob: {tiles}".strip(),
+        'connect-src': "'self'",  # itinéraires : /api/itineraire/ sur le même site (la clé reste sur le serveur)
         'frame-ancestors': "'none'",
         'base-uri': "'self'",
         'form-action': "'self'",
@@ -48,6 +45,44 @@ class SecurityHeadersMiddleware:
         response.headers.setdefault('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(), usb=()')
         response.headers.setdefault('Cross-Origin-Opener-Policy', 'same-origin')
         return response
+
+
+class AdminGateMiddleware:
+    """Administration technique Django : fermée par défaut (BNB_DJANGO_ADMIN=1 pour l'ouvrir), puis réservée au
+    super-admin de l'équipe BNB connecté avec la double vérification. Les autres reçoivent une page introuvable."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path.startswith('/django-admin/'):
+            from django.http import Http404
+            u = getattr(request, 'user', None)
+            ok = (getattr(settings, 'DJANGO_ADMIN', False) and u is not None and u.is_authenticated and u.kind == 'admin'
+                  and u.role == 'super' and u.is_superuser and u.totp_on)
+            if not ok:
+                raise Http404
+        return self.get_response(request)
+
+
+class IdleTimeoutMiddleware:
+    """Déconnexion après inactivité : 30 minutes pour la Console BNB, 4 heures pour l'Espace boutique (réglables)."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        u = getattr(request, 'user', None)
+        if u is not None and u.is_authenticated and not request.path.startswith('/static/'):
+            import time
+            from django.contrib import messages
+            from django.contrib.auth import logout
+            limit = (settings.CONSOLE_IDLE_MINUTES if u.kind == 'admin' else settings.SHOP_IDLE_MINUTES) * 60
+            now, last = int(time.time()), request.session.get('seen')
+            if last and limit and now - int(last) > limit:
+                logout(request)
+                messages.info(request, 'Vous avez été déconnecté après une période d’inactivité. Reconnectez-vous.')
+            elif not last or now - int(last) > 60:  # écrit au plus une fois par minute
+                request.session['seen'] = now
+        return self.get_response(request)
 
 
 class DeviceMiddleware:

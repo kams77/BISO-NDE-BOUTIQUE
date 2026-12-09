@@ -14,11 +14,14 @@
 <h3>Forfait</h3><div class="choice">{% for p in plans %}<label class="opt"><input type="radio" name="plan" value="{{ p.key }}"{% if d.plan == p.key or not d.plan and forloop.first %} checked{% endif %}><b>{{ p.name }} · {{ p.price|money }} / mois</b><span>Commission {{ p.commission|pct }} % sur les ventes en ligne · {% if p.max_shops %}{% plural p.max_shops 'établissement' %}{% else %}établissements illimités{% endif %} · {% plural p.boosts 'boost' %} inclus</span></label>{% endfor %}</div>
 <h3>Responsable et connexion</h3>
 <div class="grid2"><label class="f">Nom du responsable<input name="owner" value="{{ d.owner|default:'' }}" required></label><label class="f">Téléphone (identifiant de connexion)<input name="phone" value="{{ d.phone|default:'' }}" inputmode="tel" required></label></div>
+<div class="grid2 phcode"><label class="f">Code reçu par SMS sur ce téléphone<input name="phone_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label><button type="button" class="btn" style="align-self:end" data-send-code="{% url 'bnb:register_code' %}">Recevoir le code</button></div>
+<p class="mut small" data-code-status>Le numéro de téléphone est vérifié avant la création de la boutique : touchez « Recevoir le code ».</p>
 <div class="grid2"><label class="f">Mot de passe (8 caractères au moins)<input type="password" name="password" autocomplete="new-password" required></label><label class="f">Confirmer le mot de passe<input type="password" name="password2" autocomplete="new-password" required></label></div>
 <h3>Documents de l’entreprise</h3>
 <p class="docsafe small">{% icon 'shield' %}<span>Vos documents sont <b>chiffrés dès l’envoi</b>. Seule l’équipe de validation BNB peut les ouvrir, et chaque consultation est enregistrée. Vous pouvez aussi les joindre plus tard dans votre Espace boutique, rubrique Documents légaux.</span></p>
 <div class="docgrid">{% for k, n, sc, req in doc_kinds %}<label class="f docf"><span>{{ n }}{% if req %} <em class="pill warn">exigé</em>{% endif %}</span><input type="file" name="doc_{{ k }}" accept="{{ doc_accept }}"{% if k == 'autre' %} multiple{% endif %}></label>{% endfor %}</div>
 <p class="mut small">{{ doc_formats }}. Une photo nette prise au téléphone convient.</p>
+<label class="chk"><input type="checkbox" name="cgu" value="1" required> J’accepte les <a href="{% url 'bnb:cgu' %}" target="_blank" rel="noopener">conditions des vendeurs</a> et la <a href="{% url 'bnb:confidentialite' %}" target="_blank" rel="noopener">politique de confidentialité</a>.</label>
 <button class="btn hot wide">Créer ma boutique</button></form>
 </div></section>
 {% endblock %}

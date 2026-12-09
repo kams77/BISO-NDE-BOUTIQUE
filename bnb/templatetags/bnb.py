@@ -212,7 +212,7 @@ def _mapdiv(data, cls, aria, fallback=''):
 
 @register.simple_tag
 def livemap(order, who='client', aria='Carte de la livraison'):
-    """Vraie carte (OpenStreetMap) de la livraison ; le plan schématique reste affiché si la carte ne peut pas se charger."""
+    """Vraie carte (MapTiler) de la livraison ; le plan schématique reste affiché si la carte ne peut pas se charger."""
     return _mapdiv(geo.map_order(order, who), 'lmap-' + who, aria, geo.kin_map(order, aria))
 
 

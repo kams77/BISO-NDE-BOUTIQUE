@@ -5,19 +5,18 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 
 from . import constants as C
-from . import geo, notify, vippi
+from . import geo, notify
 from .models import (Account, Agent, AuditLog, LoyaltyEvent, LoyaltyMember, Order, OrderItem, Plan, PlatformConfig,
                      Product, Repair, Sale, SaleItem, Shop, TeamMember, Transfer, TransferLine, User, ValidationStep, Variant,
                      WalletEntry, Warranty, split_serials)
 from .utils import digits, fmt_money, phone9, plural, r2
 
 
-class BnbError(Exception):
-    """Refus lisible par l'utilisateur."""
+from .errors import BnbError  # noqa: E402,F401  (gardé ici : S.BnbError reste valable partout)
 
 
 def now():
@@ -43,35 +42,111 @@ def audit(user, action, target='', detail=''):
                             action=action[:160], target=str(target)[:200], detail=str(detail)[:400])
 
 
-# ---------------------------------------------------------------- portefeuille Vippi
+# ---------------------------------------------------------------- portefeuille de l'établissement
 
-def add_entry(shop, type_, label, amount, ref='', status='execute', created=None):
+def add_entry(shop, type_, label, amount, ref='', status='execute', created=None, counted=True):
+    """Mouvement du portefeuille : ce que BNB doit à l'établissement. L'argent est sur le compte marchand pawaPay de BNB."""
     e = WalletEntry(shop=shop, type=type_, label=label[:200], amount=r2(amount), ref=ref[:80], status=status,
-                    counted=not (type_ == 'retrait' and status != 'execute'), created=created or now())
+                    counted=counted, created=created or now())
     e.save()
     return e
 
 
-def withdraw(shop, amount, operator, phone, user=None):
+def set_payout_number(shop, phone, operator, user=None):
+    """Numéro Mobile Money qui reçoit les retraits. Un nouveau numéro n'est utilisable qu'après le délai de sécurité."""
+    from . import pawapay
+    msisdn = pawapay.msisdn(phone)
+    if operator not in pawapay.PROVIDERS:
+        raise BnbError('Choisissez l’opérateur du numéro de retrait.')
+    if msisdn == shop.payout_phone and operator == shop.payout_op:
+        return shop
+    shop.payout_phone, shop.payout_op, shop.payout_since = msisdn, operator, now()
+    shop.save(update_fields=['payout_phone', 'payout_op', 'payout_since'])
+    if user is not None:
+        audit(user, 'Numéro de retrait modifié', shop.name, f'{operator} · …{msisdn[-4:]}')
+    from .payments import masked
+    notify.event('payout_number', shop=shop, msg=f'{operator} {masked(msisdn)}')
+    return shop
+
+
+def payout_ready_at(shop):
+    if not shop.payout_since:
+        return None
+    return shop.payout_since + timedelta(hours=cfg().payout_hold_hours)
+
+
+def withdrawn_today(shop):
+    since = now() - timedelta(hours=24)
+    v = shop.wallet.filter(type='retrait', created__gte=since).exclude(status='echoue').aggregate(s=Sum('amount'))['s']
+    return -(v or Decimal('0'))
+
+
+WD_KEY = 'retrait-code:{shop}:{user}'
+
+
+def withdraw_code(shop, user, amount):
+    """Code à usage unique envoyé par SMS à la personne qui demande le retrait (valable 10 minutes, lié au montant)."""
+    import secrets
+    from django.core.cache import cache
     amount = r2(amount)
+    _withdraw_checks(shop, amount)
+    to = user.phone or (user.username if user.username.isdigit() else '') or shop.phone
+    code = f'{secrets.randbelow(1000000):06d}'
+    n = notify.send(to, f'BNB : code {code} pour retirer {fmt_money(amount)} de {shop.name}. Ne le donnez à personne, même à BNB.',
+                    'code_retrait', secret=code)
+    if not n or n.status != 'envoye':
+        raise BnbError('Le code de retrait n’a pas pu être envoyé par SMS. Réessayez dans un instant.')
+    cache.set(WD_KEY.format(shop=shop.pk, user=user.pk), {'code': code, 'amount': str(amount), 'tries': 0}, 600)
+    return n
+
+
+def _withdraw_checks(shop, amount):
     if amount <= 0:
         raise BnbError('Indiquez un montant.')
-    if len(digits(phone)) < 9:
-        raise BnbError('Indiquez le numéro Mobile Money qui reçoit.')
+    if not shop.payout_phone:
+        raise BnbError('Enregistrez d’abord le numéro Mobile Money qui reçoit les retraits.')
+    ready = payout_ready_at(shop)
+    if ready and ready > now():
+        raise BnbError(f'Nouveau numéro de retrait : premier retrait possible le {timezone.localtime(ready):%d/%m à %H:%M} (sécurité).')
+    cap = cfg().payout_daily_cap
+    if cap and withdrawn_today(shop) + amount > cap:
+        raise BnbError(f'Plafond de retrait atteint : {fmt_money(cap)} par 24 heures ({fmt_money(withdrawn_today(shop))} déjà retirés).')
+    if amount > shop.balance():
+        raise BnbError('Montant supérieur au solde disponible.')
+
+
+def withdraw(shop, amount, code, user):
+    """Retrait vers le numéro enregistré : versement pawaPay réel depuis le compte marchand de BNB."""
+    import secrets
+    from django.core.cache import cache
+    from . import payments
+    amount = r2(amount)
+    key = WD_KEY.format(shop=shop.pk, user=user.pk)
+    d = cache.get(key) or {}
+    if not d or d.get('tries', 0) >= 5 or d.get('amount') != str(amount) or not secrets.compare_digest(str(d.get('code')), (code or '').strip()):
+        if d:
+            d['tries'] = d.get('tries', 0) + 1
+            cache.set(key, d, 600)
+        raise BnbError('Code de retrait incorrect ou expiré : demandez un nouveau code.')
     with transaction.atomic():
         Shop.objects.select_for_update().get(pk=shop.pk)
-        if amount > shop.balance():
-            raise BnbError('Montant supérieur au solde disponible.')
-        r = vippi.payout(shop, amount, operator, phone)
-        return add_entry(shop, 'retrait', f'Retrait Vippi vers {operator} · {phone.strip()}', -amount, ref=r['ref'])
+        _withdraw_checks(shop, amount)
+        cache.delete(key)
+        p = payments.payout(amount, shop.payout_phone, shop.payout_op, 'retrait', f'Retrait {shop.name}', shop=shop, by=user.label)
+        e = add_entry(shop, 'retrait', f'Retrait vers {shop.payout_op} · {payments.masked(shop.payout_phone)}', -amount, ref=p.id, status='en_cours')
+    audit(user, 'Retrait demandé', shop.name, f'{fmt_money(amount)} · {p.id}')
+    notify.event('withdrawal', shop=shop, msg=p)
+    return e
 
 
-def recharge(shop, amount, operator):
+def recharge(shop, amount, operator, phone, user=None):
+    """Rechargement du portefeuille : demande de paiement pawaPay sur le téléphone de la boutique."""
+    from . import payments
     amount = r2(amount)
     if amount <= 0:
         raise BnbError('Indiquez un montant.')
-    r = vippi.recharge(shop, amount, operator)
-    return add_entry(shop, 'recharge', f'Rechargement {operator}', amount, ref=r['ref'])
+    return payments.deposit(amount, phone or shop.phone, operator, 'recharge', f'Recharge BNB {shop.name}', shop=shop,
+                            by=user.label if user else '')
 
 
 # ---------------------------------------------------------------- forfaits
@@ -86,7 +161,7 @@ def can_add_shop(account):
 
 
 def pay_plan(account, plan_key, shop, user=None):
-    """Change ou renouvelle le forfait : payé depuis le portefeuille Vippi de l'établissement affiché."""
+    """Change ou renouvelle le forfait : payé depuis le portefeuille BNB de l'établissement affiché."""
     plan = Plan.objects.filter(key=plan_key).first()
     if not plan:
         raise BnbError('Forfait inconnu.')
@@ -101,7 +176,7 @@ def pay_plan(account, plan_key, shop, user=None):
     with transaction.atomic():
         Shop.objects.select_for_update().get(pk=shop.pk)
         if shop.balance() < plan.price:
-            raise BnbError(f'Solde Vippi insuffisant ({fmt_money(shop.balance())}) : rechargez {fmt_money(plan.price)}.')
+            raise BnbError(f'Solde insuffisant ({fmt_money(shop.balance())}) : rechargez {fmt_money(plan.price)} par Mobile Money.')
         start = max(now(), account.paid_until) if plan.key == account.plan_id else now()
         account.plan = plan
         account.paid_until = start + timedelta(days=30)
@@ -127,8 +202,10 @@ def _order_num(k=None):
 
 def place_orders(lines, customer, pay, operator='', promo_code=''):
     """Crée une commande par boutique. lines : [(variant_id, quantité)]. Prix (promotions comprises) et stock recalculés ici.
-    promo_code : code promo d'une des boutiques du panier, appliqué à sa commande."""
-    from . import promos
+    promo_code : code promo d'une des boutiques du panier, appliqué à sa commande.
+    Mobile Money : un seul paiement pawaPay pour tout le panier, validé par le client sur son téléphone ; les boutiques
+    ne voient la commande comme « à préparer » qu'une fois le paiement reçu (payments._orders_paid)."""
+    from . import pawapay, payments, promos
     name, phone = customer.get('name', '').strip(), customer.get('phone', '').strip()
     commune, addr = customer.get('commune', ''), customer.get('addr', '').strip()
     if not name or len(digits(phone)) < 9:
@@ -139,6 +216,13 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
         raise BnbError('Choisissez un moyen de paiement.')
     if pay != 'retrait' and not addr:
         raise BnbError('Indiquez l’adresse de livraison : un livreur LivBNB viendra à cette adresse.')
+    payer = ''
+    if pay == 'mobile':
+        if not pawapay.configured():
+            raise BnbError('Le paiement Mobile Money n’est pas encore ouvert : choisissez le paiement à la livraison ou en boutique.')
+        if operator not in pawapay.PROVIDERS:
+            raise BnbError('Choisissez votre opérateur Mobile Money.')
+        payer = pawapay.msisdn(customer.get('pay_phone') or phone)
     want = {}
     for vid, q in lines:
         q = int(q)
@@ -168,7 +252,8 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
                 raise BnbError(f'{shop.name} accepte seulement Mobile Money pour le moment.')
             o = Order(num=_order_num(k if len(groups) > 1 else None), shop=shop, customer_name=name[:160], customer_phone=phone[:40],
                       customer_commune=commune, customer_addr=addr[:240] if pay != 'retrait' else '', pay=pay,
-                      operator=operator if pay == 'mobile' else '', rate=shop.account.plan.commission)
+                      operator=operator if pay == 'mobile' else '', rate=shop.account.plan.commission,
+                      terms_version=str(customer.get('terms', ''))[:10])
             pos = geo.valid_kin(customer.get('lat'), customer.get('lng')) if pay != 'retrait' and customer.get('lat') and customer.get('lng') else None
             if pos:
                 o.dest_lat, o.dest_lng = pos
@@ -195,8 +280,8 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
             o.discount, o.promo_code = r2(pdisc), pcode.code if pcode else ''
             o.total = r2(total - pdisc)
             if pay == 'mobile':
-                r = vippi.charge(o)
-                o.paid, o.vippi_ref = True, r['ref']
+                o.pay_state = 'attente'
+                o.log('En attente du paiement Mobile Money du client')
             o.save()
             for v, q, u, lp, plabel in rows:
                 OrderItem.objects.create(order=o, product=v.product, name=v.product.name, size=v.size, color=v.color, qty=q, unit_price=u,
@@ -209,12 +294,36 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
             orders.append(o)
         if promo_code and not code_used:
             raise BnbError(f'Code promo « {promo_code.upper()} » inconnu pour les boutiques de ce panier.')
-    for o in orders:
-        if o.pay == 'mobile':
-            dispatch(o)
+    if pay == 'mobile':
+        total_all = sum((o.total for o in orders), Decimal('0'))
+        label = f'BNB {orders[0].num.replace("BNB-", "")}' if len(orders) == 1 else f'BNB {len(orders)} commandes'
+        p = payments.deposit(total_all, payer, operator, 'commande', label, orders=orders, by=name)
+        for o in orders:
+            o.payment, o.pay_state = p, 'attente'
+        return orders
     for o in orders:
         notify.event('order_new', order=o)
     return orders
+
+
+def cancel_unpaid(o, why):
+    """Paiement Mobile Money refusé ou échoué : la commande est annulée et le stock revient en boutique."""
+    with transaction.atomic():
+        o = Order.objects.select_for_update().get(pk=o.pk)
+        if o.status != 'nouvelle' or o.paid:
+            return o
+        for it in o.items.all():
+            if it.product_id:
+                v = Variant.objects.filter(product_id=it.product_id, size=it.size, color=it.color).first()
+                if v:
+                    Variant.objects.filter(pk=v.pk).update(qty=F('qty') + it.qty)
+        o.status, o.pay_state = 'annulee', 'echec'
+        _hist(o, 'annulee')
+        o.log(f'Paiement Mobile Money non abouti : {why}')
+        if o.liv in ('proposee', 'acceptee', 'aucun'):
+            o.liv, o.agent = '', None
+        o.save()
+    return o
 
 
 def busy_agent_ids(exclude_order=None):
@@ -267,6 +376,8 @@ def order_step(o, new, user=None, by_system=False):
     """Fait avancer une commande. La livraison LivBNB pilote elle-même l'expédition et la remise."""
     if new not in NEXT.get(o.status, ()):
         raise BnbError('Cette étape n’est plus possible pour cette commande.')
+    if new == 'confirmee' and o.awaiting_payment:
+        raise BnbError('Le client n’a pas encore validé le paiement Mobile Money : attendez sa confirmation.')
     live = o.liv not in ('', 'aucun')
     if not by_system and live and new in ('expediee', 'livree'):
         raise BnbError('Cette commande est suivie par LivBNB : le livreur la fait avancer.')
@@ -287,8 +398,9 @@ def order_step(o, new, user=None, by_system=False):
                     if v:
                         Variant.objects.filter(pk=v.pk).update(qty=F('qty') + it.qty)
             if o.paid:
-                r = vippi.refund(o)
-                o.log(f'Client remboursé par Vippi ({r["ref"]})')
+                from . import payments
+                payments.refund_order(o, 'Commande annulée', by=user.label if user else 'BNB')
+                o.log(f'Remboursement de {fmt_money(o.total)} demandé à pawaPay')
             if o.liv in ('proposee', 'acceptee', 'aucun'):
                 o.liv, o.agent = '', None
         o.save()
@@ -301,13 +413,14 @@ def order_step(o, new, user=None, by_system=False):
 
 
 def _settle(o):
-    """Livraison confirmée : Vippi verse la part de la boutique et la commission de BNB ; points de fidélité ; garanties."""
+    """Livraison confirmée : la part de la boutique est créditée sur son portefeuille BNB (l'argent est sur le compte
+    marchand pawaPay de BNB, retirable vers Mobile Money) ; commission de BNB ; points de fidélité ; garanties."""
     o.commission = r2(o.total * o.rate / 100)
     o.delivered_at = now()
     for it in o.items.select_related('product'):
         _open_warranties(o.shop, it, it.serial_list, o.customer_name, o.customer_phone, order=o)
     if o.paid:
-        add_entry(o.shop, 'reversement', f'Versé par Vippi après livraison · {o.num}', o.total - o.commission, ref=o.id)
+        add_entry(o.shop, 'reversement', f'Crédité après livraison · {o.num}', o.total - o.commission, ref=o.id)
         from .commerce import withhold_recovery
         withhold_recovery(o.shop, o.total - o.commission, o.num)
     else:
@@ -888,7 +1001,8 @@ def register(data, password, files=()):
     plan = data.get('plan') if data.get('plan') in C.PLAN_ORDER else 'essentiel'
     pays = [p for p in data.get('pays', []) if p in dict(C.PAY_CHOICES)] or ['mobile', 'livraison', 'retrait']
     with transaction.atomic():
-        acct = Account.objects.create(name=name, owner=owner, phone=phone, plan_id=plan)
+        acct = Account.objects.create(name=name, owner=owner, phone=phone, plan_id=plan, terms_version=data.get('terms', '')[:10],
+                                      terms_at=now() if data.get('terms') else None, phone_verified=bool(data.get('phone_verified')))
         shop = Shop.objects.create(account=acct, name=name, type=stype, sector=data.get('sector', '')[:30], commune=data.get('commune') if data.get('commune') in C.COMMUNES else 'Gombe',
                                    phone=phone, color=data.get('color') or C.PALETTE[0], desc=data.get('desc', '').strip()[:600] or f'Boutique à {data.get("commune", "Kinshasa")}.',
                                    pays=pays, status='attente')

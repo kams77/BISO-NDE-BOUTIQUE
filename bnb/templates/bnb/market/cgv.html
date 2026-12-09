@@ -1,0 +1,24 @@
+{% extends 'bnb/market/base.html' %}{% load bnb %}
+{% block title %}Conditions générales de vente · Boutique nde Biso{% endblock %}
+{% block main %}
+{# Texte rédigé pour le fonctionnement réel de BNB ; à faire relire par un juriste congolais avant la mise en ligne. #}
+<section class="mk-sec"><div class="mk-in narrow prose">
+<div class="mk-sh"><h2>Conditions générales de vente</h2><p>Achats sur le Market de Boutique nde Biso (BNB). Version {{ version }}.</p></div>
+<div class="box">
+<h3>1. Qui vend</h3><p>BNB est une place de marché : chaque article est vendu par la boutique indiquée sur sa fiche (« Vendu par »). La boutique est responsable de l’article, de sa description, de son prix et de sa garantie. BNB met en relation, encaisse les paiements Mobile Money, organise la livraison LivBNB et traite les réclamations.</p>
+<h3>2. Commande et prix</h3><p>Les prix sont affichés en dollars américains, avec leur équivalent en francs congolais à titre indicatif. Le prix, les promotions et le stock sont vérifiés par BNB au moment où vous confirmez la commande ; un panier contenant plusieurs boutiques donne une commande par boutique. Les frais de livraison sont affichés avant la confirmation et s’ajoutent au prix des articles.</p>
+<h3>3. Paiement</h3><ul>
+<li><b>Mobile Money</b> (M-Pesa, Orange Money, Airtel Money) : le paiement passe par pawaPay, prestataire de paiement de BNB. Vous le validez sur votre téléphone avec votre code PIN ; BNB ne connaît jamais ce code. L’argent est conservé sur le compte de BNB chez pawaPay jusqu’à la livraison, puis crédité à la boutique.</li>
+<li><b>Paiement à la livraison</b> : en espèces, au livreur, contre remise du colis.</li>
+<li><b>Retrait en boutique</b> : vous payez sur place, selon les moyens acceptés par la boutique.</li></ul>
+<p>Une commande payée par Mobile Money n’est transmise à la boutique qu’après la confirmation du paiement. Si le paiement échoue, la commande est annulée sans frais.</p>
+<h3>4. Livraison</h3><p>Un livreur LivBNB proche prend la commande à la boutique et vous l’apporte à l’adresse indiquée. Vous suivez son trajet dans « Suivre une commande ». Un code de remise vous est envoyé par SMS : donnez-le au livreur seulement quand vous avez le colis en main ; il prouve la livraison. Vérifiez le colis en présence du livreur.</p>
+<h3>5. Annulation et remboursement</h3><ul>
+<li>La boutique peut annuler une commande tant que le livreur n’a pas pris le colis ; un paiement Mobile Money est alors remboursé sur le numéro qui a payé.</li>
+<li>Une commande payée et non livrée dans les {{ c.escrow_days }} jours est annulée et remboursée automatiquement.</li>
+<li>Le remboursement est demandé à pawaPay le jour même ; son arrivée sur votre compte dépend de l’opérateur (en général quelques minutes, parfois plusieurs jours).</li></ul>
+<h3>6. Réclamations, retours et garanties</h3><p>Vous pouvez ouvrir une réclamation depuis « Suivre une commande » pendant {{ dispute_days }} jours après la livraison (article non conforme, abîmé, manquant…). Le support BNB entend la boutique, décide et vous répond par SMS ou WhatsApp. S’il vous donne raison, il vous rembourse tout ou partie de la commande. Les retours, échanges et garanties suivent ensuite les règles affichées par la boutique, dans le respect de la loi congolaise de protection du consommateur.</p>
+<h3>7. Vos données</h3><p>Vos données servent à traiter et livrer vos commandes ; voir <a href="{% url 'bnb:confidentialite' %}">Vos données personnelles</a>.</p>
+<h3>8. Droit applicable et contact</h3><p>Ces conditions sont soumises au droit de la République démocratique du Congo. En cas de désaccord, une solution amiable est recherchée avec le support BNB ({{ cfg.support_phone }}) ; à défaut, les juridictions de Kinshasa sont compétentes.</p>
+</div></div></section>
+{% endblock %}

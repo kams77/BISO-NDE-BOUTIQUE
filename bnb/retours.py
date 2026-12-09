@@ -64,7 +64,7 @@ def create(shop, src, picks, reason, kind, user, note='', client='', phone=''):
     if days > shop.return_days and user.role not in ('proprietaire', 'gerant'):
         raise BnbError(f'Achat de plus de {shop.return_days} jours : seul le gérant ou le propriétaire accepte ce retour.')
     if not is_sale and kind == 'mobile':
-        raise BnbError('Commande du Market payée par Mobile Money : le remboursement passe par une réclamation (Vippi).')
+        raise BnbError('Commande du Market payée par Mobile Money : le remboursement passe par une réclamation (remboursement pawaPay).')
     avail = {x['it'].id: x for x in items(src)}
     chosen = []
     for iid, (q, restock) in picks.items():
@@ -106,7 +106,7 @@ def create(shop, src, picks, reason, kind, user, note='', client='', phone=''):
     audit(user, 'Retour ' + dict(C.RETURN_KINDS)[kind].lower(), shop.name, f'{ret.num} · {fmt_money(amount)} · {reason}')
     if credit and phone:
         notify.send(phone, f'BNB : {shop.name} vous remet un avoir de {fmt_money(amount)}, code {credit.code}, valable jusqu’au '
-                           f'{credit.expires:%d/%m/%Y} dans les établissements de {shop.account.name}.', 'avoir')
+                           f'{credit.expires:%d/%m/%Y} dans les établissements de {shop.account.name}.', 'avoir', secret=credit.code)
     return ret
 
 

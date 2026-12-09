@@ -82,8 +82,7 @@ def enable(user, code):
 def disable(user, password):
     if not user.check_password(password or ''):
         raise BnbError('Mot de passe incorrect.')
-    from .models import PlatformConfig
-    if user.kind == 'admin' and PlatformConfig.cached().require_2fa_console:
+    if user.kind == 'admin':
         raise BnbError('La double vérification est obligatoire pour l’équipe BNB.')
     user.totp_on, user.totp_secret, user.recovery = False, '', []
     user.save(update_fields=['totp_on', 'totp_secret', 'recovery'])
@@ -107,8 +106,8 @@ def verify(user, code):
 
 
 def required(user):
-    from .models import PlatformConfig
-    return user.kind == 'admin' and PlatformConfig.cached().require_2fa_console and not user.totp_on
+    """La double vérification est toujours obligatoire pour l'équipe BNB (accès aux paiements et aux documents)."""
+    return user.kind == 'admin' and not user.totp_on
 
 
 # ---------------------------------------------------------------- appareils connectés

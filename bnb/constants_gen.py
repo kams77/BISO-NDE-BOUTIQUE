@@ -86,7 +86,7 @@ OPS = ['M-Pesa', 'Orange Money', 'Airtel Money']
 
 POSPAY = {'especes': 'Espèces', 'mobile': 'Mobile Money', 'carte': 'Carte bancaire'}
 
-PAY = {'livraison': 'Paiement à la livraison', 'retrait': 'Retrait et paiement en boutique', 'mobile': 'Mobile Money via Vippi'}
+PAY = {'livraison': 'Paiement à la livraison', 'retrait': 'Retrait et paiement en boutique', 'mobile': 'Mobile Money (pawaPay)'}
 
 OST = {'nouvelle': 'Nouvelle', 'confirmee': 'Confirmée', 'expediee': 'Expédiée', 'livree': 'Livrée', 'annulee': 'Annulée'}
 
@@ -207,7 +207,7 @@ REJREASONS = ['Documents incomplets',
  'Documents illisibles',
  'Activité non conforme',
  'Doublon d’une boutique existante',
- 'Compte Vippi non vérifié',
+ 'Numéro de retrait non vérifié',
  'Forfait ou paiement non confirmé']
 
 DREASONS = ['Colis non reçu', 'Article non conforme', 'Article endommagé', 'Autre']
@@ -217,19 +217,19 @@ RREASONS = ['Contrefaçon', 'Prix ou description trompeurs', 'Photos non conform
 ROLES = {'proprietaire': 'Propriétaire', 'gerant': 'Gérant(e)', 'caissier': 'Caissier(ère)'}
 
 AROLES = {'super': {'n': 'Super-admin', 'd': 'Accès complet à la plateforme'},
- 'finance': {'n': 'Finance', 'd': 'Revenus (commissions et abonnements), suivi Vippi, commandes'},
+ 'finance': {'n': 'Finance', 'd': 'Revenus (commissions et abonnements), paiements pawaPay, commandes'},
  'moderation': {'n': 'Modération', 'd': 'Boutiques, validations, articles'},
  'support': {'n': 'Support client', 'd': 'Commandes, litiges, boutiques'}}
 
 VEH = {'moto': ['Moto', 22], 'velo': ['Vélo', 12], 'voiture': ['Voiture', 18], 'pied': ['À pied', 5]}
 
 VSTEPS = [{'k': 'mod', 'n': 'Modération', 'role': 'moderation', 'd': 'Documents et contenu de la boutique'},
- {'k': 'fin', 'n': 'Finance', 'role': 'finance', 'd': 'Forfait, abonnement et compte Vippi'},
+ {'k': 'fin', 'n': 'Finance', 'role': 'finance', 'd': 'Forfait, abonnement et numéro de retrait'},
  {'k': 'adm', 'n': 'Administration', 'role': 'super', 'd': 'Contrôle final et activation'}]
 
 VCHK = {'mod': [['contenu', 'Nom, description et photos conformes à la charte BNB']],
  'fin': [['forfait', 'Forfait et prix confirmés avec le gérant'],
-         ['vippi', 'Compte Vippi de la boutique vérifié'],
+         ['vippi', 'Numéro de retrait Mobile Money vérifié'],
          ['momo', 'Numéro Mobile Money au nom du titulaire']],
  'adm': [['revue', 'Avis de la modération et de la finance relus']]}
 

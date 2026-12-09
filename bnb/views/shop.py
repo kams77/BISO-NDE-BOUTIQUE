@@ -583,29 +583,40 @@ def livreurs(request, shop):
         P = request.POST
         act = P.get('act')
         if act == 'add':
-            if not P.get('name', '').strip() or len(digits(P.get('phone'))) < 9:
-                messages.error(request, 'Indiquez le nom et le téléphone du livreur.')
-            else:
-                a = Agent.objects.create(name=P['name'].strip()[:160], phone=P['phone'].strip()[:40], vehicle=P.get('vehicle', 'moto'),
-                                         commune=P.get('commune', shop.commune), owner='acct', account=acct, shop=shop,
-                                         code=S.make_agent_code(), created_by=request.user.label)
-                messages.success(request, f'{a.name} est ajouté. Code LivBNB : {a.code}.')
+            try:
+                a, code = S.create_agent(P.get('name', ''), P.get('phone', ''), P.get('vehicle', 'moto'), P.get('commune', shop.commune),
+                                         owner='acct', account=acct, shop=shop, by=request.user.label)
+                messages.success(request, f'{a.name} est ajouté. Son code LivBNB lui est envoyé par SMS (à lui remettre en main propre si besoin : {code}).')
+            except S.BnbError as e:
+                messages.error(request, str(e))
+        elif act == 'cash':
+            from .. import delivery
+            o = get_object_or_404(Order, pk=P.get('id'), shop=shop)
+            try:
+                delivery.remit(o, request.user)
+                messages.success(request, f'Espèces de {o.num} reçues du livreur : c’est noté.')
+            except S.BnbError as e:
+                messages.error(request, str(e))
         elif act in ('suspend', 'resume', 'code'):
             a = get_object_or_404(Agent, pk=P.get('id'), account=acct)
+            code = ''
             if act == 'code':
-                a.code = S.make_agent_code()
+                code = S.new_agent_code(a)
             else:
                 a.status = 'suspendu' if act == 'suspend' else 'actif'
                 if act == 'suspend':
                     a.online = False
-            a.save()
-            messages.success(request, f'{a.name} : {"nouveau code " + a.code if act == "code" else "suspendu" if act == "suspend" else "réactivé"}.')
+                a.save()
+            messages.success(request, f'{a.name} : {"nouveau code envoyé par SMS (" + code + ")" if act == "code" else "suspendu" if act == "suspend" else "réactivé"}.')
         return back(request, 'livreurs')
     mine, active, fleet, shops = _fleet(acct)
     if request.GET.get('carte') == '1':  # carte rafraîchie toutes les 8 secondes
         return render(request, 'bnb/partials/fleet.html', {'fleet': fleet, 'active': active, 'shops': shops})
+    from .. import delivery
+    for a in mine:
+        a.st, a.cash = delivery.agent_stats(a), delivery.cash_held(a)
     return render(request, 'bnb/shop/livreurs.html', ctx(request, shop, agents=mine, active=active, veh=C.VEH, communes=C.COMMUNES,
-                                                       fleet=fleet, shops=shops))
+                                                       fleet=fleet, shops=shops, to_receive=delivery.cash_to_receive(shop)))
 
 
 def _fleet(acct):

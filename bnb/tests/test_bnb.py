@@ -7,6 +7,7 @@ from unittest import mock
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 
+from bnb import access
 from bnb import constants as C
 from bnb import geo
 from bnb import payments
@@ -20,7 +21,8 @@ PW = 'Kin2026!demo'
 
 
 @override_settings(PAWAPAY_TOKEN='jeton-de-test', PAWAPAY_ENV='sandbox', SMS_PROVIDER='africastalking', SMS_FALLBACK='',
-                   WHATSAPP_PROVIDER='', MAPTILER_KEY='', ORS_KEY='', NOTIFY_SYNC=True)
+                   WHATSAPP_PROVIDER='', MAPTILER_KEY='', ORS_KEY='', NOTIFY_SYNC=True,
+                   BACKUP_KEY='dGVzdC1jbGUtZGUtc2F1dmVnYXJkZS0zMi1vY3RldHM', S3_BACKUP_BUCKET='', S3_BUCKET='')
 class BnbTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -52,6 +54,14 @@ class BnbTestCase(TestCase):
         r = c.post('/inscription/code/', {'phone': data['phone']})
         assert r.status_code == 200, r.content
         return c.post('/creer/', dict(data, phone_code=self.sms.code(data['phone']), cgu='1'))
+
+    def agent_login(self, a, client=None):
+        """Connexion LivBNB : numéro du livreur et code reçu par SMS (nouveau code créé pour le test)."""
+        c = client or self.client
+        code = S.new_agent_code(a)
+        a.refresh_from_db()
+        c.post('/livbnb/', {'act': 'login', 'phone': a.phone, 'code': code})
+        return c
 
     def track_as(self, phone, client=None):
         """Suivi déjà ouvert avec le code reçu par SMS sur ce numéro."""
@@ -97,7 +107,8 @@ class MarketTests(BnbTestCase):
         self.assertEqual(o.total, v.product.unit_price(v, 2) * 2)
         # la demande de paiement est partie chez pawaPay : la commande attend la validation du client
         dep = self.pawapay.of('depot')[0]
-        self.assertEqual((dep['amount'], dep['currency'], dep['payer']['accountDetails']['phoneNumber']), (payments.P.amount_str(o.total), 'USD', '243819990001'))
+        self.assertTrue(o.delivery_fee >= Decimal('2'))  # frais de livraison selon la distance, payés en plus
+        self.assertEqual((dep['amount'], dep['currency'], dep['payer']['accountDetails']['phoneNumber']), (payments.P.amount_str(o.amount_due), 'USD', '243819990001'))
         self.assertFalse(o.paid)
         self.assertEqual((o.pay_state, o.liv), ('attente', ''))
         self.assertContains(self.ok('/commande/merci/'), 'Validez le paiement sur votre téléphone')
@@ -315,9 +326,13 @@ class LivBnbTests(BnbTestCase):
     def test_livraison_complete(self):
         o = Order.objects.get(pk='o15')
         a = Agent.objects.get(pk=o.agent_id)
-        r = self.client.post('/livbnb/', {'act': 'login', 'agent': a.id, 'code': 'mauvais'})
+        code = S.new_agent_code(a)
+        self.assertNotIn(code, a.code)  # seule l'empreinte du code est gardée
+        self.assertNotIn(code, Notice.objects.filter(event='code_livreur').latest('created').text)  # code masqué au journal
+        self.assertNotContains(self.client.get('/livbnb/'), a.name)  # aucune liste de livreurs avant la connexion
+        self.client.post('/livbnb/', {'act': 'login', 'phone': a.phone, 'code': '000000' if code != '000000' else '111111'})
         self.assertIsNone(self.client.session.get('agent_id'))
-        self.client.post('/livbnb/', {'act': 'login', 'agent': a.id, 'code': a.code})
+        self.client.post('/livbnb/', {'act': 'login', 'phone': a.phone, 'code': code})
         self.assertEqual(self.client.session.get('agent_id'), a.id)
         r = self.ok('/livbnb/')
         token = r.context['token']
@@ -343,11 +358,27 @@ class LivBnbTests(BnbTestCase):
         c.post(f'/suivi/{o.id}/recu/')
         o.refresh_from_db()
         self.assertEqual(o.liv, 'recue')
-        self.client.post('/livbnb/', {'act': 'validate', 'id': o.id})
+        # le livreur valide avec le code de remise reçu par SMS par le client, et sa position GPS
+        hc = self.sms.code(o.customer_phone)
+        self.assertEqual(len(hc), 4)
+        self.assertNotIn(hc, Notice.objects.filter(event='code_remise').latest('created').text)
+        self.client.post('/livbnb/', {'act': 'validate', 'id': o.id, 'code': '0000' if hc != '0000' else '1111'})
+        o.refresh_from_db()
+        self.assertEqual(o.liv, 'recue')  # mauvais code : rien n'est validé
+        self.client.post('/livbnb/', {'act': 'validate', 'id': o.id, 'code': hc, 'lat': '-4.3300', 'lng': '15.3100', 'acc': '9'})
         o.refresh_from_db()
         self.assertEqual((o.liv, o.status), ('validee', 'livree'))
+        self.assertEqual((o.pod_lat, o.pod_acc), (-4.33, 9))
+        self.assertIsNotNone(o.pod_dist)
         self.assertTrue(WalletEntry.objects.filter(ref=o.id, type='reversement').exists())
         self.assertTrue(o.loyalty_points > 0)
+        # le client note le livreur
+        c.post(f'/suivi/{o.id}/livreur/', {'stars': '4', 'text': 'Poli et rapide'})
+        o.refresh_from_db()
+        self.assertEqual(o.agent_stars, 4)
+        # déconnexion : le jeton GPS de l'application ne marche plus
+        self.client.post('/livbnb/', {'act': 'logout'})
+        self.assertIsNone(access.agent_from_token(token))
 
     def test_suivi_d_un_autre_client_refuse(self):
         o = Order.objects.get(pk='o15')
@@ -383,7 +414,7 @@ class LivBnbTests(BnbTestCase):
         with self.captureOnCommitCallbacks(execute=True):
             S.order_step(o, 'annulee')
         ref = self.pawapay.of('remboursement')[0]
-        self.assertEqual((ref['depositId'], ref['amount']), (o.payment_id, payments.P.amount_str(o.total)))
+        self.assertEqual((ref['depositId'], ref['amount']), (o.payment_id, payments.P.amount_str(o.amount_due)))  # frais de livraison compris
         p = o.refund_payments.get()
         payments.refresh(p, force=True)
         o.refresh_from_db()
@@ -606,7 +637,7 @@ class CarteTests(BnbTestCase):
         self.assertContains(r, 'lmap lmap-client')
         self.assertContains(r, '&quot;kind&quot;: &quot;order&quot;')
         c = self.client_class()
-        c.post('/livbnb/', {'act': 'login', 'agent': o.agent_id, 'code': o.agent.code})
+        self.agent_login(o.agent, c)
         r = c.get('/livbnb/etat/')
         self.assertContains(r, 'lmap lmap-agent')
         self.assertContains(r, 'href="geo:')  # application de cartes du téléphone, aucun lien vers un autre site

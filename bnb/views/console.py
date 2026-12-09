@@ -14,7 +14,7 @@ from .. import pawapay, payments
 from ..access import console_view
 from ..models import (Account, Agent, AuditLog, Boost, DemoRequest, Dispute, Order, Payment, Plan, PlatformConfig, Report, Shop, ShopDocument,
                       User, WalletEntry)
-from ..utils import dec, digits, to_int
+from ..utils import dec, to_int
 
 
 def ctx(request, **kw):
@@ -229,17 +229,27 @@ def livreurs(request):
         P = request.POST
         act = P.get('act')
         if act == 'add':
-            if not P.get('name', '').strip() or len(digits(P.get('phone'))) < 9:
-                messages.error(request, 'Indiquez le nom et le téléphone du livreur.')
-            else:
-                a = Agent.objects.create(name=P['name'].strip()[:160], phone=P['phone'].strip()[:40], vehicle=P.get('vehicle', 'moto'),
-                                         commune=P.get('commune', 'Gombe'), owner='bnb', code=S.make_agent_code(), created_by=request.user.label)
+            try:
+                a, code = S.create_agent(P.get('name', ''), P.get('phone', ''), P.get('vehicle', 'moto'), P.get('commune', 'Gombe'),
+                                         owner='bnb', by=request.user.label)
                 S.audit(request.user, 'Livreur ajouté', a.name, 'Livreur BNB')
-                messages.success(request, f'{a.name} est ajouté. Code LivBNB : {a.code}.')
+                messages.success(request, f'{a.name} est ajouté. Son code LivBNB lui est envoyé par SMS (à lui remettre en main propre si besoin : {code}).')
+            except S.BnbError as e:
+                messages.error(request, str(e))
+        elif act == 'pay':
+            from .. import delivery
+            a = get_object_or_404(Agent, pk=P.get('id'))
+            try:
+                p = delivery.pay_agent(a, request.user)
+                S.audit(request.user, 'Gains versés au livreur', a.name, f'{p.amount} $ · {p.id}')
+                messages.success(request, f'Versement de {p.amount} $ envoyé à pawaPay pour {a.name}.')
+            except S.BnbError as e:
+                messages.error(request, str(e))
         elif act in ('suspend', 'resume', 'code'):
             a = get_object_or_404(Agent, pk=P.get('id'))
             if act == 'code':
-                a.code = S.make_agent_code()
+                code = S.new_agent_code(a)
+                messages.info(request, f'Nouveau code de {a.name} envoyé par SMS : {code}. Les connexions en cours sont fermées.')
             else:
                 a.status = 'suspendu' if act == 'suspend' else 'actif'
                 if act == 'suspend':
@@ -259,8 +269,12 @@ def livreurs(request):
     if request.GET.get('carte') == '1':  # carte rafraîchie toutes les 8 secondes
         return render(request, 'bnb/partials/fleet.html', {'fleet': agents, 'active': active, 'shops': ()})
     none = Order.objects.filter(liv='aucun').exclude(status__in=('livree', 'annulee')).select_related('shop')
+    from .. import delivery
+    agents = list(agents)
+    for a in agents:
+        a.st, a.cash, a.earn, a.late = delivery.agent_stats(a), delivery.cash_held(a), delivery.earnings(a), delivery.cash_late(a)
     return render(request, 'bnb/console/livreurs.html', ctx(request, agents=agents, active=active, none=none, veh=C.VEH, communes=C.COMMUNES,
-                                                          online=agents.filter(online=True, status='actif').count(),
+                                                          online=sum(1 for a in agents if a.online and a.status == 'actif'),
                                                           fleet=agents, shops=()))
 
 
@@ -331,6 +345,13 @@ def reglages(request):
         cfg.announce_active = P.get('announce_active') == '1'
         cfg.support_phone = P.get('support_phone', cfg.support_phone).strip()[:40]
         cfg.public_url = P.get('public_url', '').strip()[:200]
+        for f in ('payout_daily_cap', 'delivery_base', 'delivery_per_km', 'delivery_min', 'delivery_max', 'delivery_bulky', 'cod_cap', 'agent_payout_min'):
+            if P.get(f) not in (None, ''):
+                setattr(cfg, f, max(Decimal('0'), dec(P.get(f), getattr(cfg, f))))
+        for f, lo, hi in (('payout_hold_hours', 0, 720), ('agent_share', 0, 100), ('cash_due_hours', 1, 720)):
+            if P.get(f) not in (None, ''):
+                setattr(cfg, f, max(lo, min(hi, to_int(P.get(f), getattr(cfg, f)))))
+        cfg.delivery_max = max(cfg.delivery_max, cfg.delivery_min)
         cfg.save()
         for p in Plan.objects.all():
             p.price = dec(P.get(f'{p.key}_price'), p.price)
@@ -393,4 +414,5 @@ MODULES = {
 from . import console_more as _more  # noqa: E402  (modules ajoutés : ils réutilisent ctx et revenues définis plus haut)
 
 MODULES.update({'finances': _more.finances, 'abonnements': _more.abonnements, 'demos': _more.demos, 'boosts': _more.boosts,
-                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes, 'rapports': _more.rapports})
+                'litiges': _more.litiges, 'articles': _more.articles, 'alertes': _more.alertes, 'rapports': _more.rapports,
+                'supervision': _more.supervision})

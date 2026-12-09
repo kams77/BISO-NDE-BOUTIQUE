@@ -34,6 +34,10 @@
     if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});
     sync();setInterval(sync,3000);window.addEventListener('bnb:poll',sync);
   });
+  // preuve de remise : position GPS du téléphone ajoutée au formulaire de validation (sinon, la dernière position envoyée par l'application)
+  document.addEventListener('submit',function(e){var f=e.target;if(!f.matches('form[data-proof]')||f.dataset.located||!navigator.geolocation)return;e.preventDefault();var b=f.querySelector('button[name=act]');if(b)b.disabled=true;
+    function go(){f.dataset.located='1';var h=document.createElement('input');h.type='hidden';h.name='act';h.value='validate';f.appendChild(h);f.submit()}
+    navigator.geolocation.getCurrentPosition(function(p){f.lat.value=p.coords.latitude.toFixed(6);f.lng.value=p.coords.longitude.toFixed(6);f.acc.value=Math.round(p.coords.accuracy);go()},go,{enableHighAccuracy:true,timeout:12000,maximumAge:30000})});
   var deferred=null;
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=document.getElementById('lvinstall');if(b&&!N())b.hidden=false});
   document.addEventListener('click',function(e){if(e.target.closest('#lvinstall')&&deferred){deferred.prompt();deferred=null;e.target.closest('#lvinstall').hidden=true}});

@@ -1,5 +1,6 @@
-# Mise en ligne de BNB sur un serveur (VPS) : base PostgreSQL, application Django, HTTPS automatique (Caddy)
-# et sauvegarde quotidienne. Guide : DEPLOIEMENT.md
+# Mise en ligne de BNB sur un serveur (VPS) : base PostgreSQL, application Django, HTTPS automatique (Caddy) et
+# planificateur (SMS, paiements pawaPay, remboursements, sauvegardes chiffrées hors du serveur…). Guide : DEPLOIEMENT.md
+# BNB refuse de démarrer s'il manque un réglage indispensable (pawaPay, SMS, clés) : voir .env.exemple.
 services:
   db:
     image: postgres:16-alpine
@@ -24,7 +25,10 @@ services:
       BNB_DB_HOST: db
       BNB_DB_PORT: "5432"
       BNB_DEBUG: "0"
+      BNB_ENV: production
+      BNB_HTTPS: "1"
       BNB_SERVE_MEDIA: "0"
+      BNB_TRUSTED_PROXIES: "1"
     volumes:
       - media:/app/media
       - prive:/app/prive
@@ -49,7 +53,9 @@ services:
     depends_on:
       - web
 
-  backup:
+  worker:
+    # planificateur : SMS en file, paiements pawaPay, missions, remboursements automatiques, versements aux livreurs,
+    # résumés, sauvegarde chiffrée chaque nuit (copiée sur BNB_S3_BACKUP_BUCKET), purge et alertes
     build: .
     restart: unless-stopped
     env_file: .env
@@ -58,30 +64,20 @@ services:
       BNB_DB_HOST: db
       BNB_DB_PORT: "5432"
       BNB_DEBUG: "0"
-    entrypoint: ["sh", "-c"]
-    command: ["while true; do python manage.py bnb_backup --keep ${BNB_BACKUP_KEEP:-14}; sleep 86400; done"]
+      BNB_ENV: production
+      BNB_HTTPS: "1"
+      BNB_SKIP_MIGRATE: "1"
+    command: ["python", "manage.py", "bnb_worker"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://web:8000/api/sante/', timeout=4)"]
+      interval: 60s
+      retries: 3
     volumes:
       - media:/app/media:ro
-      - prive:/app/prive:ro
+      - prive:/app/prive
       - backups:/app/backups
     depends_on:
-      db:
-        condition: service_healthy
-
-  taches:
-    # résumés des ventes par SMS ou WhatsApp (Rapports > Résumé), vérifiés toutes les heures
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      BNB_DB: postgresql
-      BNB_DB_HOST: db
-      BNB_DB_PORT: "5432"
-      BNB_DEBUG: "0"
-    entrypoint: ["sh", "-c"]
-    command: ["while true; do python manage.py bnb_resumes; sleep 3600; done"]
-    depends_on:
-      db:
+      web:
         condition: service_healthy
 
 volumes:

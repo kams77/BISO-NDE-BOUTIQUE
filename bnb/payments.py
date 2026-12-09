@@ -268,7 +268,7 @@ def _refund_done(p, ok):
     o = p.order
     if o:
         if ok:
-            full = sum((r.amount for r in o.refund_payments.filter(status='reussi')), Decimal('0')) >= o.total
+            full = sum((r.amount for r in o.refund_payments.filter(status='reussi')), Decimal('0')) >= (o.total if o.status == 'livree' else o.amount_due)
             o.log(f'Client remboursé de {fmt_money(p.amount)} par pawaPay')
             if full:
                 o.pay_state = 'rembourse'
@@ -289,7 +289,7 @@ def _alert(p, title):
 
 def refund_order(o, why, amount=None, by=''):
     """Rembourse une commande payée : remboursement du dépôt pawaPay (ou versement au client si payé en espèces)."""
-    amount = amount or o.total
+    amount = amount or (o.total if o.status == 'livree' else o.amount_due)  # livrée : les frais de livraison restent dus
     if o.pay == 'mobile':
         if o.payment_id and o.payment.status == 'reussi':
             return refund(o.payment, amount, order=o, label=f'Remboursement {o.num}', by=by)

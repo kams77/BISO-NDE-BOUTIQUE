@@ -136,7 +136,9 @@ class DocumentsTests(BnbTestCase):
         self.assertTrue(s5.kyc['rccm'] and not s5.kyc['nif'])
         with tempfile.TemporaryDirectory() as tmp:
             call_command('bnb_backup', dir=tmp, keep=1, stdout=open('/dev/null', 'w'))
-            with zipfile.ZipFile(next(Path(tmp).glob('bnb-*.zip'))) as z:
+            from bnb import backup
+            backup.decrypt_file(next(Path(tmp).glob('bnb-*.zip.bnbk')), Path(tmp) / 'clair.zip')
+            with zipfile.ZipFile(Path(tmp) / 'clair.zip') as z:
                 docs = [n for n in z.namelist() if n.startswith('prive/documents/')]
                 self.assertGreaterEqual(len(docs), ShopDocument.objects.count())
                 self.assertTrue(all(z.read(n).startswith(b'BNBX1') for n in docs))

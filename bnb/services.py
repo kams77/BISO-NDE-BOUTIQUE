@@ -205,7 +205,7 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
     promo_code : code promo d'une des boutiques du panier, appliqué à sa commande.
     Mobile Money : un seul paiement pawaPay pour tout le panier, validé par le client sur son téléphone ; les boutiques
     ne voient la commande comme « à préparer » qu'une fois le paiement reçu (payments._orders_paid)."""
-    from . import pawapay, payments, promos
+    from . import delivery, pawapay, payments, promos
     name, phone = customer.get('name', '').strip(), customer.get('phone', '').strip()
     commune, addr = customer.get('commune', ''), customer.get('addr', '').strip()
     if not name or len(digits(phone)) < 9:
@@ -279,6 +279,9 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
                     code_used = True
             o.discount, o.promo_code = r2(pdisc), pcode.code if pcode else ''
             o.total = r2(total - pdisc)
+            if pay != 'retrait':  # frais de livraison selon la distance par la route, payés par le client
+                bulky = any(v.product.bulky for v, _q in items)
+                o.delivery_fee, o.delivery_km = delivery.fee(shop, commune, customer.get('lat'), customer.get('lng'), bulky)
             if pay == 'mobile':
                 o.pay_state = 'attente'
                 o.log('En attente du paiement Mobile Money du client')
@@ -295,7 +298,7 @@ def place_orders(lines, customer, pay, operator='', promo_code=''):
         if promo_code and not code_used:
             raise BnbError(f'Code promo « {promo_code.upper()} » inconnu pour les boutiques de ce panier.')
     if pay == 'mobile':
-        total_all = sum((o.total for o in orders), Decimal('0'))
+        total_all = sum((o.amount_due for o in orders), Decimal('0'))
         label = f'BNB {orders[0].num.replace("BNB-", "")}' if len(orders) == 1 else f'BNB {len(orders)} commandes'
         p = payments.deposit(total_all, payer, operator, 'commande', label, orders=orders, by=name)
         for o in orders:
@@ -342,9 +345,13 @@ def dispatch(o, skip=()):
         cands = cands.filter(vehicle='voiture')  # frigo, machine à laver, groupe… : livreur en voiture uniquement
     d = geo.dest_ll(o)
     best, best_km = None, None
+    from . import delivery
+    cod = o.pay == 'livraison'
     for a in cands:
         if a.id in busy or a.id in tried:
             continue
+        if cod and not delivery.can_take_cash(a):
+            continue  # trop d'espèces non remises : pas de commande payée en espèces
         km = geo.road_km(geo.agent_pos(a), d)
         if best is None or km < best_km:
             best, best_km = a, km
@@ -400,7 +407,7 @@ def order_step(o, new, user=None, by_system=False):
             if o.paid:
                 from . import payments
                 payments.refund_order(o, 'Commande annulée', by=user.label if user else 'BNB')
-                o.log(f'Remboursement de {fmt_money(o.total)} demandé à pawaPay')
+                o.log(f'Remboursement de {fmt_money(o.amount_due)} demandé à pawaPay')
             if o.liv in ('proposee', 'acceptee', 'aucun'):
                 o.liv, o.agent = '', None
         o.save()
@@ -471,6 +478,8 @@ def agent_take(agent, o):
     o.log(f'{agent.name} a pris le colis')
     o.save()
     notify.event('liv_enroute', order=o)
+    from . import delivery
+    delivery.send_handover_code(o)  # le client donnera ce code au livreur à la remise
 
 
 def client_confirm(o):
@@ -481,19 +490,27 @@ def client_confirm(o):
     o.save()
 
 
-def agent_validate(agent, o, cash_ok=False):
-    if o.liv != 'recue' or o.agent_id != agent.id:
-        raise BnbError('Le client doit d’abord confirmer la réception.')
+def agent_validate(agent, o, cash_ok=False, code='', lat=None, lng=None, acc=None, photo=None):
+    """Remise du colis : code donné par le client (reçu par SMS), position GPS du livreur et photo facultative."""
+    from . import delivery
+    if o.liv not in ('enroute', 'recue') or o.agent_id != agent.id:
+        raise BnbError('Cette mission n’est pas en cours de livraison.')
     if o.pay == 'livraison' and not cash_ok:
-        raise BnbError(f'Confirmez que vous avez encaissé {fmt_money(o.total)} en espèces.')
+        raise BnbError(f'Confirmez que vous avez encaissé {fmt_money(o.amount_due)} en espèces.')
+    delivery.check_handover_code(o, code)
+    delivery.save_proof(o, lat, lng, acc, photo)
     o.liv, o.validated_at = 'validee', now()
-    o.log(f'Validée par {agent.name} : transaction confirmée par BNB')
+    if o.rcv_at is None:
+        o.rcv_at = o.validated_at
+    far = f', à {o.pod_dist} m de l’adresse' if o.pod_dist is not None else ', sans position GPS'
+    o.log(f'Remise validée par {agent.name} avec le code du client{far}')
     o.save()
     if o.status != 'livree':
         if o.status == 'confirmee':
             o.status = 'expediee'
             o.save(update_fields=['status'])
         order_step(o, 'livree', by_system=True)
+    delivery.settle(o)
 
 
 def agent_set_online(agent, on):
@@ -1040,7 +1057,38 @@ def add_establishment(acct, data, user=None):
 
 def make_agent_code():
     import secrets
-    return f'{secrets.randbelow(10000):04d}'
+    return f'{secrets.randbelow(1000000):06d}'
+
+
+def create_agent(name, phone, vehicle='moto', commune='Gombe', owner='bnb', account=None, shop=None, by=''):
+    """Nouveau livreur : un numéro de téléphone par livreur (identifiant de connexion LivBNB), code envoyé par SMS."""
+    name, p9 = (name or '').strip(), phone9(phone)
+    if not name or len(p9) < 9:
+        raise BnbError('Indiquez le nom et le téléphone du livreur.')
+    if any(phone9(x.phone) == p9 for x in Agent.objects.filter(phone__endswith=p9[-4:])):
+        raise BnbError('Ce numéro est déjà celui d’un livreur LivBNB.')
+    a = Agent(name=name[:160], phone=phone.strip()[:40], vehicle=vehicle if vehicle in C.VEH else 'moto', commune=commune if commune in C.COMMUNES else 'Gombe',
+              owner=owner, account=account, shop=shop, created_by=by[:160])
+    code = new_agent_code(a, save=False)
+    a.save()
+    _send_agent_code(a, code)
+    return a, code
+
+
+def new_agent_code(a, save=True):
+    """Nouveau code LivBNB : seule son empreinte est gardée ; les anciennes connexions et jetons GPS sont révoqués."""
+    code = make_agent_code()
+    a.set_code(code)
+    a.token_gen = (a.token_gen or 0) + 1
+    if save:
+        a.save(update_fields=['code', 'token_gen'])
+        _send_agent_code(a, code)
+    return code
+
+
+def _send_agent_code(a, code):
+    notify.send(a.phone, f'BNB LivBNB : votre code de connexion est {code}. Connectez-vous avec votre numéro et ce code. '
+                         f'Ne le donnez à personne.', 'code_livreur', secret=code)
 
 
 def create_staff_login(name, role, phone, password, kind='admin', account=None, shop=None):

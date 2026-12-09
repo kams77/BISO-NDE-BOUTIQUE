@@ -62,5 +62,6 @@ class SmsBox:
 
     def code(self, to=None):
         import re
-        m = re.search(r'\b(\d{4,6})\b', self.last(to))
+        t = self.last(to)
+        m = re.search(r'(?<![\w-])(\d{4,6})(?!\d)', t)  # le code est le seul nombre isolé de 4 à 6 chiffres du message
         return m.group(1) if m else ''

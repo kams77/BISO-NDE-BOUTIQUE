@@ -58,6 +58,18 @@ class PlatformConfig(models.Model):
     payout_daily_cap = models.DecimalField('Plafond de retrait par jour et par établissement ($)', max_digits=12, decimal_places=2,
                                            default=Decimal('1000'))
     payout_hold_hours = models.PositiveIntegerField('Délai avant le premier retrait vers un nouveau numéro (heures)', default=48)
+    # livraison LivBNB : frais payés par le client, part du livreur, espèces encaissées
+    delivery_base = models.DecimalField('Frais de livraison : prise en charge ($)', max_digits=8, decimal_places=2, default=Decimal('1.50'))
+    delivery_per_km = models.DecimalField('Frais de livraison : par kilomètre ($)', max_digits=8, decimal_places=2, default=Decimal('0.40'))
+    delivery_min = models.DecimalField('Frais de livraison minimum ($)', max_digits=8, decimal_places=2, default=Decimal('2'))
+    delivery_max = models.DecimalField('Frais de livraison maximum ($)', max_digits=8, decimal_places=2, default=Decimal('15'))
+    delivery_bulky = models.DecimalField('Supplément article encombrant ($)', max_digits=8, decimal_places=2, default=Decimal('5'))
+    agent_share = models.PositiveIntegerField('Part du livreur BNB sur les frais de livraison (%)', default=80)
+    cod_cap = models.DecimalField('Espèces qu’un livreur peut garder avant de les remettre ($)', max_digits=10, decimal_places=2,
+                                  default=Decimal('150'))
+    cash_due_hours = models.PositiveIntegerField('Délai de remise des espèces aux boutiques (heures)', default=24)
+    agent_payout_min = models.DecimalField('Versement automatique aux livreurs à partir de ($)', max_digits=8, decimal_places=2,
+                                           default=Decimal('5'))
 
     class Meta:
         verbose_name = 'Réglages de la plateforme'
@@ -467,7 +479,10 @@ class Agent(models.Model):
     shop = models.ForeignKey(Shop, null=True, blank=True, on_delete=models.SET_NULL)
     status = models.CharField(max_length=10, default='actif')
     online = models.BooleanField(default=False)
-    code = models.CharField(max_length=6)
+    code = models.CharField('Code LivBNB (empreinte)', max_length=128)
+    token_gen = models.PositiveIntegerField('Génération des jetons GPS (révoqués à la déconnexion)', default=0)
+    pay_phone = models.CharField('Numéro Mobile Money des gains', max_length=20, blank=True)
+    pay_op = models.CharField('Opérateur des gains', max_length=20, blank=True)
     lat = models.FloatField(null=True, blank=True)
     lng = models.FloatField(null=True, blank=True)
     gps_at = models.DateTimeField(null=True, blank=True)
@@ -484,6 +499,14 @@ class Agent(models.Model):
 
     def gps_on(self):
         return bool(self.gps_at and self.lat is not None and (timezone.now() - self.gps_at).total_seconds() < C.GPS_FRESH_SECONDS)
+
+    def set_code(self, raw):
+        from django.contrib.auth.hashers import make_password
+        self.code = make_password(raw)
+
+    def check_code(self, raw):
+        from django.contrib.auth.hashers import check_password
+        return bool(raw) and bool(self.code) and check_password(raw.strip(), self.code)
 
 
 # ---------------------------------------------------------------- commandes
@@ -527,6 +550,19 @@ class Order(models.Model):
     loyalty_points = models.PositiveIntegerField(default=0)
     discount = money_field(help_text='Réduction du code promo')
     promo_code = models.CharField(max_length=30, blank=True)
+    delivery_fee = money_field(help_text='Frais de livraison payés par le client (en plus du total des articles)')
+    delivery_km = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    agent_gain = models.DecimalField('Gain du livreur', max_digits=10, decimal_places=2, null=True, blank=True)
+    handover_hash = models.CharField('Code de remise (empreinte)', max_length=128, blank=True)
+    handover_tries = models.PositiveSmallIntegerField(default=0)
+    pod_lat = models.FloatField('Preuve de livraison : latitude', null=True, blank=True)
+    pod_lng = models.FloatField(null=True, blank=True)
+    pod_acc = models.PositiveIntegerField(null=True, blank=True)
+    pod_dist = models.PositiveIntegerField('Distance à l’adresse de livraison (m)', null=True, blank=True)
+    pod_photo = models.CharField('Photo de remise (fichier privé)', max_length=120, blank=True)
+    cash_remitted_at = models.DateTimeField('Espèces remises à la boutique', null=True, blank=True)
+    agent_stars = models.PositiveSmallIntegerField('Note du livreur par le client', null=True, blank=True)
+    agent_comment = models.CharField(max_length=300, blank=True)
 
     class Meta:
         ordering = ['-created']
@@ -546,6 +582,10 @@ class Order(models.Model):
     @property
     def in_escrow(self):
         return self.paid and self.status not in ('livree', 'annulee')
+
+    @property
+    def amount_due(self):
+        return (self.total or Decimal('0')) + (self.delivery_fee or Decimal('0'))
 
     @property
     def awaiting_payment(self):
@@ -578,6 +618,28 @@ class OrderItem(models.Model):
     @property
     def serial_list(self):
         return split_serials(self.serials)
+
+
+# ---------------------------------------------------------------- livreurs : gains et espèces
+
+class AgentEntry(models.Model):
+    """Relevé d'un livreur. Gains : ce que BNB lui doit (gain, frais gardés en espèces, versement, versement échoué).
+    Espèces : argent des clients encaissé à la livraison (encaisse) et remis à la boutique (remis)."""
+    KINDS = [('gain', 'Gain de livraison'), ('frais', 'Frais de livraison gardés en espèces'), ('versement', 'Versement Mobile Money'),
+             ('annulation', 'Versement échoué : montant rendu'), ('encaisse', 'Espèces encaissées'), ('remis', 'Espèces remises à la boutique')]
+    agent = models.ForeignKey(Agent, on_delete=models.CASCADE, related_name='entries')
+    kind = models.CharField(max_length=12, choices=KINDS)
+    amount = money_field()
+    label = models.CharField(max_length=200, blank=True)
+    order = models.ForeignKey('Order', null=True, blank=True, on_delete=models.SET_NULL, related_name='agent_entries')
+    shop = models.ForeignKey(Shop, null=True, blank=True, on_delete=models.SET_NULL, related_name='agent_cash')
+    payment = models.ForeignKey('Payment', null=True, blank=True, on_delete=models.SET_NULL)
+    created = models.DateTimeField(default=timezone.now)
+    by = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-created']
+        indexes = [models.Index(fields=['agent', 'kind'])]
 
 
 # ---------------------------------------------------------------- paiements Mobile Money (pawaPay)

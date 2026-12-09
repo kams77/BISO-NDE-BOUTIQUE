@@ -368,8 +368,9 @@ def dispute_decide(d, resolution, refund, note, user):
     with transaction.atomic():
         if resolution == 'rembourse':
             amount = r2(dec(refund, Decimal('0')))
-            if amount <= 0 or amount > o.total:
-                raise BnbError(f'Montant à rembourser entre 0 et {fmt_money(o.total)}.')
+            most = o.total if o.status == 'livree' else o.amount_due
+            if amount <= 0 or amount > most:
+                raise BnbError(f'Montant à rembourser entre 0 et {fmt_money(most)}.')
             from . import payments
             if not o.paid and o.status != 'livree':
                 raise BnbError('Le client n’a encore rien payé pour cette commande : aucun remboursement à faire.')
@@ -383,7 +384,7 @@ def dispute_decide(d, resolution, refund, note, user):
                 o.log(f'{fmt_money(share)} récupérés sur les prochains versements de la boutique ({C.RECOVER_PCT} % de chaque versement)')
                 if o.commission:
                     o.commission = max(Decimal('0'), r2(o.commission - (amount - share)))
-            elif o.status != 'annulee' and amount >= o.total:
+            elif o.status != 'annulee' and amount >= o.amount_due:
                 # remboursement complet avant livraison : la commande est annulée et le stock revient en boutique
                 for it in o.items.all():
                     v = Variant.objects.filter(product_id=it.product_id, size=it.size, color=it.color).first() if it.product_id else None

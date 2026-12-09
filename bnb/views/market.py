@@ -315,11 +315,37 @@ def checkout(request):
     pays = set(['mobile', 'livraison', 'retrait'])
     for g in groups:
         pays &= set(g['shop'].pays or ['mobile', 'livraison', 'retrait'])
+    fees = _fees(groups, co)
+    total = sum(g['total'] for g in groups)
     return render(request, 'bnb/market/checkout.html', {
-        'groups': groups, 'total': sum(g['total'] for g in groups), 'co': co, 'communes': C.COMMUNES, 'ops': C.OPS,
+        'groups': groups, 'total': total, 'fees': fees, 'grand': total + fees, 'co': co, 'communes': C.COMMUNES, 'ops': C.OPS,
         'pays': [(k, n) for k, n in C.PAY_CHOICES if k in pays], 'f': {}, 'client': client,
         'addresses': client.addresses.all() if client else [],
     })
+
+
+def _fees(groups, co):
+    """Frais de livraison de chaque boutique du panier vers l'adresse du client (distance par la route)."""
+    from decimal import Decimal
+    from .. import delivery
+    tot = Decimal('0')
+    for g in groups:
+        bulky = any(x['p'].bulky for x in g['lines'])
+        g['fee'], g['km'] = delivery.fee(g['shop'], co.get('commune') or 'Gombe', co.get('lat'), co.get('lng'), bulky)
+        tot += g['fee']
+    return tot
+
+
+def checkout_fees(request):
+    """Frais recalculés quand le client change de commune ou partage sa position (page de commande)."""
+    groups = cart_lines(request)
+    co = {'commune': request.GET.get('commune', '') if request.GET.get('commune') in C.COMMUNES else 'Gombe',
+          'lat': request.GET.get('lat', '')[:20], 'lng': request.GET.get('lng', '')[:20]}
+    fees = _fees(groups, co)
+    total = sum(g['total'] for g in groups)
+    from ..utils import fmt_money
+    return JsonResponse({'groups': [{'shop': g['shop'].id, 'fee': fmt_money(g['fee']), 'km': f"{g['km']:.1f}".replace('.', ',')} for g in groups],
+                         'fees': fmt_money(fees), 'total': fmt_money(total), 'grand': fmt_money(total + fees)})
 
 
 def thanks(request):
@@ -419,6 +445,7 @@ def track(request):
     for o in orders:
         o.can_review = o.status == 'livree' and not Review.objects.filter(order=o).exists()
         o.can_dispute = K.can_dispute(o)
+        o.can_rate_agent = o.liv == 'validee' and o.agent_id and not o.agent_stars
         o.disp = list(o.disputes.all())
     d = phone9(phone)
     threads = {}
@@ -486,6 +513,40 @@ def track_fragment(request, oid):
     S.expire_offers()
     o.refresh_from_db()
     return render(request, 'bnb/partials/track_liv.html', {'o': o})
+
+
+@require_POST
+def track_rate(request, oid):
+    """Note du livreur par le client (une fois la livraison validée)."""
+    from .. import delivery
+    o = get_object_or_404(Order.objects.select_related('agent'), pk=oid)
+    try:
+        delivery.rate_agent(o, request.session.get('track', ''), request.POST.get('stars'), request.POST.get('text', ''))
+        messages.success(request, f'Merci : votre note aide BNB à suivre la qualité de {o.agent.name}.')
+    except S.BnbError as e:
+        messages.error(request, str(e))
+    return redirect('bnb:track')
+
+
+@require_POST
+def track_code(request, oid):
+    """Nouveau code de remise envoyé au client (SMS perdu, ou code bloqué après des erreurs)."""
+    from .. import delivery
+    phone = request.session.get('track', '')
+    o = get_object_or_404(Order, pk=oid)
+    if phone9(o.customer_phone) != phone9(phone) or not _verified(request, phone):
+        raise Http404
+    if o.liv not in ('enroute', 'recue'):
+        messages.error(request, 'Le livreur n’a pas votre colis en ce moment.')
+    elif access.throttle(request, 'code-remise', limit=3):
+        messages.error(request, 'Trop de codes demandés : réessayez dans une heure.')
+    else:
+        n = delivery.send_handover_code(o)
+        if n and n.status == 'envoye':
+            messages.success(request, 'Nouveau code de remise envoyé par SMS. L’ancien ne marche plus.')
+        else:
+            messages.error(request, 'Le SMS n’a pas pu partir : réessayez dans un instant.')
+    return redirect('bnb:track')
 
 
 @require_POST

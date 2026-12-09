@@ -121,7 +121,7 @@ class PositionTokenTests(BnbTestCase):
     def test_jeton_perime_mais_session_ouverte(self):
         a = Agent.objects.exclude(status='suspendu').first()
         self.assertEqual(self.post('n-importe-quoi').status_code, 401)
-        self.client.post('/livbnb/', {'act': 'login', 'agent': a.id, 'code': a.code})
+        self.agent_login(a)
         r = self.post('n-importe-quoi')
         self.assertEqual(r.status_code, 200)
         self.assertEqual(access.agent_from_token(r.json()['token']), a)

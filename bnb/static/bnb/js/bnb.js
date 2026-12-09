@@ -99,11 +99,21 @@ function artSvg(p,cls){
   // zones mises à jour en direct : <div data-poll="/url/" data-every="5">
   function poll(el){
     var url=el.dataset.poll,every=Math.max(2,parseInt(el.dataset.every||'5',10))*1000;
-    setInterval(function(){if(document.hidden)return;fetch(url,{credentials:'same-origin',headers:{'X-Requested-With':'fetch'}}).then(function(r){return r.ok?r.text():null}).then(function(h){if(h!=null&&h!==el.dataset.last){el.dataset.last=h;el.innerHTML=h;drawArt(el);window.dispatchEvent(new CustomEvent('bnb:poll',{detail:el}))}}).catch(function(){})},every);
+    setInterval(function(){if(document.hidden)return;var k=el.querySelector('form[data-keep]'),ae=document.activeElement;if(k&&(k.contains(ae)||Array.prototype.some.call(k.querySelectorAll('input[name=code],input[type=file]'),function(i){return i.value})))return;fetch(url,{credentials:'same-origin',headers:{'X-Requested-With':'fetch'}}).then(function(r){return r.ok?r.text():null}).then(function(h){if(h!=null&&h!==el.dataset.last){el.dataset.last=h;el.innerHTML=h;drawArt(el);window.dispatchEvent(new CustomEvent('bnb:poll',{detail:el}))}}).catch(function(){})},every);
   }
   document.addEventListener('DOMContentLoaded',function(){
     drawArt();theme();
     document.querySelectorAll('[data-poll]').forEach(poll);
+    // commande : frais de livraison selon la commune ou la position, retirés si le client passe prendre en boutique
+    var fz=document.querySelector('[data-fees]');
+    if(fz){var form=fz.closest('form'),q=0;
+      function retrait(){var p=form.querySelector('input[name=pay]:checked');return p&&p.value==='retrait'}
+      function show(){var r=retrait();form.querySelectorAll('[data-delivery]').forEach(function(x){x.hidden=r});var g=form.querySelector('[data-grand]');if(g)g.textContent=r?g.dataset.nofee:g.dataset.withfee}
+      function refresh(){var n=++q,u=fz.dataset.fees+'?commune='+encodeURIComponent(form.commune?form.commune.value:'')+'&lat='+encodeURIComponent(form.lat?form.lat.value:'')+'&lng='+encodeURIComponent(form.lng?form.lng.value:'');
+        fetch(u,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||n!==q)return;j.groups.forEach(function(x){var f=form.querySelector('[data-fee="'+x.shop+'"]'),k=form.querySelector('[data-km="'+x.shop+'"]');if(f)f.textContent=x.fee;if(k)k.textContent=x.km});var t=form.querySelector('[data-fees-total]');if(t)t.textContent=j.fees;var g=form.querySelector('[data-grand]');if(g){g.dataset.withfee=j.grand;g.dataset.nofee=j.total}show()}).catch(function(){})}
+      form.addEventListener('change',function(e){if(e.target.name==='pay')show();if(e.target.name==='commune'||e.target.name==='lat'||e.target.name==='lng'||e.target.matches('[data-fill]'))refresh()});
+      var lt=form.lat;if(lt){var last=lt.value;setInterval(function(){if(lt.value!==last){last=lt.value;refresh()}},1500)}
+      show()}
     // inscription : code de vérification envoyé au téléphone du responsable
     document.querySelectorAll('[data-send-code]').forEach(function(b){b.addEventListener('click',function(){
       var f=b.form,st=f.querySelector('[data-code-status]'),fd=new FormData();fd.append('phone',f.phone.value);fd.append('csrfmiddlewaretoken',f.csrfmiddlewaretoken.value);

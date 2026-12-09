@@ -13,6 +13,7 @@ from .. import constants as C
 from .. import geo
 from .. import services as S
 from ..models import Agent, Order
+from ..utils import phone9
 
 
 def _mission_ctx(agent):
@@ -27,26 +28,34 @@ def page(request):
     if request.method == 'POST':
         act = request.POST.get('act')
         if act == 'login':
-            a = Agent.objects.filter(pk=request.POST.get('agent')).first()
-            key = f'agent:{request.POST.get("agent", "")}'
-            if access.too_many(request, key):
+            # numéro de téléphone + code LivBNB (gardé sous forme d'empreinte) ; aucune liste de livreurs n'est affichée
+            p9 = phone9(request.POST.get('phone', ''))
+            key = f'agent:{p9}'
+            a = next((x for x in Agent.objects.filter(phone__endswith=p9[-4:]) if phone9(x.phone) == p9), None) if len(p9) == 9 else None
+            if access.too_many(request, key) or access.too_many(request, 'agent:*'):
                 messages.error(request, 'Trop d’essais : réessayez dans 10 minutes.')
-            elif not a or a.status == 'suspendu':
-                messages.error(request, 'Compte livreur introuvable ou suspendu.')
-            elif request.POST.get('code', '').strip() != a.code:
+            elif not a or a.status == 'suspendu' or not a.check_code(request.POST.get('code', '')):
                 access.failed(request, key)
-                messages.error(request, 'Code incorrect.')
+                access.failed(request, 'agent:*')
+                messages.error(request, 'Numéro ou code incorrect, ou compte suspendu.')
             else:
                 access.cleared(request, key)
-                request.session['agent_id'] = a.id
+                request.session.cycle_key()
+                request.session['agent_id'], request.session['agent_gen'] = a.id, a.token_gen
                 return redirect('bnb:livbnb')
             return redirect('bnb:livbnb')
         if not agent:
             return redirect('bnb:livbnb')
         try:
             if act == 'logout':
+                Agent.objects.filter(pk=agent.pk).update(token_gen=agent.token_gen + 1, online=False)  # jeton GPS de l'application révoqué
                 request.session.pop('agent_id', None)
                 return redirect('bnb:livbnb')
+            if act == 'paynum':
+                from .. import delivery
+                delivery.set_pay_number(agent, request.POST.get('phone', ''), request.POST.get('op', ''))
+                messages.success(request, 'Numéro Mobile Money de vos gains enregistré.')
+                return redirect('/livbnb/?t=gains')
             if act == 'online':
                 S.agent_set_online(agent, not agent.online)
                 messages.success(request, 'Vous êtes en ligne : vous recevrez les missions proches.' if agent.online else 'Vous êtes hors ligne.')
@@ -62,15 +71,22 @@ def page(request):
                     S.agent_take(agent, o)
                     messages.success(request, 'Vous avez pris la main : le client suit votre trajet en direct.')
                 elif act == 'validate':
-                    S.agent_validate(agent, o, request.POST.get('cash') == '1')
+                    P = request.POST
+                    S.agent_validate(agent, o, P.get('cash') == '1', P.get('code', ''), P.get('lat'), P.get('lng'), P.get('acc'),
+                                     request.FILES.get('photo'))
                     messages.success(request, 'Livraison validée : BNB a confirmé la transaction.')
         except S.BnbError as e:
             messages.error(request, str(e))
         return redirect('bnb:livbnb' + ('' if request.GET.get('t') != 'hist' else ''))
     d = _mission_ctx(agent)
+    if agent and request.GET.get('t') == 'gains':
+        from .. import delivery
+        from .. import pawapay
+        d.update({'earn': delivery.earnings(agent), 'cash': delivery.cash_held(agent), 'cap': delivery.cfg().cod_cap,
+                  'late': delivery.cash_late(agent), 'entries': agent.entries.select_related('order')[:40], 'ops': list(pawapay.PROVIDERS),
+                  'stats': delivery.agent_stats(agent)})
     d.update({
         'tab': request.GET.get('t', 'mission'),
-        'agents': Agent.objects.exclude(status='suspendu').select_related('account').order_by('name') if not agent else [],
         'token': access.agent_token(agent) if agent else '',
         'apk': A.current(),
     })
@@ -147,3 +163,16 @@ def itineraire(request):
     resp = JsonResponse(r)
     resp['Cache-Control'] = 'private, max-age=600'
     return resp
+
+
+def sante(request):
+    """État de santé du service (supervision externe, docker). Détails seulement avec le jeton BNB_HEALTH_TOKEN."""
+    import os
+    import secrets
+    from .. import supervision
+    h = supervision.health()
+    tok = os.environ.get('BNB_HEALTH_TOKEN', '')
+    full = bool(tok) and secrets.compare_digest(request.headers.get('X-Health-Token', ''), tok)
+    body = h if full else {'ok': h['ok'], 'db': h['db'], 'worker': h['worker'] is not None and h['worker'] < 300}
+    return JsonResponse(body, status=200 if h['ok'] else 503)
+

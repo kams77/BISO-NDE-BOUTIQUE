@@ -155,6 +155,7 @@ CONSOLE_MODULES = [
     ('reglages', 'Forfaits et réglages', 'sliders', 'Système', ('super',)),
     ('equipe', 'Équipe BNB', 'team', 'Système', ('super',)),
     ('journal', 'Journal d’audit', 'file', 'Système', ('super', 'finance')),
+    ('supervision', 'Supervision', 'shield', 'Système', ('super',)),
 ]
 
 # Coordonnées de la carte schématique de Kinshasa

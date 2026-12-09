@@ -215,3 +215,29 @@ def rapports(request):
     return render(request, 'bnb/console/rapports.html', ctx(request, rep=rep, tabs=R.CONSOLE_REPORTS, key=key, periods=R.PERIODS, p=p, base=p.qs(),
                                                           chart=R.chart_bars(rep), shown=rep.rows[:300], more=max(0, len(rep.rows) - 300),
                                                           multi=False, every=False))
+
+
+@console_view('supervision')
+def supervision(request):
+    """Tâches du planificateur, erreurs techniques, santé du service et réglages manquants."""
+    from .. import checks, worker
+    from .. import supervision as SV
+    from ..models import ErrorEvent, Job
+    if request.method == 'POST':
+        act, name = request.POST.get('act'), request.POST.get('job', '')
+        if act == 'run' and name in [j[0] for j in worker.JOBS]:
+            res = worker.tick(only=name, force=True).get(name)
+            S.audit(request.user, 'Tâche lancée à la main', name, str(res)[:200])
+            if isinstance(res, Exception):
+                messages.error(request, f'Tâche {name} en échec : {res}')
+            else:
+                messages.success(request, f'Tâche {name} : {res}')
+        elif act == 'clear':
+            ErrorEvent.objects.all().delete()
+            S.audit(request.user, 'Journal des erreurs vidé', 'Supervision')
+            messages.success(request, 'Journal des erreurs vidé.')
+        return _back(request)
+    jobs = {j.name: j for j in Job.objects.all()}
+    rows = [{'name': n, 'every': e, 'at': at, 'j': jobs.get(n)} for n, e, _f, at in worker.JOBS]
+    return render(request, 'bnb/console/supervision.html', ctx(request, rows=rows, h=SV.health(), errors=ErrorEvent.objects.all()[:60],
+                                                             missing=checks.problems(), warns=checks.warnings()))

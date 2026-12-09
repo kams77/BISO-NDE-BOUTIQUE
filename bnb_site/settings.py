@@ -224,12 +224,10 @@ BACKUP_KEY = env('BNB_BACKUP_KEY')
 S3_BUCKET, S3_BACKUP_BUCKET = env('BNB_S3_BUCKET'), env('BNB_S3_BACKUP_BUCKET')
 S3_ENDPOINT, S3_REGION = env('BNB_S3_ENDPOINT'), env('BNB_S3_REGION', 'auto')
 S3_ACCESS_KEY, S3_SECRET_KEY = env('BNB_S3_ACCESS_KEY'), env('BNB_S3_SECRET_KEY')
+S3_PUBLIC_URL = env('BNB_S3_PUBLIC_URL')  # adresse publique des photos (domaine du compartiment), ex. https://photos.bnb.cd
 if S3_BUCKET:  # photos des articles sur un stockage objet compatible S3 (Cloudflare R2, Backblaze B2, Wasabi, AWS…)
     STORAGES = dict(globals().get('STORAGES') or {'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
-    STORAGES['default'] = {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {
-        'bucket_name': S3_BUCKET, 'endpoint_url': S3_ENDPOINT or None, 'region_name': S3_REGION, 'access_key': S3_ACCESS_KEY,
-        'secret_key': S3_SECRET_KEY, 'default_acl': None, 'querystring_auth': False, 'file_overwrite': False,
-        'custom_domain': env('BNB_S3_PUBLIC_DOMAIN') or None, 'object_parameters': {'CacheControl': 'public, max-age=604800'}}}
+    STORAGES['default'] = {'BACKEND': 'bnb.s3.S3Storage'}
 
 # ---------- notifications sur le téléphone (Web Push, clés VAPID : python manage.py bnb_cles_push) ----------
 VAPID_PUBLIC = env('BNB_VAPID_PUBLIC')

@@ -11,13 +11,14 @@ def _origin(url):
 
 def build_csp():
     tiles = _origin(settings.MAP_TILES)
+    photos = _origin(getattr(settings, 'S3_PUBLIC_URL', '')) or (_origin(getattr(settings, 'S3_ENDPOINT', '')) if getattr(settings, 'S3_BUCKET', '') else '')
     parts = {
         'default-src': "'self'",
         'script-src': "'self'",
         # styles en ligne : couleurs des boutiques, hauteurs des graphiques, cartes Leaflet. Polices hébergées par BNB.
         'style-src': "'self' 'unsafe-inline'",
         'font-src': "'self' data:",
-        'img-src': f"'self' data: blob: {tiles}".strip(),
+        'img-src': ' '.join(x for x in ("'self' data: blob:", tiles, photos) if x),
         'connect-src': "'self'",  # itinéraires : /api/itineraire/ sur le même site (la clé reste sur le serveur)
         'frame-ancestors': "'none'",
         'base-uri': "'self'",

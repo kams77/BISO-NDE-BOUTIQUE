@@ -152,7 +152,7 @@ class MarketRelationTests(BnbTestCase):
         o = self.pay(S.place_orders([(v.id, 1)], {'name': 'Mamie K.', 'phone': '+243 81 777 4321', 'commune': 'Gombe', 'addr': 'Av. 1'}, 'mobile', 'M-Pesa'))[0]
         d = K.dispute_open(o, '+243 81 777 4321', 'Colis non reçu', 'Toujours rien après trois jours.')
         with self.captureOnCommitCallbacks(execute=True):
-            K.dispute_decide(d, 'rembourse', o.total, 'Colis perdu.', self.user(SUPER))
+            K.dispute_decide(d, 'rembourse', o.amount_due, 'Colis perdu.', self.user(SUPER))
         self.assertEqual(self.pawapay.of('remboursement')[0]['depositId'], o.payment_id)  # remboursement réel du paiement
         o.refresh_from_db()
         v.refresh_from_db()
@@ -295,8 +295,13 @@ class SecuriteVitesseTests(BnbTestCase):
         from django.core.management import call_command
         with tempfile.TemporaryDirectory() as d:
             call_command('bnb_backup', dir=d, keep=1, stdout=open('/dev/null', 'w'))
-            files = list(Path(d).glob('bnb-*.zip'))
+            self.assertEqual(list(Path(d).glob('bnb-*.zip')), [])  # jamais de sauvegarde en clair
+            files = list(Path(d).glob('bnb-*.zip.bnbk'))
             self.assertEqual(len(files), 1)
-            with zipfile.ZipFile(files[0]) as z:
+            self.assertNotIn(b'Maison Elamba', files[0].read_bytes())
+            from bnb import backup
+            clear = Path(d) / 'clair.zip'
+            backup.decrypt_file(files[0], clear)
+            with zipfile.ZipFile(clear) as z:
                 self.assertIn('base.json', z.namelist())
                 self.assertIn(b'Maison Elamba', z.read('base.json'))

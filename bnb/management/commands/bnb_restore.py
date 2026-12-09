@@ -23,7 +23,24 @@ class Command(BaseCommand):
             raise CommandError(f'Fichier introuvable : {src}')
         if Shop.objects.exists() and not o['force']:
             raise CommandError('La base contient déjà des boutiques. Restaurez dans une base neuve, ou ajoutez --force.')
-        with zipfile.ZipFile(src) as z:
+        clear = None
+        if src.suffix == '.bnbk':  # sauvegarde chiffrée : déchiffrée avec BNB_BACKUP_KEY dans un fichier temporaire
+            from bnb import backup
+            fd, clear = tempfile.mkstemp(suffix='.zip')
+            os.close(fd)
+            try:
+                backup.decrypt_file(src, clear)
+            except backup.BackupError as e:
+                os.remove(clear)
+                raise CommandError(str(e))
+        try:
+            self._restore(zipfile.ZipFile(clear or src), src)
+        finally:
+            if clear:
+                os.remove(clear)
+
+    def _restore(self, zf, src):
+        with zf as z:
             if 'base.json' not in z.namelist():
                 raise CommandError('Ce fichier n’est pas une sauvegarde BNB (base.json absent).')
             fd, tmp = tempfile.mkstemp(suffix='.json')

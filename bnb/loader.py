@@ -3,6 +3,7 @@ from datetime import datetime, timezone as dt_tz
 from decimal import Decimal
 
 from django.db import transaction
+from django.contrib.auth.hashers import make_password
 from django.utils import timezone
 
 from . import constants as C
@@ -281,7 +282,7 @@ class Loader:
                              commune=a.get('commune') or 'Gombe', owner='acct' if a.get('owner') == 'acct' else 'bnb',
                              account=Account.objects.filter(pk=a.get('accountId')).first(), shop=Shop.objects.filter(pk=a.get('shopId')).first(),
                              status='suspendu' if a.get('status') == 'suspendu' else 'actif', online=bool(a.get('online')),
-                             code=str(a.get('code') or '0000')[:6], lat=pos.get('lat'), lng=pos.get('lng'),
+                             code=make_password(str(a.get('code') or '0000')[:6]), lat=pos.get('lat'), lng=pos.get('lng'),
                              created=self.ts(a.get('created')) or timezone.now(), created_by=str(a.get('by', ''))[:160])
         self.count('livreurs')
 
@@ -303,7 +304,10 @@ class Loader:
             liv=lv.get('st', '') if lv.get('st') in dict(C.LIV_STATES) else '', agent=Agent.objects.filter(pk=lv.get('agentId')).first(),
             offered_at=self.ts(lv.get('offeredAt')), accepted_at=self.ts(lv.get('acceptedAt')), taken_at=self.ts(lv.get('takenAt')),
             rcv_at=self.ts(lv.get('rcvAt')), validated_at=self.ts(lv.get('validatedAt')), from_lat=fr.get('lat'), from_lng=fr.get('lng'),
-            tried=lv.get('tried') or [], liv_log=[{'t': (self.ts(x.get('t')) or timezone.now()).isoformat(), 'e': x.get('e', '')} for x in (lv.get('log') or [])])
+            tried=lv.get('tried') or [], liv_log=[{'t': (self.ts(x.get('t')) or timezone.now()).isoformat(), 'e': x.get('e', '')} for x in (lv.get('log') or [])],
+            pay_state='paye' if o.get('paid') else '')
+        if od.pay == 'livraison' and od.liv == 'validee':  # données importées : espèces déjà remises à la boutique
+            Order.objects.filter(pk=od.pk).update(cash_remitted_at=od.validated_at or od.created)
         for it in o.get('items') or []:
             OrderItem.objects.create(order=od, product=Product.objects.filter(pk=it.get('pid')).first(), name=it.get('name', '')[:200],
                                      size=str(it.get('s', ''))[:40], color=str(it.get('c', ''))[:60], qty=int(it.get('q') or 1), unit_price=_d(it.get('u'), Decimal('0')))

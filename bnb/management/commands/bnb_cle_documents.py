@@ -10,8 +10,13 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('--rechiffrer', action='store_true', help='rechiffrer les documents avec la clé actuelle')
+        parser.add_argument('--sauvegarde', action='store_true', help='afficher une clé pour BNB_BACKUP_KEY (sauvegardes chiffrées)')
 
     def handle(self, **o):
+        if o['sauvegarde']:
+            self.stdout.write('Clé des sauvegardes (à placer dans .env, et à garder en lieu sûr hors du serveur) :\n')
+            self.stdout.write(f'BNB_BACKUP_KEY={vault.new_key()}\n')
+            return
         if o['rechiffrer']:
             n = documents.rotate()
             self.stdout.write(self.style.SUCCESS(f'{n} document(s) rechiffré(s) avec la clé actuelle. Vous pouvez retirer l’ancienne clé de BNB_DOCS_KEY.'))

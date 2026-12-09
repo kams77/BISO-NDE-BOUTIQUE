@@ -153,7 +153,7 @@ def current_agent(request):
     if not aid:
         return None
     a = Agent.objects.filter(pk=aid).first()
-    if not a or a.status == 'suspendu':
+    if not a or a.status == 'suspendu' or request.session.get('agent_gen', a.token_gen) != a.token_gen:
         request.session.pop('agent_id', None)
         return None
     return a
@@ -164,7 +164,7 @@ TOKEN_SALT = 'livbnb-position'
 
 def agent_token(agent):
     """Jeton remis à l'application Android pour envoyer la position du livreur (valable 7 jours)."""
-    return signing.dumps({'a': agent.id}, salt=TOKEN_SALT)
+    return signing.dumps({'a': agent.id, 'g': agent.token_gen}, salt=TOKEN_SALT)
 
 
 def token_recent(token, hours=24):
@@ -182,7 +182,9 @@ def agent_from_token(token):
     except signing.BadSignature:
         return None
     a = Agent.objects.filter(pk=d.get('a')).first()
-    return a if a and a.status != 'suspendu' else None
+    if not a or a.status == 'suspendu' or d.get('g', 0) != a.token_gen:  # déconnecté ou code changé : jeton révoqué
+        return None
+    return a
 
 
 def shops_of(user):

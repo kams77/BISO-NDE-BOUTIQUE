@@ -1,5 +1,6 @@
 """Sauvegarde complète : base de données (JSON, valable pour SQLite, MySQL et PostgreSQL), photos et documents chiffrés,
-dans un seul fichier zip. La clé des documents (BNB_DOCS_KEY) n'y est jamais : gardez-la à part."""
+dans un seul fichier zip, puis chiffré (AES-256-GCM, BNB_BACKUP_KEY) et copié hors du serveur (BNB_S3_BACKUP_BUCKET).
+Les clés (BNB_DOCS_KEY, BNB_BACKUP_KEY) n'y sont jamais : gardez-en une copie à part (bnb_sequestre_cles)."""
 import os
 import tempfile
 import zipfile
@@ -16,6 +17,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--keep', type=int, default=14, help='nombre de sauvegardes gardées (14 par défaut)')
         parser.add_argument('--dir', default='', help='dossier des sauvegardes (BNB_BACKUP_DIR ou backups/ par défaut)')
+        parser.add_argument('--en-clair', action='store_true', help='ne pas chiffrer (refusé en production)')
 
     def handle(self, **o):
         folder = Path(o['dir'] or os.environ.get('BNB_BACKUP_DIR') or Path(settings.BASE_DIR) / 'backups')
@@ -42,8 +44,21 @@ class Command(BaseCommand):
                         n_docs += 1
         finally:
             os.remove(tmp)
-        old = sorted(folder.glob('bnb-*.zip'))[:-max(1, o['keep'])]
+        from bnb import backup
+        dist = ''
+        if not o['en_clair'] or settings.PRODUCTION:
+            enc = target.with_suffix('.zip.bnbk')
+            try:
+                backup.encrypt_file(target, enc)
+            finally:
+                target.unlink()
+            target = enc
+            dist = backup.offsite(target)
+        old = sorted(list(folder.glob('bnb-*.zip')) + list(folder.glob('bnb-*.zip.bnbk')))[:-max(1, o['keep'])]
         for f in old:
             f.unlink()
         size = target.stat().st_size / 1024 / 1024
-        self.stdout.write(self.style.SUCCESS(f'Sauvegarde : {target} ({size:.1f} Mo, {n_media} photo(s), {n_docs} document(s) chiffré(s)). {len(old)} ancienne(s) supprimée(s).'))
+        self.stdout.write(self.style.SUCCESS(f'Sauvegarde : {target} ({size:.1f} Mo, {n_media} photo(s), {n_docs} document(s) chiffré(s))'
+                                             + (', chiffrée' if target.suffix == '.bnbk' else ', EN CLAIR')
+                                             + (f', copiée hors du serveur ({dist})' if dist else '') + f'. {len(old)} ancienne(s) supprimée(s).'))
+        return str(target)
